@@ -25,10 +25,12 @@ Le test de mise à jour a utilisé deux versions distinctes de l’exécutable s
 - Génération et inspection d’un ZIP ENT et d’un ZIP Thunderstore à partir d’un paquet de test. Les deux empreintes SHA-256 sont produites séparément.
 - Les quatre workflows ont passé `actionlint`. Les scripts PowerShell ont passé la vérification de syntaxe. Le catalogue et le téléchargement de son archive BepInEx ont été vérifiés localement. Les téléchargements du gestionnaire et du chargeur sont des requêtes HTTPS sans compte auprès de GitHub.
 
+La version 0.1.0 a été compilée et testée sur GitHub Actions. L’EXE et le catalogue publics ont été téléchargés et validés, et le SHA-256 de l’EXE correspondait également au fichier joint à la release. [CI Windows](https://github.com/Nitarii/Erenshor-Nitaris-Touch/actions/runs/47339511333) · [Workflow de publication](https://github.com/Nitarii/Erenshor-Nitaris-Touch/actions/runs/47339766620)
+
 ## Points restant à vérifier
 
 - Un démarrage effectif d’Erenshor avec BepInEx actif, le lancement via Steam sans ENT ouvert, et le comportement des mods en jeu restent à tester. Le canal du chargeur reste expérimental.
 - Les binaires de No Post-Cast Delay et Quest Item Advisor sont nécessaires pour tester et publier ces mods. Pour Adventure Guide, le dépôt source public sous MIT et le canal Lunaris ont été identifiés. Le binaire BepInEx proposé sur le site de l’auteur passe par Thunderstore. ENT attend un ZIP BepInEx indépendant et validé. [Projet source Adventure Guide](https://github.com/glockyco/erenshor-data-mining) · [Page d’installation de l’auteur](https://erenshor.compendiums.org/adventure-guide)
-- La création du dépôt, la publication de la release, la mise à jour réseau depuis un vrai catalogue ENT et le déploiement GitHub Pages nécessitent une session GitHub avec les droits d’écriture.
+- La mise à jour complète d’une ancienne version d’ENT depuis la release publique reste à essayer sur un poste joueur. Le téléchargement de l’EXE depuis le catalogue public et sa vérification SHA-256 ont réussi.
 - La création du raccourci et l’autosuppression d’ENT.exe n’ont pas fait l’objet d’un essai interactif sur ce poste.
 
