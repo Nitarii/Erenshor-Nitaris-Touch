@@ -34,6 +34,9 @@ jobs:
       - name: Test and compile
         shell: pwsh
         run: ./scripts/build.ps1 -DownloadFixture
+      - name: Publish bundled mod ZIPs
+        shell: pwsh
+        run: ./scripts/publish-bundled-mods.ps1
       - name: Publish the Windows executable
         if: startsWith(github.ref, 'refs/tags/ent-v')
         shell: pwsh

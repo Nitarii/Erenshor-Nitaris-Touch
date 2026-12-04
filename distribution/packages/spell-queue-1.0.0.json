@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.0/spell-queue-1.0.0.zip",
+  "sha256": "032115df211e3b852c03e2a7c92e6bfcb68bc62b92b14c3a68363627d3820634",
+  "channel": "experimental",
+  "builds": [
+    "27121488"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "SpellQueue"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Mémorise un appui anticipé sur le prochain sort et le lance dès que la barre de raccourcis le permet. Essai en partie à compléter.",
+    "en": "Queues one early spell press and casts when the hotbar is ready. In-game testing is pending."
+  }
+}

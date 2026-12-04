@@ -28,6 +28,13 @@ public static partial class Storage
             throw new InvalidDataException(id);
     }
 
+    internal const string BuffTooltipConfig = "ENT.BuffDebuffTooltips.cfg";
+
+    internal static bool IsEntConfig(string name) =>
+        name.Equals(BuffTooltipConfig, StringComparison.OrdinalIgnoreCase) ||
+        name.StartsWith("nitari.ent.", StringComparison.OrdinalIgnoreCase) &&
+        name.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase);
+
     public static void CheckSegment(string segment)
     {
         if (!Regex.IsMatch(segment, @"\A[a-zA-Z0-9_.-]{1,128}\z") ||

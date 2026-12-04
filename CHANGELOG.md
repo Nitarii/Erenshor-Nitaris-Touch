@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.1 · Quatre mods installables
+
+- Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips et Spell Queue sur le canal expérimental, pour le build Steam 27121488.
+- Activation du canal expérimental depuis la liste des mods et téléchargement d’un ZIP depuis sa fiche.
+- Installation automatique de BepInEx si nécessaire.
+
 ## 0.1.0 · Première compilation locale
 
 - Interface Windows bilingue et détection de bibliothèques Steam sur plusieurs disques.

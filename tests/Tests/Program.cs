@@ -20,7 +20,7 @@ if (args is ["verify-feed", var feed])
     string work = Path.Combine(Path.GetTempPath(), "ent-feed-" + Guid.NewGuid().ToString("N"));
     try
     {
-        using var network = new Downloads(work);
+        using var network = new Downloads(work, bundledPackages: false);
         foreach (var component in result.Components)
         foreach (var release in component.Releases)
         {
@@ -31,6 +31,20 @@ if (args is ["verify-feed", var feed])
         }
         if (result.Manager is { } manager)
             await network.Verified(manager.Url, manager.Sha256, "ENT.exe", null, CancellationToken.None);
+    }
+    finally { Transaction.Purge(work); }
+    return;
+}
+
+if (args is ["install-public-mods"])
+{
+    string work = Path.Combine(Path.GetTempPath(), "ent-public-mods-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        using var network = new Downloads(Path.Combine(work, "data"), bundledPackages: false);
+        var (catalog, source) = await network.CatalogAsync(CancellationToken.None);
+        Check(source == "GitHub", "public catalog loaded from GitHub");
+        await VerifySuite(NewGame(work, "install"), catalog, network);
     }
     finally { Transaction.Purge(work); }
     return;
@@ -77,6 +91,48 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         Check(copy.Loader() == release.Version, "real files: install with the existing Doorstop shim");
         Check(setup.Inspect().Packages[Catalog.LoaderId].Files.All(f => f.Path.StartsWith("BepInEx/core/")),
             "real files: original Doorstop files are borrowed");
+        const string advisorId = "quest-item-advisor";
+        string advisorDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", advisorId, "ENT.QuestItemAdvisor.dll");
+        await setup.Install([advisorId], false, null, null, CancellationToken.None);
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Enabled,
+            "bundled Quest Item Advisor installs without network");
+        setup.Toggle(advisorId, null, CancellationToken.None);
+        Check(!File.Exists(advisorDll) && !setup.Inspect().Packages[advisorId].Enabled, "advisor can be disabled");
+        setup.Toggle(advisorId, null, CancellationToken.None);
+        Check(File.Exists(advisorDll), "advisor can be enabled again");
+        await setup.Install([advisorId], true, null, null, CancellationToken.None);
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.0",
+            "advisor update checks preserve the current release");
+        setup.Uninstall(advisorId, false, null, CancellationToken.None);
+        Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
+
+        const string chatId = "enhanced-chat";
+        string chatDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", chatId, "ENT.EnhancedChat.dll");
+        await setup.Install([chatId], false, null, null, CancellationToken.None);
+        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.0.0",
+            "bundled Enhanced Chat installs without network");
+        setup.Toggle(chatId, null, CancellationToken.None);
+        Check(!File.Exists(chatDll), "Enhanced Chat can be disabled");
+        setup.Toggle(chatId, null, CancellationToken.None);
+        Check(File.Exists(chatDll), "Enhanced Chat can be enabled again");
+        setup.Uninstall(chatId, false, null, CancellationToken.None);
+        Check(!File.Exists(chatDll) && copy.Loader() == release.Version, "Enhanced Chat uninstalls independently");
+        const string tooltipId = "buff-debuff-tooltips";
+        string tooltipDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", tooltipId, "ENT.BuffDebuffTooltips.dll");
+        string tooltipConfig = Path.Combine(gameRoot, "BepInEx", "config", "ENT.BuffDebuffTooltips.cfg");
+        await setup.Install([tooltipId], false, null, null, CancellationToken.None);
+        Check(File.Exists(tooltipDll) && setup.Inspect().Packages[tooltipId].Enabled,
+            "bundled Buff & Debuff Tooltips installs without network");
+        Directory.CreateDirectory(Path.GetDirectoryName(tooltipConfig)!);
+        File.WriteAllText(tooltipConfig, "user options");
+        setup.Toggle(tooltipId, null, CancellationToken.None);
+        Check(!File.Exists(tooltipDll), "Buff & Debuff Tooltips can be disabled");
+        setup.Toggle(tooltipId, null, CancellationToken.None);
+        Check(File.Exists(tooltipDll) && File.ReadAllText(tooltipConfig) == "user options",
+            "reenabling Buff & Debuff Tooltips preserves settings");
+        setup.Uninstall(tooltipId, true, null, CancellationToken.None);
+        Check(!File.Exists(tooltipDll) && !File.Exists(tooltipConfig) && copy.Loader() == release.Version,
+            "Buff & Debuff Tooltips uninstalls independently with opt-in settings cleanup");
         setup.Uninstall(null, false, null, CancellationToken.None);
         Check(copy.Loader() is null && hashes.All(f => Storage.Digest(Path.Combine(gameRoot, f.Key)) == f.Value),
             "real files: uninstall restores the starting layout and digests");
@@ -109,6 +165,12 @@ try
     var bep = runtime.Releases.Single();
     var assets = new Dictionary<string, byte[]> { [bep.Url] = File.ReadAllBytes(bepZip) };
     Check(Hash(assets[bep.Url]) == bep.Sha256, "official BepInEx SHA-256");
+    using (var offline = new Downloads(Path.Combine(scratch, "bundled-data"), new TestHttp(new()) { Offline = true }))
+    {
+        Directory.CreateDirectory(offline.Cache);
+        File.Copy(bepZip, Path.Combine(offline.Cache, bep.Sha256));
+        await VerifySuite(NewGame(scratch, "bundled-install"), embedded, offline);
+    }
 
     string modName = typeof(TestHttp).Assembly.GetName().Name!;
     byte[] modDll = File.ReadAllBytes(typeof(TestHttp).Assembly.Location);
@@ -275,6 +337,25 @@ try
     }
 }
 finally { Transaction.Purge(scratch); }
+
+static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads)
+{
+    string[] ids = ["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue"];
+    var suite = new Installation(game, catalog, downloads, experimental: true);
+    await suite.Install(ids, upgrade: true, rollback: null, progress: null, CancellationToken.None);
+    var packages = suite.Inspect().Packages;
+    foreach (string id in ids)
+    {
+        var entry = packages[id];
+        var selected = catalog.Components.Single(c => c.Id == id).Releases.Single();
+        Check(entry.Enabled && entry.Release.Sha256 == selected.Sha256 &&
+            entry.Files.Any(f => f.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && File.Exists(At(game, f.Path))),
+            $"{id} {entry.Release.Version} installed");
+    }
+    Check(game.Loader() is not null, "suite installs BepInEx automatically");
+    suite.Uninstall(null, false, null, CancellationToken.None);
+    Check(suite.Inspect().Packages.Count == 0 && game.Loader() is null, "suite uninstalls cleanly");
+}
 
 static Game NewGame(string scratch, string name)
 {

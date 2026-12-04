@@ -2,5 +2,9 @@
   "0.1.0": {
     "fr": "Première version Windows bilingue. Détection Steam, gestion transactionnelle des paquets et installation expérimentale du chargeur BepInEx. Les archives des mods annoncés seront ajoutées au catalogue lorsqu’elles seront disponibles.",
     "en": "First bilingual Windows release. Steam detection, transactional package management and experimental BepInEx setup. Planned mod archives will be added to the catalog when available."
+  },
+  "0.1.1": {
+    "en": "Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips and Spell Queue can be installed. Enable experimental releases from the mod list or download a ZIP from its details.",
+    "fr": "Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips et Spell Queue sont installables. Le canal expérimental est accessible depuis la liste et les fiches proposent de télécharger chaque ZIP."
   }
 }

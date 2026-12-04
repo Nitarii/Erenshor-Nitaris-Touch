@@ -36,6 +36,8 @@
         </Border>
         <DockPanel Grid.Row="2" Margin="0,20,0,9">
             <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogLine}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
+            <CheckBox x:Name="ExperimentalReleases" DockPanel.Dock="Right" Margin="10,0,18,0"
+                VerticalAlignment="Center" Content="{Binding Text[experimental]}" Click="ChangeExperimental"/>
             <TextBlock Text="{Binding Text[mods]}" FontFamily="Georgia" FontSize="21"/>
         </DockPanel>
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">

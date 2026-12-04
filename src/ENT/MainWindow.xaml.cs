@@ -192,6 +192,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateAll.IsEnabled = ready && receipt.Packages.Count > 0;
         LaunchGame.IsEnabled = ready;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
+        ExperimentalReleases.IsEnabled = operation is null && !initializing;
+        ExperimentalReleases.IsChecked = settings.Experimental;
+    }
+
+    private async void ChangeExperimental(object sender, RoutedEventArgs e)
+    {
+        settings = settings with { Experimental = ExperimentalReleases.IsChecked == true };
+        try
+        {
+            SaveSettings();
+            await Refresh();
+        }
+        catch (Exception ex) { ShowError(ex); }
     }
 
     private void SaveSettings() => Storage.Write(SettingsFile, settings);
@@ -323,8 +336,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         string? action = null;
         void Choose(string label, string value) =>
             AddButton(buttons, label, () => { action = value; dialog.Close(); });
+        var downloadable = row.Available ?? row.Component.Releases.MaxBy(release => Versions.Parse(release.Version));
+        if (downloadable is not null)
+            Choose(L("Télécharger le ZIP", "Download ZIP"), "download");
         if (row.CanSelect)
-            Choose(row.Installed is null ? Text["installSelection"] : L("Vérifier / mettre à jour", "Verify / update"), "install");
+            Choose(row.Installed is null ? L("Installer", "Install") : L("Vérifier / mettre à jour", "Verify / update"), "install");
         if (row.Installed is { } current)
         {
             Choose(current.Enabled ? L("Désactiver", "Disable") : L("Activer", "Enable"), "toggle");
@@ -333,6 +349,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         dialog.ShowDialog();
 
+        if (action == "download" && downloadable is not null)
+        {
+            await DownloadArchive(row.Component, downloadable);
+            return;
+        }
         if (game is not { } target) return;
         string id = row.Component.Id;
         switch (action)
@@ -346,6 +367,25 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             case "rollback": await InstallIds([id], upgrade: false, rollback: id); break;
             case "remove": await Uninstall(target, id); break;
         }
+    }
+
+    private async Task DownloadArchive(Component component, Release release)
+    {
+        var picker = new SaveFileDialog
+        {
+            Title = L("Télécharger le ZIP", "Download ZIP"),
+            Filter = L("Archive ZIP (*.zip)|*.zip", "ZIP archive (*.zip)|*.zip"),
+            FileName = $"{component.Id}-{release.Version}.zip",
+            DefaultExt = ".zip"
+        };
+        if (picker.ShowDialog(this) != true) return;
+        string destination = picker.FileName;
+        await Run(async (progress, token) =>
+        {
+            var archive = await downloads.Verified(release.Url, release.Sha256, component.Name, progress, token);
+            token.ThrowIfCancellationRequested();
+            Storage.CopyFile(archive, destination);
+        });
     }
 
     private async void OpenSettings(object sender, RoutedEventArgs e)
@@ -506,13 +546,15 @@ internal static class Labels
     {
         ["settings"] = "Paramètres", ["browse"] = "Parcourir", ["mods"] = "Mods",
         ["details"] = "Détails", ["cancel"] = "Annuler", ["play"] = "Lancer Erenshor",
-        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour"
+        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour",
+        ["experimental"] = "Autoriser les versions expérimentales"
     };
     internal static readonly Dictionary<string, string> En = new()
     {
         ["settings"] = "Settings", ["browse"] = "Browse", ["mods"] = "Mods",
         ["details"] = "Details", ["cancel"] = "Cancel", ["play"] = "Launch Erenshor",
-        ["installSelection"] = "Install selection", ["updateAll"] = "Update all"
+        ["installSelection"] = "Install selection", ["updateAll"] = "Update all",
+        ["experimental"] = "Allow experimental releases"
     };
 }
 

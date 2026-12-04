@@ -25,8 +25,8 @@ internal sealed class Transaction(Game game)
             }
         }
         const string config = "BepInEx/config/";
-        if (path.StartsWith(config + "nitari.ent.", StringComparison.OrdinalIgnoreCase) &&
-            path.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase) &&
+        if (path.StartsWith(config, StringComparison.OrdinalIgnoreCase) &&
+            Storage.IsEntConfig(path[config.Length..]) &&
             path.Count(c => c == '/') == 2)
             return;
         throw new InvalidDataException($"Destination interdite / Unsafe destination: {path}");

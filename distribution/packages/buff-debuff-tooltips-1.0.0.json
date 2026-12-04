@@ -1,0 +1,28 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-buff-debuff-tooltips-v1.0.0/buff-debuff-tooltips-1.0.0.zip",
+  "sha256": "6f6a1c61e8c384c90dcbaec48db9d275f0ad073e549f15aa507bcfe83227cf73",
+  "channel": "experimental",
+  "builds": [
+    "27121488"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BuffDebuffTooltips"
+  ],
+  "configs": [
+    "ENT.BuffDebuffTooltips.cfg"
+  ],
+  "notes": {
+    "fr": "Infobulles FR/EN pour les icônes natives. Paquet inclus dans le gestionnaire ENT.",
+    "en": "French and English tooltips for native status icons. Bundled with ENT Manager."
+  }
+}

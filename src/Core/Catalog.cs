@@ -38,8 +38,25 @@ public record Catalog(int Schema, ManagerRelease? Manager, Component[] Component
 
     public static Catalog Embedded()
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ENT.catalog.json")!;
-        return Read(stream);
+        var assembly = Assembly.GetExecutingAssembly();
+        using var stream = assembly.GetManifestResourceStream("ENT.catalog.json")!;
+        var catalog = Read(stream);
+        var result = catalog with
+        {
+            Components = catalog.Components.Select(component =>
+            {
+                using var releaseStream = assembly.GetManifestResourceStream($"ENT.{component.Id}.release.json");
+                if (releaseStream is null) return component;
+                var release = JsonSerializer.Deserialize<Release>(releaseStream, Storage.Json) ??
+                    throw new InvalidDataException(component.Id);
+                return component with
+                {
+                    Releases = [.. component.Releases.Where(r => Versions.Parse(r.Version) != Versions.Parse(release.Version)), release]
+                };
+            }).ToArray()
+        };
+        result.Validate();
+        return result;
     }
 
     public static Catalog Read(Stream stream)
@@ -89,8 +106,8 @@ public record Catalog(int Schema, ManagerRelease? Manager, Component[] Component
                 foreach (var name in release.Configs)
                 {
                     Storage.CheckSegment(name);
-                    if (!name.StartsWith("nitari.ent.", StringComparison.OrdinalIgnoreCase) ||
-                        !name.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase))
+                    if (!Storage.IsEntConfig(name) ||
+                        id != "buff-debuff-tooltips" && name.Equals(Storage.BuffTooltipConfig, StringComparison.OrdinalIgnoreCase))
                         throw new InvalidDataException(name);
                 }
 

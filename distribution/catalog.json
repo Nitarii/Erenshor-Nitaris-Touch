@@ -36,6 +36,174 @@
       ]
     },
     {
+      "id": "enhanced-chat",
+      "name": "ENT – Enhanced Chat",
+      "author": "Nitari",
+      "icon": "rune",
+      "kind": "mod",
+      "homepage": null,
+      "license": "MIT",
+      "description": {
+        "fr": "Saisie enrichie, autocomplétion et actions dans le chat natif.",
+        "en": "Editable composer, completion and actions in the native chat."
+      },
+      "releases": [
+        {
+          "assemblies": [
+            "ENT.EnhancedChat"
+          ],
+          "format": "plugin-zip",
+          "sha256": "f550a360943768d4819e02164d38fc7b1d8e8357b9308748e57baaa494cdb89d",
+          "notes": {
+            "fr": "Première version du chat amélioré. Voir la documentation de validation.",
+            "en": "Initial Enhanced Chat release. See the validation notes."
+          },
+          "conflicts": [],
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.0.0/enhanced-chat-1.0.0.zip",
+          "dependencies": [
+            {
+              "before": "6.0.0",
+              "min": "5.4.23.5",
+              "id": "bepinex"
+            }
+          ],
+          "version": "1.0.0",
+          "builds": [
+            "27121488"
+          ],
+          "configs": [
+            "nitari.ent.enhancedchat.cfg"
+          ],
+          "channel": "experimental"
+        }
+      ]
+    },
+    {
+      "id": "quest-item-advisor",
+      "name": "ENT – Quest Item Advisor",
+      "author": "Nitari",
+      "icon": "quest",
+      "kind": "mod",
+      "homepage": null,
+      "license": "MIT",
+      "description": {
+        "fr": "Indique dans l’infobulle d’un objet à quelles quêtes il sert et où les trouver.",
+        "en": "Shows relevant quests and locations in item tooltips."
+      },
+      "releases": [
+        {
+          "version": "0.1.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.0/quest-item-advisor-0.1.0.zip",
+          "sha256": "3d2db0079bad5dd296f511caa8817a875601442b357a012e799c21ad4f2104a2",
+          "channel": "experimental",
+          "builds": [
+            "27121488"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.4",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestItemAdvisor"
+          ],
+          "configs": [
+            "nitari.ent.quest-item-advisor.cfg"
+          ],
+          "notes": {
+            "fr": "Version de validation pour Unity Mono. Inclus dans cet installateur.",
+            "en": "Unity Mono validation release. Bundled with this installer."
+          }
+        }
+      ]
+    },
+    {
+      "id": "buff-debuff-tooltips",
+      "name": "ENT – Buff & Debuff Tooltips",
+      "author": "Nitari",
+      "icon": "rune",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Affiche les détails des effets actifs et leur temps restant au survol.",
+        "en": "Shows active effect details and a live timer on hover."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-buff-debuff-tooltips-v1.0.0/buff-debuff-tooltips-1.0.0.zip",
+          "sha256": "6f6a1c61e8c384c90dcbaec48db9d275f0ad073e549f15aa507bcfe83227cf73",
+          "channel": "experimental",
+          "builds": [
+            "27121488"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BuffDebuffTooltips"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Infobulles FR/EN pour les icônes natives. Paquet inclus dans le gestionnaire ENT.",
+            "en": "French and English tooltips for native status icons. Bundled with ENT Manager."
+          }
+        }
+      ]
+    },
+    {
+      "id": "spell-queue",
+      "name": "ENT – Spell Queue",
+      "author": "Nitari",
+      "icon": "cast",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "en": "Queues one early spell press while preserving cooldowns and cast times.",
+        "fr": "Mémorise le prochain sort saisi un peu trop tôt. Respecte les temps de recharge et les durées des incantations."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.0/spell-queue-1.0.0.zip",
+          "sha256": "032115df211e3b852c03e2a7c92e6bfcb68bc62b92b14c3a68363627d3820634",
+          "channel": "experimental",
+          "builds": [
+            "27121488"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "SpellQueue"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Mémorise un appui anticipé sur le prochain sort et le lance dès que la barre de raccourcis le permet. Essai en partie à compléter.",
+            "en": "Queues one early spell press and casts when the hotbar is ready. In-game testing is pending."
+          }
+        }
+      ]
+    },
+    {
       "id": "no-post-cast-delay",
       "name": "ENT – No Post-Cast Delay",
       "author": "Nitari",
@@ -46,20 +214,6 @@
       "description": {
         "fr": "Supprime le délai après incantation. Préserve le GCD, le temps d’incantation et les temps de recharge.",
         "en": "Removes post-cast delay while preserving the GCD, cast times and spell cooldowns."
-      },
-      "releases": []
-    },
-    {
-      "id": "quest-item-advisor",
-      "name": "ENT – Quest Item Advisor",
-      "author": "Nitari",
-      "icon": "quest",
-      "kind": "mod",
-      "homepage": null,
-      "license": null,
-      "description": {
-        "fr": "Indique dans l’infobulle d’un objet à quelles quêtes il sert et où les trouver.",
-        "en": "Shows relevant quests and locations in item tooltips."
       },
       "releases": []
     },

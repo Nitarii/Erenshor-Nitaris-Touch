@@ -1,17 +1,17 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.0** · Nitari · Windows x64, français et anglais.
+**ENT Mod Manager 0.1.1** · Nitari · Windows x64, français et anglais.
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
-## Essayer la version locale
+## Installer des mods
 
 1. Ouvrir `ENT.exe`. Vérifier le dossier détecté ou utiliser **Parcourir** pour indiquer le dossier contenant `Erenshor.exe`.
-2. Fermer Erenshor. Pour essayer le chargeur sur le build Steam vérifié structurellement, ouvrir **Paramètres**, cocher **Autoriser les versions expérimentales**, puis cliquer sur **Préparer BepInEx**.
-3. Une fois que des archives de mods sont renseignées dans le catalogue et compatibles avec le build, sélectionner les mods et cliquer sur **Installer la sélection**. Les commandes individuelles se trouvent dans **Détails**.
+2. Fermer Erenshor et cocher **Autoriser les versions expérimentales** dans la fenêtre principale.
+3. Cocher les mods puis cliquer sur **Installer la sélection**. ENT installe BepInEx si nécessaire. Pour télécharger une archive seule, ouvrir **Détails** puis **Télécharger le ZIP**.
 4. Lancer Erenshor depuis Steam ou depuis le bouton d’ENT. ENT peut être fermé quand le jeu tourne.
 
-Les deux mods de Nitari sont annoncés. Leurs projets et leurs archives compilées n’étaient pas présents dans les dossiers examinés. Adventure Guide reste attribué à WoW_Much. Le binaire trouvé dans un profil local n’est pas redistribué. Son [projet source](https://github.com/glockyco/erenshor-data-mining) est sous MIT. La version BepInEx est proposée en téléchargement via Thunderstore. ENT attend une archive BepInEx vérifiée qui puisse être distribuée indépendamment.
+Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.0**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.0** sur le canal expérimental pour le build Steam 27121488. Les quatre ZIP sont aussi embarqués dans ENT 0.1.1. Adventure Guide reste attribué à WoW_Much. Le binaire trouvé dans un profil local n’est pas redistribué. Son [projet source](https://github.com/glockyco/erenshor-data-mining) est sous MIT. La version BepInEx est proposée en téléchargement via Thunderstore. ENT attend une archive BepInEx vérifiée qui puisse être distribuée indépendamment.
 
 ## Compiler et tester
 
@@ -29,7 +29,7 @@ Le script de compilation récupère le ZIP officiel de BepInEx par HTTPS, vérif
 La source de publication prévue est le dépôt `Nitarii/Erenshor-Nitaris-Touch`, branche `main`.
 
 - **Build and verify ENT** compile et vérifie chaque modification sur Windows.
-- **Publish ENT and catalog** publie l’EXE quand un tag `ent-vX.Y.Z` correspondant à `Directory.Build.props` est poussé. Son lancement manuel permet de publier la version courante (`manager`) ou d’actualiser le catalogue seul (`catalog`). Le catalogue est l’asset `catalog.json` de la release `catalog`.
+- **Publish ENT and catalog** publie les ZIP embarqués référencés dans le catalogue et vérifie leur SHA-256. Un tag `ent-vX.Y.Z` ou l’option manuelle `manager` publie également l’EXE. L’option `catalog` actualise le catalogue et les paquets sans republier l’EXE. Le catalogue est l’asset `catalog.json` de la release `catalog`.
 - **Package an ENT mod** génère un ZIP ENT et son SHA-256, peut publier une release de mod indépendante et peut produire séparément un ZIP Thunderstore. Voir [mods](mods/README.md).
 - **Deploy ENT website** génère et déploie le site statique. Sélectionner **GitHub Actions** comme source dans **Settings → Pages** une fois le dépôt accessible.
 

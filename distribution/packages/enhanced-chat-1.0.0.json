@@ -1,0 +1,28 @@
+{
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ],
+  "format": "plugin-zip",
+  "sha256": "f550a360943768d4819e02164d38fc7b1d8e8357b9308748e57baaa494cdb89d",
+  "notes": {
+    "fr": "Première version du chat amélioré. Voir la documentation de validation.",
+    "en": "Initial Enhanced Chat release. See the validation notes."
+  },
+  "conflicts": [],
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.0.0/enhanced-chat-1.0.0.zip",
+  "dependencies": [
+    {
+      "before": "6.0.0",
+      "min": "5.4.23.5",
+      "id": "bepinex"
+    }
+  ],
+  "version": "1.0.0",
+  "builds": [
+    "27121488"
+  ],
+  "configs": [
+    "nitari.ent.enhancedchat.cfg"
+  ],
+  "channel": "experimental"
+}

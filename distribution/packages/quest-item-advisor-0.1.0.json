@@ -1,0 +1,28 @@
+{
+  "version": "0.1.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.0/quest-item-advisor-0.1.0.zip",
+  "sha256": "3d2db0079bad5dd296f511caa8817a875601442b357a012e799c21ad4f2104a2",
+  "channel": "experimental",
+  "builds": [
+    "27121488"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.4",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestItemAdvisor"
+  ],
+  "configs": [
+    "nitari.ent.quest-item-advisor.cfg"
+  ],
+  "notes": {
+    "fr": "Version de validation pour Unity Mono. Inclus dans cet installateur.",
+    "en": "Unity Mono validation release. Bundled with this installer."
+  }
+}
