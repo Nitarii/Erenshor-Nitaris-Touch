@@ -1,0 +1,7 @@
+.sdk/
+.local/
+artifacts/
+**/bin/
+**/obj/
+.vs/
+*.user

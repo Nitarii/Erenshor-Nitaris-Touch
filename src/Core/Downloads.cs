@@ -1,0 +1,216 @@
+using System.Net;
+using System.IO.Compression;
+
+namespace Ent.Core;
+
+public record ProgressInfo(string Item, long Done = 0, long? Total = null)
+{
+    public double? Percent => Total > 0 ? Math.Clamp(100d * Done / Total.Value, 0, 100) : null;
+}
+
+public sealed class Downloads(string data, HttpMessageHandler? handler = null) : IDisposable
+{
+    private readonly HttpClient client = new(handler ?? new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false
+    }) { Timeout = TimeSpan.FromSeconds(30) };
+
+    public string Cache => Storage.SafePath(data, "packages");
+    internal string Staging => Storage.SafePath(data, "staging");
+
+    public async Task<(Catalog Catalog, string Source)> CatalogAsync(CancellationToken token)
+    {
+        string path = Path.Combine(data, "catalog.json");
+        using var buffer = new MemoryStream();
+        try
+        {
+            await Fetch(Core.Catalog.Feed, buffer, 2 * 1024 * 1024, "Catalogue / Catalog", null, token);
+            buffer.Position = 0;
+            var catalog = Core.Catalog.Read(buffer);
+            // Cache only successfully validated catalogs.
+            Storage.Write(path, catalog);
+            return (catalog, "GitHub");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
+        {
+            Log(data, ex);
+            try
+            {
+                if (File.Exists(path))
+                {
+                    using var saved = File.OpenRead(path);
+                    return (Core.Catalog.Read(saved), "cache");
+                }
+            }
+            catch (Exception cacheError) when (cacheError is IOException or System.Text.Json.JsonException or
+                ArgumentException or NullReferenceException or UnauthorizedAccessException)
+            {
+                Log(data, cacheError);
+            }
+            return (Core.Catalog.Embedded(), "ENT");
+        }
+    }
+
+    public async Task<string> Verified(string url, string hash, string name, IProgress<ProgressInfo>? progress,
+        CancellationToken token)
+    {
+        if (!Storage.ValidHash(hash)) throw new InvalidDataException("SHA-256");
+        Directory.CreateDirectory(Cache);
+        string destination = Path.Combine(Cache, hash.ToLowerInvariant());
+        if (File.Exists(destination) && Storage.Digest(destination).Equals(hash, StringComparison.OrdinalIgnoreCase))
+        {
+            progress?.Report(new(name, 1, 1));
+            return destination;
+        }
+
+        string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".part";
+        try
+        {
+            using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true))
+                await Fetch(url, stream, 512L * 1024 * 1024, name, progress, token);
+
+            if (!Storage.Digest(temporary).Equals(hash, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"SHA-256 incorrect / SHA-256 mismatch: {name}");
+            File.Move(temporary, destination, true);
+            return destination;
+        }
+        finally { File.Delete(temporary); }
+    }
+
+    private async Task Fetch(string url, Stream output, long limit, string label,
+        IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        var uri = Storage.Https(url);
+        for (int redirects = 0; redirects < 6; redirects++)
+        {
+            if (uri.Host is not ("github.com" or "release-assets.githubusercontent.com" or "objects.githubusercontent.com"))
+                throw new InvalidDataException($"Hôte de téléchargement / Download host: {uri.Host}");
+            using var request = new HttpRequestMessage(HttpMethod.Get, uri);
+            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, token);
+            if ((int)response.StatusCode is 301 or 302 or 303 or 307 or 308)
+            {
+                var location = response.Headers.Location ?? throw new InvalidDataException("Redirect");
+                uri = Storage.Https(new Uri(uri, location).AbsoluteUri);
+                continue;
+            }
+
+            if (response.StatusCode != HttpStatusCode.OK)
+                throw new HttpRequestException($"HTTP {(int)response.StatusCode} · {uri.Host}");
+            var length = response.Content.Headers.ContentLength;
+            if (length > limit) throw new InvalidDataException(label);
+            progress?.Report(new(label, 0, length));
+
+            using var body = await response.Content.ReadAsStreamAsync(token);
+            byte[] buffer = new byte[65536];
+            long done = 0;
+            while (true)
+            {
+                int read = await body.ReadAsync(buffer, token).AsTask().WaitAsync(TimeSpan.FromSeconds(30), token);
+                if (read == 0) break;
+                done += read;
+                if (done > limit) throw new InvalidDataException(label);
+                await output.WriteAsync(buffer.AsMemory(0, read), token);
+                progress?.Report(new(label, done, length));
+            }
+            if (length is not null && done != length)
+                throw new IOException($"Téléchargement interrompu / Incomplete download: {label}");
+            progress?.Report(new(label, done, done));
+            return;
+        }
+        throw new HttpRequestException("Trop de redirections / Too many redirects");
+    }
+
+    public static void Log(string data, Exception error)
+    {
+        try
+        {
+            Directory.CreateDirectory(data);
+            string log = Path.Combine(data, "ent.log");
+            if (File.Exists(log) && new FileInfo(log).Length > 1024 * 1024)
+                File.Move(log, log + ".1", true);
+            File.AppendAllText(log, $"{DateTimeOffset.Now:O} {error}{Environment.NewLine}");
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    public void Dispose() => client.Dispose();
+}
+
+internal static class Package
+{
+    private static readonly HashSet<string> LoaderRoot = new(StringComparer.OrdinalIgnoreCase)
+    {
+        ".doorstop_version", "winhttp.dll", "doorstop_config.ini"
+    };
+
+    internal static Dictionary<string, string> Extract(string archive, string staging, string id, Release release,
+        bool enabled, CancellationToken token)
+    {
+        using var zip = ZipFile.OpenRead(archive);
+        if (zip.Entries.Count > 4096) throw new InvalidDataException(id);
+        var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+        var assemblies = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        long total = 0;
+        foreach (var entry in zip.Entries)
+        {
+            token.ThrowIfCancellationRequested();
+            string raw = entry.FullName.Replace('\\', '/');
+            bool directory = raw.EndsWith('/');
+            string relative = raw.TrimEnd('/');
+            foreach (string part in relative.Split('/')) Storage.CheckSegment(part);
+
+            int unixType = (entry.ExternalAttributes >> 16) & 0xf000;
+            if (unixType is not (0 or 0x4000 or 0x8000) ||
+                ((FileAttributes)entry.ExternalAttributes).HasFlag(FileAttributes.ReparsePoint))
+                throw new InvalidDataException(raw);
+            if (directory) continue;
+
+            total = checked(total + entry.Length);
+            if (entry.Length > 256L * 1024 * 1024 || total > 768L * 1024 * 1024)
+                throw new InvalidDataException(raw);
+            string destination;
+            if (id == Catalog.LoaderId)
+            {
+                if (relative.Equals("changelog.txt", StringComparison.OrdinalIgnoreCase)) continue;
+                if (!AllowedLoaderPath(relative)) throw new InvalidDataException(raw);
+                destination = relative;
+            }
+            else
+            {
+                // A plugin ZIP is rooted at its dedicated package directory.
+                destination = $"{(enabled ? Game.PluginRoot : Game.DisabledRoot)}/{id}/{relative}";
+            }
+
+            string staged = Storage.SafePath(staging, relative);
+            if (!files.TryAdd(destination, staged)) throw new InvalidDataException(raw);
+            Directory.CreateDirectory(Path.GetDirectoryName(staged)!);
+            entry.ExtractToFile(staged, overwrite: false);
+            if (id != Catalog.LoaderId && staged.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
+                Game.AssemblyId(staged) is string name && !assemblies.Add(name))
+                throw new InvalidDataException($"Assembly en double / Duplicate assembly: {name}");
+        }
+
+        if (id == Catalog.LoaderId)
+        {
+            string[] required = ["winhttp.dll", "doorstop_config.ini", "BepInEx/core/BepInEx.dll",
+                "BepInEx/core/BepInEx.Preloader.dll", "BepInEx/core/0Harmony.dll"];
+            if (required.Any(path => !files.ContainsKey(path)) ||
+                !Game.IsWindowsX64(files["winhttp.dll"]) ||
+                System.Reflection.AssemblyName.GetAssemblyName(files["BepInEx/core/BepInEx.dll"]).Version != Versions.Parse(release.Version))
+                throw new InvalidDataException("BepInEx");
+        }
+        else if (!assemblies.SetEquals(release.Assemblies))
+            throw new InvalidDataException($"Assemblies du catalogue / Catalog assemblies: {id}");
+        return files;
+    }
+
+    internal static bool AllowedLoaderPath(string relative) =>
+        LoaderRoot.Contains(relative) ||
+        (relative.StartsWith("BepInEx/core/", StringComparison.OrdinalIgnoreCase) &&
+         relative.Count(c => c == '/') == 2 &&
+         (relative.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) ||
+          relative.EndsWith(".xml", StringComparison.OrdinalIgnoreCase)));
+}
+

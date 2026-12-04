@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ENT Mod Manager, le gestionnaire de mods autonome de Nitari pour Erenshor sous Windows.">
+  <meta name="theme-color" content="#161a16">
+  <title>Erenshor – Nitari’s Touch | ENT Mod Manager</title>
+  <link rel="icon" href="assets/ent.ico" sizes="64x64">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="site.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a class="wordmark" href="#top"><img src="assets/ent.ico" alt="" width="34" height="34"> Nitari’s Touch</a>
+      <nav aria-label="Navigation principale">
+        <a href="#mods">Mods</a>
+        <a href="#installer">Installation</a>
+        <a href="#historique">Historique</a>
+      </nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="hero" aria-labelledby="titre">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">ENT Mod Manager <span>·</span> Windows x64</p>
+          <h1 id="titre">Erenshor<br><em>Nitari’s Touch</em></h1>
+          <p class="intro">Choisissez vos mods pour Erenshor. ENT s’occupe de BepInEx et des dépendances, puis vous lancez votre jeu depuis Steam.</p>
+          <div class="actions">
+            <a class="button" id="download" href="#historique" aria-disabled="true">ENT.exe · publication à venir</a>
+            <p class="version" id="version"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section class="wrap section" id="mods" aria-labelledby="mods-title">
+      <h2 id="mods-title">Les mods</h2>
+      <div id="mod-list" class="mods"></div>
+      <noscript><p>Mods prévus par Nitari · ENT – No Post-Cast Delay et ENT – Quest Item Advisor. Adventure Guide est un projet tiers de WoW_Much.</p></noscript>
+    </section>
+    <section class="section install" id="installer" aria-labelledby="install-title">
+      <div class="wrap install-inner">
+        <div>
+          <p class="eyebrow">Configuration</p>
+          <h2 id="install-title">De l’EXE à Steam</h2>
+          <p class="secondary">Un seul exécutable. Aucun compte auprès d’ENT. Les mods déjà installés restent utilisables hors connexion.</p>
+        </div>
+        <ol>
+          <li><strong>Ouvrez ENT.exe</strong><br>ENT recherche Erenshor dans vos bibliothèques Steam. Vous pouvez aussi indiquer son dossier.</li>
+          <li><strong>Sélectionnez les mods disponibles</strong><br>Fermez le jeu puis lancez l’installation. ENT vérifie les archives et résout les dépendances.</li>
+          <li><strong>Lancez Erenshor</strong><br>Utilisez Steam ou le bouton dans ENT. Vous pouvez fermer le gestionnaire avant de jouer.</li>
+        </ol>
+      </div>
+    </section>
+    <section class="wrap section history" id="historique" aria-labelledby="history-title">
+      <div>
+        <h2 id="history-title">Historique</h2>
+        <div id="history"><p class="secondary">La première publication GitHub est en préparation.</p></div>
+        <a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases">Toutes les publications GitHub</a>
+      </div>
+      <div>
+        <h2>Signaler un problème</h2>
+        <p class="secondary">Indiquez le build Steam, la version d’ENT et les étapes pour reproduire le problème. Les journaux sont accessibles dans Paramètres.</p>
+        <a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/issues/new">Ouvrir un ticket GitHub</a>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><strong>Erenshor – Nitari’s Touch</strong> · Nitari. Projet communautaire indépendant.</p>
+      <p><a href="https://erenshor.compendiums.org/adventure-guide">Adventure Guide · WoW_Much</a> ·
+        <a href="https://github.com/BepInEx/BepInEx">BepInEx</a> ·
+        <a href="https://github.com/BepInEx/HarmonyX">HarmonyX</a> ·
+        <a href="https://github.com/NeighTools/UnityDoorstop">Unity Doorstop</a></p>
+      <details>
+        <summary>Crédits des illustrations</summary>
+        <p>Domaine public, collections Open Access. <a href="https://www.clevelandart.org/art/2023.118">Adrian Zingg, Landscape with Tharandt Castle Ruins</a> ·
+          <a href="https://www.metmuseum.org/art/collection/search/444408">Astrolabe d’ʿUmar ibn Yūsuf</a> ·
+          <a href="https://www.metmuseum.org/art/collection/search/684184">Simon Bening, Book of Hours</a> ·
+          <a href="https://www.clevelandart.org/art/1993.221">Hanns Lautensack, Landscape with a Road to a Castle</a>.</p>
+      </details>
+    </div>
+  </footer>
+</body>
+</html>

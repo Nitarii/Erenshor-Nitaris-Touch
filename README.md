@@ -29,11 +29,11 @@ Le script de compilation récupère le ZIP officiel de BepInEx par HTTPS, vérif
 La source de publication prévue est le dépôt `Nitarii/Erenshor-Nitaris-Touch`, branche `main`.
 
 - **Build and verify ENT** compile et vérifie chaque modification sur Windows.
-- **Publish ENT and catalog** publie l’EXE quand un tag `ent-vX.Y.Z` correspondant à `Directory.Build.props` est poussé. Son lancement manuel actualise le catalogue sans republier le gestionnaire. Le catalogue est l’asset `catalog.json` de la release `catalog`.
+- **Publish ENT and catalog** publie l’EXE quand un tag `ent-vX.Y.Z` correspondant à `Directory.Build.props` est poussé. Son lancement manuel permet de publier la version courante (`manager`) ou d’actualiser le catalogue seul (`catalog`). Le catalogue est l’asset `catalog.json` de la release `catalog`.
 - **Package an ENT mod** génère un ZIP ENT et son SHA-256, peut publier une release de mod indépendante et peut produire séparément un ZIP Thunderstore. Voir [mods](mods/README.md).
 - **Deploy ENT website** génère et déploie le site statique. Sélectionner **GitHub Actions** comme source dans **Settings → Pages** une fois le dépôt accessible.
 
-Les workflows sont configurés dans le projet. La création du dépôt, l’exécution des workflows hébergés, l’activation de Pages et la première publication dépendent de l’accès GitHub en écriture. L’application continue à proposer le catalogue embarqué ou le dernier catalogue validé mis en cache si GitHub est indisponible.
+Le catalogue et le téléchargement sont mis à jour indépendamment du code du gestionnaire. L’application continue à proposer le catalogue embarqué ou le dernier catalogue validé mis en cache si GitHub est indisponible.
 
 ## Ajouter une version au catalogue
 
@@ -50,3 +50,4 @@ ENT vérifie les empreintes des fichiers qu’il possède avant de les remplacer
 Pour retirer toute la suite, utiliser **Retirer la suite ENT** dans **Paramètres**, puis **Supprimer ENT.exe** pour retirer aussi le gestionnaire, ses réglages, son cache et le raccourci bureau qui le cible. Les mises à jour du gestionnaire utilisent un processus temporaire et un remplacement avec sauvegarde. Windows doit permettre l’écriture dans le dossier où se trouve ENT.exe.
 
 Voir [VALIDATION.md](VALIDATION.md) pour les vérifications réellement effectuées. Les notices des composants distribués figurent dans [THIRD-PARTY-NOTICES.txt](distribution/THIRD-PARTY-NOTICES.txt).
+

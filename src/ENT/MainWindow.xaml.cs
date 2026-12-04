@@ -1,0 +1,518 @@
+using System.Collections.ObjectModel;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Globalization;
+using System.IO;
+using System.Runtime.CompilerServices;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using Ent.Core;
+using Component = Ent.Core.Component;
+using Microsoft.Win32;
+
+namespace Ent.Desktop;
+
+public record ModRow(Component Component, Release? Available, Installed? Installed,
+    string Description, string Icon, string VersionLine, string Status, bool CanSelect)
+{
+    public string Name => Component.Name;
+    public bool Selected { get; set; }
+}
+
+public partial class MainWindow : Window, INotifyPropertyChanged
+{
+    private static string SettingsFile => Path.Combine(App.Data, "settings.json");
+    private readonly Downloads downloads = new(App.Data);
+    private Catalog catalog = Catalog.Embedded();
+    private Settings settings;
+    private Game? game;
+    private Receipt receipt = Receipt.Empty();
+    private ExternalPlugin[] external = [];
+    private CancellationTokenSource? operation;
+    private CancellationTokenSource lifetime = new();
+    private string catalogSource = "ENT";
+    private string? loader;
+    private bool initializing;
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+    public ObservableCollection<ModRow> Rows { get; } = [];
+
+    private bool Fr => settings.Language == "fr" ||
+        settings.Language == "auto" && CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == "fr";
+    public IReadOnlyDictionary<string, string> Text => Fr ? Labels.Fr : Labels.En;
+    public string GamePath => game?.Root ?? L("Aucun dossier Erenshor sélectionné", "No Erenshor folder selected");
+    public string EnvironmentLine => game is null ? L("Choisissez le dossier du jeu", "Choose the game folder") :
+        $"{(loader is null ? L("BepInEx à préparer", "BepInEx needs setup") :
+            $"BepInEx {loader} ({(receipt.Packages.ContainsKey(Catalog.LoaderId) ? "ENT" : L("externe", "external"))})")}  ·  Steam {game.Build ?? "?"}";
+    public string CatalogLine => $"{L("Catalogue", "Catalog")} · {catalogSource}  |  ENT {App.Version.ToString(3)}";
+    public string ExternalLine => external.Length == 0 ? "" : L("Mods externes", "External mods") +
+        " · " + string.Join(", ", external.Select(p => p.Name).Distinct().Take(8)) +
+        (external.Length > 8 ? $" +{external.Length - 8}" : "");
+
+    public MainWindow()
+    {
+        try { settings = Storage.Read<Settings>(SettingsFile) ?? new(); }
+        catch (Exception ex) { Downloads.Log(App.Data, ex); settings = new(); }
+        InitializeComponent();
+        DataContext = this;
+        Loaded += async (_, _) => await LoadAsync();
+        Closing += (_, e) =>
+        {
+            if (operation is not null)
+            {
+                operation.Cancel();
+                e.Cancel = true;
+            }
+        };
+        Closed += (_, _) => lifetime.Cancel();
+    }
+
+    private string L(string fr, string en) => Fr ? fr : en;
+    private void Changed([CallerMemberName] string? name = null) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    private Installation Engine(Game selected) => new(selected, catalog, downloads, settings.Experimental);
+
+    private async Task LoadAsync()
+    {
+        initializing = true;
+        SyncButtons();
+        Status.Text = L("Recherche de l’installation Steam…", "Looking for the Steam installation…");
+        try
+        {
+            game = await Task.Run(() =>
+            {
+                if (settings.GamePath is string saved)
+                {
+                    try { return Game.Open(saved); }
+                    catch (Exception ex) { Downloads.Log(App.Data, ex); }
+                }
+                return Game.Detect();
+            }, lifetime.Token);
+            if (game is not null && game.Root != settings.GamePath)
+            {
+                settings = settings with { GamePath = game.Root };
+                SaveSettings();
+            }
+            await Refresh();
+            Status.Text = "";
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
+        catch (Exception ex) { ShowError(ex); }
+        finally { initializing = false; SyncButtons(); }
+
+        try
+        {
+            var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
+            if (lifetime.IsCancellationRequested) return;
+            // Do not change the catalog beneath an active operation.
+            while (operation is not null)
+                await Task.Delay(150, lifetime.Token);
+            catalog = result.Catalog;
+            catalogSource = result.Source;
+            await Refresh();
+            await Task.Run(Updater.CleanupFinished, lifetime.Token);
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private async Task Refresh()
+    {
+        var selectedGame = game;
+        var currentCatalog = catalog;
+        var selectedIds = Rows.Where(r => r.Selected).Select(r => r.Component.Id).ToHashSet();
+        var result = await Task.Run(() =>
+        {
+            var inventory = Receipt.Empty();
+            ExternalPlugin[] detected = [];
+            string? foundLoader = null;
+            if (selectedGame is not null)
+            {
+                var engine = Engine(selectedGame);
+                inventory = engine.Inspect();
+                detected = engine.External(inventory);
+                foundLoader = selectedGame.Loader();
+            }
+
+            var components = currentCatalog.Components.Concat(inventory.Packages.Values.Select(p => p.Component))
+                .DistinctBy(c => c.Id).Where(c => c.Kind == "mod");
+            var rows = new List<ModRow>();
+            foreach (var component in components)
+            {
+                var versions = component.Releases.OrderByDescending(r => Versions.Parse(r.Version)).ToArray();
+                var available = versions.FirstOrDefault(r => selectedGame is not null && r.Supports(selectedGame, settings.Experimental));
+                var installed = inventory.Packages.GetValueOrDefault(component.Id);
+                var issue = selectedGame is not null && available is not null ?
+                    Engine(selectedGame).Incompatibility(component, available, inventory, detected) : null;
+                if (available is null && versions.Length > 0 && selectedGame is not null)
+                    issue = versions.Any(r => r.Channel == "experimental" && r.Supports(selectedGame, true))
+                        ? L("Canal expérimental", "Experimental channel") : L("Build non vérifié", "Unverified build");
+
+                string version = installed is not null ?
+                    installed.Release.Version + (available is not null &&
+                        Versions.Parse(available.Version) > Versions.Parse(installed.Release.Version) ? $" → {available.Version}" : "") :
+                    (available ?? versions.FirstOrDefault())?.Version ?? "—";
+                string status = issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
+                    installed is not null ? (installed.Enabled ? L("Actif", "Enabled") : L("Désactivé", "Disabled")) :
+                    available is not null ? L("Disponible", "Available") :
+                    versions.Length == 0 ? (component.Id == "adventure-guide" ?
+                        L("Source en attente", "Source pending") : L("Prévu", "Planned")) : L("Choisir le jeu", "Select game");
+                if (available?.Channel == "experimental" && issue is null)
+                    status += " · " + L("Expérimental", "Experimental");
+                var icon = component.Icon switch { "cast" => "ϟ", "quest" => "❖", "guide" => "✧", _ => "◇" };
+                bool selectable = available is not null && issue is null;
+                rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
+                    { Selected = selectable && selectedIds.Contains(component.Id) });
+            }
+            return (inventory, detected, foundLoader, rows);
+        });
+
+        if (!ReferenceEquals(game, selectedGame) || !ReferenceEquals(catalog, currentCatalog)) return;
+        receipt = result.inventory;
+        external = result.detected;
+        loader = result.foundLoader;
+        Rows.Clear();
+        foreach (var row in result.rows) Rows.Add(row);
+        Changed(nameof(GamePath));
+        Changed(nameof(EnvironmentLine));
+        Changed(nameof(CatalogLine));
+        Changed(nameof(ExternalLine));
+        ManagerUpdate.Visibility = catalog.Manager is { } update && Versions.Parse(update.Version) > App.Version
+            ? Visibility.Visible : Visibility.Collapsed;
+        ManagerUpdate.Content = catalog.Manager is { } release ? $"ENT {release.Version}" : "";
+        SyncButtons();
+    }
+
+    private void SyncButtons()
+    {
+        bool ready = game is not null && operation is null && !initializing;
+        InstallSelection.IsEnabled = ready && Rows.Any(row => row.CanSelect);
+        UpdateAll.IsEnabled = ready && receipt.Packages.Count > 0;
+        LaunchGame.IsEnabled = ready;
+        ManagerUpdate.IsEnabled = operation is null && !initializing;
+    }
+
+    private void SaveSettings() => Storage.Write(SettingsFile, settings);
+    private void Cancel(object sender, RoutedEventArgs e) => operation?.Cancel();
+
+    private async void ChooseGame(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing) return;
+        var picker = new OpenFolderDialog { Title = L("Dossier d’Erenshor", "Erenshor folder"), InitialDirectory = game?.Root };
+        if (picker.ShowDialog(this) != true) return;
+        try
+        {
+            game = await Task.Run(() => Game.Open(picker.FolderName));
+            settings = settings with { GamePath = game.Root };
+            SaveSettings();
+            await Refresh();
+            Status.Text = "";
+        }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private void Play(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo(Game.SteamUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private async void Install(object sender, RoutedEventArgs e)
+    {
+        var ids = Rows.Where(row => row.Selected && row.CanSelect).Select(row => row.Component.Id).ToArray();
+        if (ids.Length == 0)
+        {
+            Status.Text = L("Sélectionnez les mods à installer.", "Select the mods to install.");
+            return;
+        }
+        await InstallIds(ids, upgrade: true);
+    }
+
+    private async void Upgrade(object sender, RoutedEventArgs e) =>
+        await InstallIds(receipt.Packages.Keys.ToArray(), upgrade: true);
+
+    private Task InstallIds(string[] ids, bool upgrade, string? rollback = null) =>
+        game is { } selected ? Run((progress, token) => Engine(selected).Install(ids, upgrade, rollback, progress, token)) :
+            Task.CompletedTask;
+
+    private async Task Run(Func<IProgress<ProgressInfo>, CancellationToken, Task> work, bool closing = false)
+    {
+        if (operation is not null || initializing) return;
+        using var cancellation = new CancellationTokenSource();
+        operation = cancellation;
+        SyncButtons();
+        CancelAction.Visibility = Visibility.Visible;
+        Progress.IsIndeterminate = true;
+        Status.Text = L("Préparation…", "Preparing…");
+        var tracker = new Progress<ProgressInfo>(value =>
+        {
+            if (operation != cancellation) return;
+            Progress.IsIndeterminate = value.Percent is null;
+            Progress.Value = value.Percent ?? 0;
+            Status.Text = value.Percent is double percent ? $"{value.Item} · {percent:0} %" : value.Item;
+        });
+        bool completed = false;
+        try
+        {
+            await Task.Run(() => work(tracker, cancellation.Token), cancellation.Token);
+            Status.Text = L("Opération terminée.", "Operation complete.");
+            completed = true;
+        }
+        catch (OperationCanceledException) { Status.Text = L("Opération annulée.", "Operation cancelled."); }
+        catch (Exception ex) { ShowError(ex); }
+        finally
+        {
+            operation = null;
+            CancelAction.Visibility = Visibility.Collapsed;
+            Progress.IsIndeterminate = false;
+            Progress.Value = completed ? 100 : 0;
+            SyncButtons();
+        }
+        if (completed && closing) { Close(); return; }
+        try { await Refresh(); }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private void ShowError(Exception ex)
+    {
+        Downloads.Log(App.Data, ex);
+        Status.Text = L("Échec de l’opération. Consultez le journal dans Paramètres.", "Operation failed. See the log in Settings.");
+        MessageBox.Show(this, ex.Message, "ENT Mod Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
+    }
+
+    internal void ReportUpdateFailure() =>
+        Status.Text = L("Mise à jour ENT interrompue. Version précédente restaurée.",
+            "ENT update interrupted. Previous version restored.");
+
+    private async void UpdateManager(object sender, RoutedEventArgs e)
+    {
+        if (catalog.Manager is { } release)
+            await Run((progress, token) => Updater.Start(release, downloads, progress, token), closing: true);
+    }
+
+    private async void OpenDetails(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing || ((Button)sender).Tag is not ModRow row) return;
+        var (dialog, body, buttons) = Dialog(row.Name);
+        AddText(body, row.Component.Author, "Gold");
+        AddText(body, row.Description);
+        AddText(body, $"{L("Installé", "Installed")}  {row.Installed?.Release.Version ?? "—"}     " +
+            $"{L("Disponible", "Available")}  {row.Available?.Version ?? "—"}", "Muted");
+        AddText(body, row.Status, "Gold");
+
+        if (game is { } selected && row.Available is { } available)
+        {
+            string? issue = Engine(selected).Incompatibility(row.Component, available, receipt, external);
+            if (issue is not null) AddText(body, issue, "Error");
+        }
+        if (row.Component.License is { } license) AddText(body, $"{L("Licence", "License")} · {license}", "Muted");
+        if (row.Component.Homepage is { } homepage)
+            AddButton(body, L("Site du projet", "Project website"), () => OpenUrl(homepage));
+        if (row.Component.Releases.Length > 0)
+        {
+            AddText(body, L("Historique", "Changelog"), "Gold");
+            foreach (var release in row.Component.Releases.OrderByDescending(r => Versions.Parse(r.Version)))
+                AddText(body, $"{release.Version} · {release.Channel}{Environment.NewLine}{release.Notes.In(Fr)}");
+        }
+
+        string? action = null;
+        void Choose(string label, string value) =>
+            AddButton(buttons, label, () => { action = value; dialog.Close(); });
+        if (row.CanSelect)
+            Choose(row.Installed is null ? Text["installSelection"] : L("Vérifier / mettre à jour", "Verify / update"), "install");
+        if (row.Installed is { } current)
+        {
+            Choose(current.Enabled ? L("Désactiver", "Disable") : L("Activer", "Enable"), "toggle");
+            if (current.Previous is not null) Choose(L("Restaurer", "Restore"), "rollback");
+            Choose(L("Désinstaller", "Uninstall"), "remove");
+        }
+        dialog.ShowDialog();
+
+        if (game is not { } target) return;
+        string id = row.Component.Id;
+        switch (action)
+        {
+            case "install": await InstallIds([id], upgrade: true); break;
+            case "toggle": await Run((progress, token) =>
+            {
+                Engine(target).Toggle(id, progress, token);
+                return Task.CompletedTask;
+            }); break;
+            case "rollback": await InstallIds([id], upgrade: false, rollback: id); break;
+            case "remove": await Uninstall(target, id); break;
+        }
+    }
+
+    private async void OpenSettings(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing) return;
+        var (dialog, body, buttons) = Dialog(Text["settings"]);
+        AddText(body, L("Langue", "Language"), "Gold");
+        var languages = new ComboBox { ItemsSource = new[] { L("Système", "System"), "Français", "English" },
+            SelectedIndex = settings.Language == "fr" ? 1 : settings.Language == "en" ? 2 : 0, Margin = new(0, 0, 0, 12) };
+        body.Children.Add(languages);
+        var channel = new CheckBox { Content = L("Autoriser les versions expérimentales", "Allow experimental releases"),
+            IsChecked = settings.Experimental, Margin = new(0, 0, 0, 12) };
+        body.Children.Add(channel);
+        if (game is { } selected)
+        {
+            AddText(body, $"{selected.Unity}  ·  Steam {selected.Build ?? "?"}", "Muted");
+            if (external.Length > 0)
+                AddText(body, string.Join(Environment.NewLine, external.Select(p => $"{p.Name} · {p.Path}")), "Muted");
+        }
+        var runtime = catalog.Components.FirstOrDefault(c => c.Id == Catalog.LoaderId);
+        if (runtime?.Releases.FirstOrDefault() is { } runtimeRelease)
+            AddText(body, $"BepInEx {runtimeRelease.Version} · {runtimeRelease.Channel}{Environment.NewLine}{runtimeRelease.Notes.In(Fr)}", "Muted");
+        AddButton(body, L("Créer un raccourci bureau", "Create desktop shortcut"), () => Try(Shortcut));
+        AddButton(body, L("Ouvrir les journaux", "Open logs"), () =>
+        {
+            Try(() =>
+            {
+                Directory.CreateDirectory(App.Data);
+                using var open = Process.Start(new ProcessStartInfo(App.Data) { UseShellExecute = true });
+            });
+        });
+        string? action = null;
+        void Choose(string label, string value) =>
+            AddButton(buttons, label, () => { action = value; dialog.Close(); });
+        Choose(L("Enregistrer", "Save"), "save");
+        if (game is not null) Choose(L("Préparer BepInEx", "Prepare BepInEx"), "loader");
+        if (game is not null) Choose(L("Retirer la suite ENT", "Remove ENT suite"), "remove");
+        Choose(L("Supprimer ENT.exe", "Remove ENT.exe"), "manager");
+        dialog.ShowDialog();
+        if (action is null) return;
+
+        settings = settings with
+        {
+            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto",
+            Experimental = channel.IsChecked == true
+        };
+        SaveSettings();
+        Changed(nameof(Text));
+        await Refresh();
+        if (action == "loader")
+        {
+            if (loader is not null)
+                Status.Text = L("BepInEx est prêt.", "BepInEx is ready.");
+            else
+                await InstallIds([Catalog.LoaderId], upgrade: false);
+        }
+        else if (action == "remove" && game is { } target) await Uninstall(target, null);
+        else if (action == "manager" && Confirm(L("Supprimer cet exécutable, ses paramètres, son cache et son raccourci ?",
+            "Remove this executable, its settings, cache and shortcut?")) == MessageBoxResult.Yes)
+        {
+            Try(() => { Updater.RemoveManager(); Close(); });
+        }
+    }
+
+    private async Task Uninstall(Game target, string? id)
+    {
+        string label = id is null ? L("Retirer les composants gérés par ENT ?", "Remove ENT-managed components?") :
+            L("Désinstaller ce mod ?", "Uninstall this mod?");
+        var choice = Confirm(label + Environment.NewLine + L(
+            "Oui : supprimer aussi les configurations ENT identifiées. Non : conserver les configurations. Annuler : revenir.",
+            "Yes: also remove identified ENT configs. No: keep configs. Cancel: go back."), true);
+        if (choice == MessageBoxResult.Cancel) return;
+        string[] preserved = [];
+        await Run((progress, token) =>
+        {
+            preserved = Engine(target).Uninstall(id, choice == MessageBoxResult.Yes, progress, token);
+            return Task.CompletedTask;
+        });
+        if (preserved.Length > 0)
+            Status.Text = L("Éléments conservés · ", "Preserved items · ") + string.Join(", ", preserved);
+    }
+
+    private MessageBoxResult Confirm(string text, bool cancel = false) =>
+        MessageBox.Show(this, text, "ENT Mod Manager", cancel ? MessageBoxButton.YesNoCancel : MessageBoxButton.YesNo,
+            MessageBoxImage.Question, cancel ? MessageBoxResult.Cancel : MessageBoxResult.No);
+
+    private void Shortcut()
+    {
+        string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+        string path = Path.Combine(desktop, "ENT Mod Manager.lnk");
+        string target = Environment.ProcessPath!;
+        var type = Type.GetTypeFromProgID("WScript.Shell") ?? throw new InvalidOperationException("WScript.Shell");
+        dynamic shell = Activator.CreateInstance(type)!;
+        dynamic link = shell.CreateShortcut(path);
+        try
+        {
+            if (File.Exists(path) && !string.Equals((string)link.TargetPath, target, StringComparison.OrdinalIgnoreCase))
+                throw new IOException(path);
+            link.TargetPath = target;
+            link.WorkingDirectory = Path.GetDirectoryName(target);
+            link.Description = "Erenshor – Nitari's Touch";
+            link.Save();
+        }
+        finally
+        {
+            Marshal.FinalReleaseComObject(link);
+            Marshal.FinalReleaseComObject(shell);
+        }
+        Status.Text = L("Raccourci créé.", "Shortcut created.");
+    }
+
+    private void OpenUrl(string url) => Try(() =>
+    {
+        using var process = Process.Start(new ProcessStartInfo(Storage.Https(url).AbsoluteUri) { UseShellExecute = true });
+    });
+
+    private void Try(Action action)
+    {
+        try { action(); }
+        catch (Exception ex) { ShowError(ex); }
+    }
+
+    private (Window Dialog, StackPanel Body, WrapPanel Buttons) Dialog(string title)
+    {
+        var dialog = new Window
+        {
+            Owner = this, Title = title, Width = 540, Height = 470, MinHeight = 300, MinWidth = 390,
+            ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
+            Background = (Brush)FindResource("Background"), FontFamily = FontFamily, FontSize = 14
+        };
+        var layout = new DockPanel { Margin = new(22) };
+        var buttons = new WrapPanel { Margin = new(0, 10, 0, 0) };
+        DockPanel.SetDock(buttons, Dock.Bottom);
+        layout.Children.Add(buttons);
+        var heading = new TextBlock { Text = title, FontSize = 23, FontFamily = new("Georgia"), Margin = new(0, 0, 0, 13) };
+        DockPanel.SetDock(heading, Dock.Top);
+        layout.Children.Add(heading);
+        var body = new StackPanel();
+        layout.Children.Add(new ScrollViewer { Content = body, VerticalScrollBarVisibility = ScrollBarVisibility.Auto });
+        dialog.Content = layout;
+        return (dialog, body, buttons);
+    }
+
+    private void AddText(Panel panel, string text, string brush = "Ink") =>
+        panel.Children.Add(new TextBlock { Text = text, Foreground = (Brush)FindResource(brush), Margin = new(0, 0, 0, 9) });
+
+    private static void AddButton(Panel panel, string label, Action click)
+    {
+        var button = new Button { Content = label, Margin = new(0, 0, 7, 7), HorizontalAlignment = HorizontalAlignment.Left };
+        button.Click += (_, _) => click();
+        panel.Children.Add(button);
+    }
+}
+
+internal static class Labels
+{
+    internal static readonly Dictionary<string, string> Fr = new()
+    {
+        ["settings"] = "Paramètres", ["browse"] = "Parcourir", ["mods"] = "Mods",
+        ["details"] = "Détails", ["cancel"] = "Annuler", ["play"] = "Lancer Erenshor",
+        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour"
+    };
+    internal static readonly Dictionary<string, string> En = new()
+    {
+        ["settings"] = "Settings", ["browse"] = "Browse", ["mods"] = "Mods",
+        ["details"] = "Details", ["cancel"] = "Cancel", ["play"] = "Launch Erenshor",
+        ["installSelection"] = "Install selection", ["updateAll"] = "Update all"
+    };
+}
+

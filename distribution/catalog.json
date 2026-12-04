@@ -1,0 +1,81 @@
+{
+  "schema": 1,
+  "manager": null,
+  "components": [
+    {
+      "id": "bepinex",
+      "name": "BepInEx",
+      "author": "BepInEx contributors",
+      "icon": "rune",
+      "kind": "loader",
+      "homepage": "https://github.com/BepInEx/BepInEx",
+      "license": "MIT",
+      "description": {
+        "fr": "Chargeur Unity Mono x64 avec HarmonyX et Doorstop.",
+        "en": "Unity Mono x64 loader with HarmonyX and Doorstop."
+      },
+      "releases": [
+        {
+          "version": "5.4.23.5",
+          "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.5/BepInEx_win_x64_5.4.23.5.zip",
+          "sha256": "82f9878551030f54657792c0740d9d51a09500eeae1fba21106b0c441e6732c4",
+          "channel": "experimental",
+          "builds": [
+            "27121488"
+          ],
+          "dependencies": [],
+          "conflicts": [],
+          "format": "bepinex5-win-x64",
+          "assemblies": [],
+          "configs": [],
+          "notes": {
+            "fr": "Version officielle avec Doorstop 4.5.0. Vérification du paquet et du profil Unity Mono x64.",
+            "en": "Official release with Doorstop 4.5.0. Package and Unity Mono x64 profile verified."
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-post-cast-delay",
+      "name": "ENT – No Post-Cast Delay",
+      "author": "Nitari",
+      "icon": "cast",
+      "kind": "mod",
+      "homepage": null,
+      "license": null,
+      "description": {
+        "fr": "Supprime le délai après incantation. Préserve le GCD, le temps d’incantation et les temps de recharge.",
+        "en": "Removes post-cast delay while preserving the GCD, cast times and spell cooldowns."
+      },
+      "releases": []
+    },
+    {
+      "id": "quest-item-advisor",
+      "name": "ENT – Quest Item Advisor",
+      "author": "Nitari",
+      "icon": "quest",
+      "kind": "mod",
+      "homepage": null,
+      "license": null,
+      "description": {
+        "fr": "Indique dans l’infobulle d’un objet à quelles quêtes il sert et où les trouver.",
+        "en": "Shows relevant quests and locations in item tooltips."
+      },
+      "releases": []
+    },
+    {
+      "id": "adventure-guide",
+      "name": "Adventure Guide",
+      "author": "WoW_Much",
+      "icon": "guide",
+      "kind": "mod",
+      "homepage": "https://erenshor.compendiums.org/adventure-guide",
+      "license": null,
+      "description": {
+        "fr": "Guide de quêtes, navigation GPS et repères dans le monde. Distribution ENT en attente d’une source autorisée.",
+        "en": "Quest walkthroughs, GPS navigation and world markers. ENT distribution awaits an authorized source."
+      },
+      "releases": []
+    }
+  ]
+}

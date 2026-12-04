@@ -1,0 +1,50 @@
+name: Publish ENT and catalog
+
+on:
+  push:
+    tags: ['ent-v*']
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Choose the release operation
+        type: choice
+        options:
+          - catalog
+          - manager
+        default: catalog
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ent-release-catalog
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'Nitarii/Erenshor-Nitaris-Touch'
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - name: Test and compile
+        shell: pwsh
+        run: ./scripts/build.ps1 -DownloadFixture
+      - name: Publish the Windows executable
+        if: startsWith(github.ref, 'refs/tags/ent-v')
+        shell: pwsh
+        run: ./scripts/publish-manager.ps1 -Tag $env:GITHUB_REF_NAME
+      - name: Publish the current manager version on demand
+        if: github.event_name == 'workflow_dispatch' && inputs.operation == 'manager'
+        shell: pwsh
+        run: |
+          $project = [xml](Get-Content -Raw -LiteralPath 'Directory.Build.props')
+          $version = $project.Project.PropertyGroup.Version
+          ./scripts/publish-manager.ps1 -Tag "ent-v$version" -CreateTag
+      - name: Validate and publish the catalog
+        shell: pwsh
+        run: ./scripts/publish-catalog.ps1

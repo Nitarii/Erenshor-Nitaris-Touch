@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Version>0.1.0</Version>
+    <Company>Nitari</Company>
+    <Product>Erenshor – Nitari's Touch</Product>
+    <Copyright>Copyright © Nitari</Copyright>
+  </PropertyGroup>
+</Project>

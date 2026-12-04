@@ -1,0 +1,329 @@
+using System.Diagnostics;
+using System.IO.Compression;
+using System.Net;
+using System.Reflection;
+using System.Security.Cryptography;
+using Ent.Core;
+
+if (args is ["validate", var input])
+{
+    using var stream = File.OpenRead(input);
+    var result = Catalog.Read(stream);
+    Console.WriteLine($"Valid catalog · {result.Components.Length} components");
+    return;
+}
+
+if (args is ["verify-feed", var feed])
+{
+    using var stream = File.OpenRead(feed);
+    var result = Catalog.Read(stream);
+    string work = Path.Combine(Path.GetTempPath(), "ent-feed-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        using var network = new Downloads(work);
+        foreach (var component in result.Components)
+        foreach (var release in component.Releases)
+        {
+            var zip = await network.Verified(release.Url, release.Sha256, component.Name, null, CancellationToken.None);
+            Package.Extract(zip, Path.Combine(work, "unpack", Guid.NewGuid().ToString("N")),
+                component.Id, release, true, CancellationToken.None);
+            Console.WriteLine($"Verified · {component.Id} {release.Version}");
+        }
+        if (result.Manager is { } manager)
+            await network.Verified(manager.Url, manager.Sha256, "ENT.exe", null, CancellationToken.None);
+    }
+    finally { Transaction.Purge(work); }
+    return;
+}
+
+if (args is ["detect", var expected])
+{
+    var selected = Game.Detect() ?? throw new Exception("Steam installation not detected");
+    Check(selected.Root.Equals(expected, StringComparison.OrdinalIgnoreCase), "Steam game directory");
+    Console.WriteLine($"{selected.Root} · Steam {selected.Build} · Unity {selected.Unity} · BepInEx {selected.Loader() ?? "—"}");
+    return;
+}
+
+if (args is ["verify-local-shim", var originalFolder, var archivePath])
+{
+    var original = Game.Open(originalFolder);
+    var runtimeCatalog = Catalog.Embedded();
+    var release = runtimeCatalog.Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
+    string fixture = Path.Combine(Path.GetTempPath(), "ent-local-game-" + Guid.NewGuid().ToString("N"));
+    var files = new[] { "Erenshor.exe", "UnityPlayer.dll", "Erenshor_Data/globalgamemanagers",
+        "Erenshor_Data/Managed/Assembly-CSharp.dll", "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
+        "winhttp.dll", "doorstop_config.ini", ".doorstop_version" };
+    try
+    {
+        string apps = Path.Combine(fixture, "steamapps");
+        string gameRoot = Path.Combine(apps, "common", "Erenshor");
+        var hashes = new Dictionary<string, string>(StringComparer.Ordinal);
+        foreach (var name in files)
+        {
+            var source = Storage.SafePath(original.Root, name);
+            var target = Path.Combine(gameRoot, name);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target);
+            hashes[name] = Storage.Digest(source);
+        }
+        File.WriteAllText(Path.Combine(apps, "appmanifest_2382520.acf"),
+            $"\"AppState\" {{ \"appid\" \"2382520\" \"installdir\" \"Erenshor\" \"buildid\" \"{original.Build}\" }}");
+        var copy = Game.Open(gameRoot);
+        using var offline = new Downloads(Path.Combine(fixture, "data"), new TestHttp(new()));
+        Directory.CreateDirectory(offline.Cache);
+        File.Copy(archivePath, Path.Combine(offline.Cache, release.Sha256));
+        var setup = new Installation(copy, runtimeCatalog, offline, experimental: true);
+        await setup.Install([Catalog.LoaderId], false, null, null, CancellationToken.None);
+        Check(copy.Loader() == release.Version, "real files: install with the existing Doorstop shim");
+        Check(setup.Inspect().Packages[Catalog.LoaderId].Files.All(f => f.Path.StartsWith("BepInEx/core/")),
+            "real files: original Doorstop files are borrowed");
+        setup.Uninstall(null, false, null, CancellationToken.None);
+        Check(copy.Loader() is null && hashes.All(f => Storage.Digest(Path.Combine(gameRoot, f.Key)) == f.Value),
+            "real files: uninstall restores the starting layout and digests");
+        Check(hashes.All(f => Storage.Digest(Storage.SafePath(original.Root, f.Key)) == f.Value),
+            "real files: actual game folder unchanged");
+    }
+    finally { Transaction.Purge(fixture); }
+    return;
+}
+
+if (args is ["download", var destination])
+{
+    var loader = Catalog.Embedded().Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
+    using var network = new Downloads(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(destination))!, "test-cache"));
+    var cached = await network.Verified(loader.Url, loader.Sha256, "BepInEx", null, CancellationToken.None);
+    File.Copy(cached, destination, true);
+    Console.WriteLine($"HTTPS + SHA-256 verified · {destination}");
+    return;
+}
+
+if (args is not [var bepZip])
+    throw new ArgumentException("Supply the official BepInEx ZIP path.");
+
+string scratch = Path.Combine(Path.GetTempPath(), "ent-tests-" + Guid.NewGuid().ToString("N"));
+Directory.CreateDirectory(scratch);
+try
+{
+    var embedded = Catalog.Embedded();
+    var runtime = embedded.Components.Single(c => c.Id == Catalog.LoaderId);
+    var bep = runtime.Releases.Single();
+    var assets = new Dictionary<string, byte[]> { [bep.Url] = File.ReadAllBytes(bepZip) };
+    Check(Hash(assets[bep.Url]) == bep.Sha256, "official BepInEx SHA-256");
+
+    string modName = typeof(TestHttp).Assembly.GetName().Name!;
+    byte[] modDll = File.ReadAllBytes(typeof(TestHttp).Assembly.Location);
+    byte[] coreDll = File.ReadAllBytes(typeof(Game).Assembly.Location);
+    var one = Publish("mod", "1.0.0", modName, modDll, [new("bepinex", "5.4.23", "6.0.0")], "obsolete.txt");
+    var two = Publish("mod", "1.1.0", modName, modDll, [new("bepinex", "5.4.23", "6.0.0")], "current.txt");
+    var libraryVersion = Publish("library", "1.0.0", "Core", coreDll, []);
+    var needsLibrary = Publish("mod", "1.2.0", modName, modDll, [new("library", "1.0.0", "2.0.0")]);
+    var wrongLibrary = Publish("mod", "1.2.1", modName, modDll, [new("library", "2.0.0", "3.0.0")]);
+    var mod = new Component("mod", "Fixture mod", "Tests", "quest", "mod", null, "test",
+        new("Test", "Test"), [one]);
+    var library = mod with { Id = "library", Kind = "library", Releases = [libraryVersion] };
+    var catalog = new Catalog(1, null, [runtime, mod, library]);
+    catalog.Validate();
+
+    var game = NewGame(scratch, "clean");
+    var data = Path.Combine(scratch, "data");
+    var http = new TestHttp(assets);
+    using var downloads = new Downloads(data, http);
+    CancellationToken token = CancellationToken.None;
+    var engine = new Installation(game, catalog, downloads, true);
+
+    await Expect<InvalidOperationException>(() => new Installation(game, catalog, downloads, false)
+        .Install(["mod"], true, null, null, token), "experimental release opt-in");
+    await engine.Install(["mod"], true, null, null, token);
+    Check(game.Loader() == bep.Version && engine.Inspect().Packages.Count == 2, "clean install + Harmony, ownership");
+    Check(File.Exists(At(game, "BepInEx/core/0Harmony.dll")), "HarmonyX supplied by BepInEx");
+    Check(http.Requests == 2, "only required packages downloaded");
+    await engine.Install(["mod"], true, null, null, token);
+    Check(http.Requests == 2, "idempotent install");
+    string config = At(game, "BepInEx/config/nitari.ent.test.cfg");
+    Directory.CreateDirectory(Path.GetDirectoryName(config)!);
+    File.WriteAllText(config, "player setting");
+
+    engine.Toggle("mod", null, token);
+    Check(!File.Exists(At(game, $"BepInEx/plugins/ENT/mod/{modName}.dll")) &&
+          File.Exists(At(game, $".ent/disabled/mod/{modName}.dll")), "disable");
+    engine.Toggle("mod", null, token);
+    Check(engine.Inspect().Packages["mod"].Enabled, "enable");
+
+    var upgraded = new Installation(game, catalog with { Components = [runtime, mod with { Releases = [two, one] }, library] },
+        downloads, true);
+    await upgraded.Install(["mod"], true, null, null, token);
+    Check(upgraded.Inspect().Packages["mod"].Release.Version == two.Version &&
+        !File.Exists(At(game, "BepInEx/plugins/ENT/mod/obsolete.txt")) &&
+        File.ReadAllText(config) == "player setting" && http.Requests == 3, "individual upgrade + cleanup + config");
+    http.Offline = true;
+    await upgraded.Install(["mod"], false, "mod", null, token);
+    Check(upgraded.Inspect().Packages["mod"].Release.Version == one.Version &&
+        !File.Exists(At(game, "BepInEx/plugins/ENT/mod/current.txt")), "offline rollback + obsolete DLL cleanup");
+    var fallback = await downloads.CatalogAsync(token);
+    Check(fallback.Source == "ENT", "offline embedded catalog");
+    http.Offline = false;
+
+    var bulk = new Installation(game, catalog with
+        { Components = [runtime, mod with { Releases = [wrongLibrary, needsLibrary, two, one] }, library] }, downloads, true);
+    await bulk.Install(bulk.Inspect().Packages.Keys.ToArray(), true, null, null, token);
+    Check(bulk.Inspect().Packages["mod"].Release.Version == needsLibrary.Version &&
+        bulk.Inspect().Packages.ContainsKey("library"), "bulk upgrade backtracks and resolves missing dependency");
+    await Expect<InvalidOperationException>(() => Task.Run(() => bulk.Uninstall("library", false, null, token)),
+        "dependent library removal blocked");
+    bulk.Uninstall("mod", true, null, token);
+    Check(!File.Exists(config) && bulk.Inspect().Packages.Count == 2, "individual uninstall and opt-in config cleanup");
+
+    var partial = NewGame(scratch, "partial");
+    using (var zip = ZipFile.OpenRead(bepZip))
+        foreach (var name in new[] { "winhttp.dll", ".doorstop_version", "doorstop_config.ini" })
+            zip.GetEntry(name)!.ExtractToFile(At(partial, name));
+    var repaired = new Installation(partial, catalog, downloads, true);
+    await repaired.Install(["mod"], false, null, null, token);
+    Check(repaired.Inspect().Packages[Catalog.LoaderId].Files.All(f => f.Path.StartsWith("BepInEx/")),
+        "partial external Doorstop reused without ownership");
+    repaired.Uninstall(null, false, null, token);
+    Check(partial.Loader() is null && File.Exists(At(partial, "winhttp.dll")), "uninstall preserves borrowed Doorstop");
+
+    var preexisting = NewGame(scratch, "preexisting");
+    using (var zip = ZipFile.OpenRead(bepZip)) zip.ExtractToDirectory(preexisting.Root);
+    var borrowed = new Installation(preexisting, catalog, downloads, false);
+    await borrowed.Install(["mod"], false, null, null, token);
+    Check(!borrowed.Inspect().Packages.ContainsKey(Catalog.LoaderId), "complete external loader reused");
+    borrowed.Uninstall(null, false, null, token);
+    Check(preexisting.Loader() == bep.Version, "full uninstall preserves external loader");
+
+    string foreign = At(game, "BepInEx/plugins/foreign.dll");
+    Directory.CreateDirectory(Path.GetDirectoryName(foreign)!);
+    File.WriteAllBytes(foreign, modDll);
+    await Expect<InvalidOperationException>(() => engine.Install(["mod"], false, null, null, token), "external duplicate blocked");
+    Check(bulk.External(bulk.Inspect()).Length == 1, "external mod detected");
+    var kept = bulk.Uninstall(null, false, null, token);
+    Check(kept.Length == 2 && game.Loader() == bep.Version && File.Exists(foreign), "external mods and shared runtime retained");
+    File.Delete(foreign);
+    bulk.Uninstall(null, false, null, token);
+    Check(game.Loader() is null && File.Exists(At(game, "Erenshor.exe")), "complete uninstall only touches ENT files");
+
+    var corruptedDownload = one with { Url = one.Url.Replace("1.0.0", "1.0.9") };
+    assets[corruptedDownload.Url] = [1, 2, 3];
+    using var fresh = new Downloads(Path.Combine(scratch, "fresh"), http);
+    await Expect<InvalidDataException>(() => fresh.Verified(corruptedDownload.Url, one.Sha256, "corrupt", null, token), "corrupt download rejected");
+    http.Truncate = true;
+    await Expect<IOException>(() => fresh.Verified(one.Url, one.Sha256, "cut", null, token), "interrupted download rejected");
+    http.Truncate = false;
+    Check(!Directory.EnumerateFiles(fresh.Cache).Any(), "temporary partial files removed");
+
+    var badZip = Publish("bad", "1.0.0", modName, modDll, [], "../escape.dll");
+    var bad = mod with { Id = "bad", Releases = [badZip] };
+    var unsafeEngine = new Installation(game, catalog with { Components = [runtime, bad] }, downloads, true);
+    await Expect<InvalidDataException>(() => unsafeEngine.Install(["bad"], false, null, null, token), "unsafe ZIP rejected before writes");
+    Check(game.Loader() is null && !File.Exists(At(game, "escape.dll")), "failed staging leaves game untouched");
+
+    var secured = new Transaction(game);
+    string testPath = "BepInEx/plugins/ENT/mod/data.bin";
+    string target = At(game, testPath);
+    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+    File.WriteAllText(target, "before");
+    string oldHash = Storage.Digest(target);
+    string newFile = Path.Combine(scratch, "changed.bin");
+    File.WriteAllText(newFile, "after");
+    string newHash = Storage.Digest(newFile);
+    await Expect<IOException>(() => Task.Run(() => secured.Commit(
+        [new(testPath, newFile, oldHash, newHash)], () => throw new IOException("Fault injection"), null, token)),
+        "transaction fault");
+    Check(File.ReadAllText(target) == "before", "automatic rollback after mutation");
+    string pending = At(game, ".ent/pending");
+    Directory.CreateDirectory(pending);
+    File.Copy(target, Path.Combine(pending, "backup-0"));
+    File.Copy(newFile, target, true);
+    Storage.Write(Path.Combine(pending, "journal.json"), new Journal([new(testPath, oldHash, newHash)]));
+    secured.Recover();
+    Check(File.ReadAllText(target) == "before" && !Directory.Exists(pending), "recovery of interrupted transaction");
+
+    using (var active = Process.Start(new ProcessStartInfo(At(game, "Erenshor.exe"), "-n 15 127.0.0.1")
+        { CreateNoWindow = true, UseShellExecute = false })!)
+    {
+        try { await Expect<IOException>(() => engine.Install(["mod"], false, null, null, token), "running game prevents changes"); }
+        finally { if (!active.HasExited) { active.Kill(); active.WaitForExit(); } }
+    }
+
+    var incompatible = new Installation(game, catalog with
+        { Components = [runtime, mod with { Releases = [wrongLibrary] }, library] }, downloads, true);
+    await Expect<InvalidOperationException>(() => incompatible.Install(["mod"], true, null, null, token),
+        "unsatisfiable dependency blocks write");
+    Check(game.Loader() is null, "unsatisfied dependency leaves game untouched");
+
+    Console.WriteLine("All ENT integration checks passed.");
+
+    Release Publish(string id, string version, string assembly, byte[] binary, Requirement[] dependencies,
+        string? note = null)
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, true))
+        {
+            using (var entry = zip.CreateEntry(assembly + ".dll").Open()) entry.Write(binary);
+            if (note is not null)
+            {
+                using var entry = new StreamWriter(zip.CreateEntry(note).Open());
+                entry.Write(note);
+            }
+        }
+        byte[] zipBytes = buffer.ToArray();
+        string url = $"https://github.com/{Catalog.Repository}/releases/download/{id}-{version}/{id}.zip";
+        assets.Add(url, zipBytes);
+        return new(version, url, Hash(zipBytes), "stable", ["27121488"], dependencies, [],
+            "plugin-zip", [assembly], id == "mod" ? ["nitari.ent.test.cfg"] : [], new("Test", "Test"));
+    }
+}
+finally { Transaction.Purge(scratch); }
+
+static Game NewGame(string scratch, string name)
+{
+    string apps = Path.Combine(scratch, name, "steamapps");
+    string root = Path.Combine(apps, "common", "Erenshor");
+    Directory.CreateDirectory(root);
+    File.WriteAllText(Path.Combine(apps, "appmanifest_2382520.acf"),
+        "\"AppState\" { \"appid\" \"2382520\" \"installdir\" \"Erenshor\" \"buildid\" \"27121488\" }");
+    string ping = Path.Combine(Environment.SystemDirectory, "PING.EXE");
+    File.Copy(ping, Path.Combine(root, "Erenshor.exe"));
+    File.Copy(ping, Path.Combine(root, "UnityPlayer.dll"));
+    foreach (string path in new[] { "Erenshor_Data/globalgamemanagers", "Erenshor_Data/Managed/Assembly-CSharp.dll",
+        "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll" })
+    {
+        string full = Path.Combine(root, path);
+        Directory.CreateDirectory(Path.GetDirectoryName(full)!);
+        File.WriteAllText(full, "fixture");
+    }
+    return Game.Open(root);
+}
+
+static string Hash(byte[] value) => Convert.ToHexStringLower(SHA256.HashData(value));
+static string At(Game game, string path) => Path.Combine(game.Root, path);
+static void Check(bool success, string label)
+{
+    if (!success) throw new Exception($"FAIL · {label}");
+    Console.WriteLine($"PASS · {label}");
+}
+static async Task Expect<T>(Func<Task> run, string label) where T : Exception
+{
+    try { await run(); }
+    catch (T) { Check(true, label); return; }
+    Check(false, label);
+}
+
+internal sealed class TestHttp(Dictionary<string, byte[]> assets) : HttpMessageHandler
+{
+    public int Requests;
+    public bool Offline;
+    public bool Truncate;
+    protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+    {
+        Requests++;
+        if (Offline) throw new HttpRequestException("Offline fixture");
+        if (!assets.TryGetValue(request.RequestUri!.AbsoluteUri, out var bytes))
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));
+        var body = new ByteArrayContent(Truncate ? bytes[..6] : bytes);
+        body.Headers.ContentLength = bytes.Length;
+        return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = body });
+    }
+}
+

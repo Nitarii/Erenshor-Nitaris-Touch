@@ -1,0 +1,66 @@
+name: Package an ENT mod
+
+on:
+  workflow_dispatch:
+    inputs:
+      component:
+        description: Mod ID. Uses mods/<id>/payload from the selected ref
+        required: true
+      version:
+        description: Version of the compiled mod
+        required: true
+      thunderstore:
+        description: Also package Thunderstore metadata in mods/<id>/thunderstore
+        type: boolean
+        default: false
+      publish:
+        description: Publish the ENT ZIP as a separate GitHub Release
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Package compiled mod
+        shell: pwsh
+        env:
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+          THUNDERSTORE: ${{ inputs.thunderstore }}
+        run: |
+          if ($env:COMPONENT -cnotmatch '^[a-z][a-z0-9-]{0,59}$') { throw 'Invalid component ID' }
+          $root = "mods/$env:COMPONENT"
+          $argsForPack = @{ Id = $env:COMPONENT; Version = $env:VERSION; Payload = "$root/payload" }
+          if ($env:THUNDERSTORE -eq 'true') { $argsForPack.ThunderstoreMetadata = "$root/thunderstore" }
+          ./scripts/package-mod.ps1 @argsForPack
+      - uses: actions/upload-artifact@v6
+        with:
+          name: mod-packages
+          path: artifacts/mods/*
+  publish:
+    needs: package
+    if: github.repository == 'Nitarii/Erenshor-Nitaris-Touch' && inputs.publish
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: mod-packages
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          COMPONENT: ${{ inputs.component }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          tag="mod-$COMPONENT-v$VERSION"
+          archive="$COMPONENT-$VERSION.zip"
+          gh release create "$tag" "$archive" "$archive.sha256" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest=false --title "$COMPONENT $VERSION" --notes "Paquet indépendant du catalogue ENT."
+

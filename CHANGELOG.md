@@ -1,0 +1,10 @@
+# Historique d’Erenshor – Nitari’s Touch
+
+## 0.1.0 · Première compilation locale
+
+- Interface Windows bilingue et détection de bibliothèques Steam sur plusieurs disques.
+- Installation transactionnelle de paquets, inventaire de propriété, activation, désactivation et restauration.
+- BepInEx 5.4.23.5 issu de la release officielle et disponible via le canal expérimental pour le build Steam 27121488.
+- Cache de catalogue hors connexion et remplacement du gestionnaire avec restauration si le nouveau processus ne démarre pas.
+- Site statique et automatisations de compilation, catalogue et publication. Les versions des mods et la première publication GitHub restent à fournir.
+

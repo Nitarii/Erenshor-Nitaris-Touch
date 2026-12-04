@@ -1,0 +1,315 @@
+namespace Ent.Core;
+
+public sealed class Installation(Game game, Catalog catalog, Downloads downloads, bool experimental)
+{
+    private readonly Transaction transaction = new(game);
+
+    public Receipt Inspect()
+    {
+        var receipt = Storage.Read<Receipt>(transaction.FileAt(Transaction.ReceiptPath)) ?? Receipt.Empty();
+        var paths = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var (id, installed) in receipt.Packages)
+        {
+            Storage.CheckId(id);
+            if (installed.Component.Id != id || installed.Files.Length == 0)
+                throw new InvalidDataException(id);
+            string prefix = $"{(installed.Enabled ? Game.PluginRoot : Game.DisabledRoot)}/{id}/";
+            foreach (var file in installed.Files)
+            {
+                Transaction.Authorize(file.Path);
+                if ((id == Catalog.LoaderId ? !Package.AllowedLoaderPath(file.Path) :
+                    !file.Path.StartsWith(prefix, StringComparison.Ordinal)) ||
+                    !Storage.ValidHash(file.Sha256) || !paths.Add(file.Path))
+                    throw new InvalidDataException(file.Path);
+            }
+        }
+        return receipt;
+    }
+
+    public ExternalPlugin[] External(Receipt receipt)
+    {
+        var owned = receipt.Packages.Values.SelectMany(p => p.Files)
+            .ToDictionary(f => f.Path, f => f.Sha256, StringComparer.OrdinalIgnoreCase);
+        var external = new List<ExternalPlugin>();
+        foreach (string relative in new[] { "BepInEx/plugins", "BepInEx/patchers" })
+        {
+            var root = transaction.FileAt(relative);
+            if (!Directory.Exists(root)) continue;
+            Scan(root);
+        }
+        return external.ToArray();
+
+        void Scan(string directory)
+        {
+            foreach (var entry in Directory.EnumerateFileSystemEntries(directory))
+            {
+                string path = Path.GetRelativePath(game.Root, entry).Replace('\\', '/');
+                var attributes = File.GetAttributes(entry);
+                if (attributes.HasFlag(FileAttributes.ReparsePoint))
+                    external.Add(new(Path.GetFileNameWithoutExtension(entry), path));
+                else if (attributes.HasFlag(FileAttributes.Directory))
+                    Scan(entry);
+                else if (entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
+                    (!owned.TryGetValue(path, out string? hash) || Storage.Digest(entry) != hash))
+                    external.Add(new(Game.AssemblyId(entry) ?? Path.GetFileNameWithoutExtension(entry), path));
+            }
+        }
+    }
+
+    public string? Incompatibility(Component component, Release release, Receipt receipt, ExternalPlugin[] external)
+    {
+        if (!release.Supports(game, experimental))
+            return game.Build is null ? "Build Steam inconnu / Unknown Steam build" :
+                release.Channel == "experimental" && !experimental ? "Canal expérimental / Experimental channel" :
+                $"Build Steam {game.Build}";
+        try
+        {
+            var loader = game.Loader();
+            if (receipt.Packages.ContainsKey(Catalog.LoaderId)) loader = null;
+            new Plan(catalog, game, receipt, loader, external, experimental).Resolve([component.Id], upgrade: true);
+            return null;
+        }
+        catch (InvalidOperationException ex) { return ex.Message; }
+    }
+
+    public async Task Install(IEnumerable<string> ids, bool upgrade, string? rollback,
+        IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        using var gate = transaction.Lock();
+        transaction.Recover();
+        var receipt = Inspect();
+        var external = External(receipt);
+        var loader = game.Loader();
+        string? borrowed = receipt.Packages.ContainsKey(Catalog.LoaderId) ? null : loader;
+        var selections = new Plan(catalog, game, receipt, borrowed, external, experimental).Resolve(ids, upgrade, rollback);
+        var changes = new List<Mutation>();
+        var verification = new List<OwnedFile>();
+        string stage = CreateStage();
+        try
+        {
+            foreach (var (id, release) in selections)
+            {
+                var old = receipt.Packages.GetValueOrDefault(id);
+                if (ReferenceEquals(old?.Release, release) && FilesHealthy(old)) continue;
+                var component = catalog.Components.FirstOrDefault(c => c.Id == id) ?? old!.Component;
+                bool enabled = old?.Enabled ?? true;
+                var archive = await downloads.Verified(release.Url, release.Sha256, component.Name, progress, token)
+                    .ConfigureAwait(false);
+                var staged = Package.Extract(archive, Storage.SafePath(stage, id), id, release, enabled, token);
+                var owned = new List<OwnedFile>();
+
+                foreach (var (path, file) in staged)
+                {
+                    var current = Transaction.HashOrMissing(transaction.FileAt(path));
+                    var previous = old?.Files.FirstOrDefault(f => f.Path.Equals(path, StringComparison.OrdinalIgnoreCase));
+                    var hash = Storage.Digest(file);
+                    if (previous is null && current is not null)
+                    {
+                        if (id == Catalog.LoaderId && current == hash)
+                        {
+                            verification.Add(new(path, hash));
+                            continue;
+                        }
+                        throw new IOException($"Fichier externe préservé / Existing external file preserved: {path}");
+                    }
+                    if (previous is not null && current is not null && current != previous.Sha256)
+                        throw Transaction.Changed(path);
+                    owned.Add(new(path, hash));
+                    verification.Add(new(path, hash));
+                    if (current != hash) changes.Add(new(path, file, current, hash));
+                }
+
+                foreach (var obsolete in old?.Files.Where(f => !staged.ContainsKey(f.Path)) ?? [])
+                    RemoveOwned(obsolete, changes);
+
+                if (owned.Count == 0)
+                    throw new IOException("Chargeur présent mais non fonctionnel / Existing loader is incomplete");
+
+                var configs = (old?.Configs ?? []).Concat(release.Configs.Where(name =>
+                    !File.Exists(transaction.FileAt("BepInEx/config/" + name))))
+                    .Distinct(StringComparer.OrdinalIgnoreCase).ToArray();
+                var previousRelease = old?.Release.Version == release.Version ? old.Previous : old?.Release;
+                receipt.Packages[id] = new(component, release, previousRelease, enabled, owned.ToArray(), configs);
+            }
+            if (changes.Count != 0 || verification.Count != 0)
+                Save(receipt, changes, stage, () =>
+                {
+                    if (selections.Count != 0 && game.Loader() is null)
+                        throw new IOException("Chargeur incomplet / Loader verification failed");
+                    foreach (var file in verification)
+                        if (Transaction.HashOrMissing(transaction.FileAt(file.Path)) != file.Sha256)
+                            throw Transaction.Changed(file.Path);
+                }, progress, token);
+            else if (selections.Count != 0 && game.Loader() is null)
+                throw new IOException("Chargeur incomplet / Loader verification failed");
+        }
+        finally { Transaction.TryPurge(stage); }
+    }
+
+    public void Toggle(string id, IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        using var gate = transaction.Lock();
+        transaction.Recover();
+        var receipt = Inspect();
+        var old = receipt.Packages[id];
+        if (old.Component.Kind != "mod") throw new InvalidOperationException(id);
+        if (old.Enabled) RequireUnused(receipt, id);
+        else
+        {
+            if (game.Loader() is null) throw new IOException("BepInEx");
+            var external = External(receipt).Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
+            if (old.Release.Assemblies.Concat(old.Release.Conflicts).Any(external.Contains))
+                throw new InvalidOperationException("Conflit avec un mod externe / External mod conflict");
+            foreach (var dependency in old.Release.Dependencies)
+            {
+                string? version = dependency.Id == Catalog.LoaderId ? game.Loader() :
+                    receipt.Packages.TryGetValue(dependency.Id, out var package) && package.Enabled ? package.Release.Version : null;
+                if (version is null || !dependency.Accepts(version))
+                    throw new InvalidOperationException("Dépendance inactive / Dependency inactive: " + dependency.Id);
+            }
+        }
+
+        string source = old.Enabled ? Game.PluginRoot : Game.DisabledRoot;
+        string destination = old.Enabled ? Game.DisabledRoot : Game.PluginRoot;
+        var changes = new List<Mutation>();
+        var files = new List<OwnedFile>();
+        string stage = CreateStage();
+        try
+        {
+            foreach (var file in old.Files)
+            {
+                string original = transaction.FileAt(file.Path);
+                if (Transaction.HashOrMissing(original) != file.Sha256) throw Transaction.Changed(file.Path);
+                string relative = destination + file.Path[source.Length..];
+                string target = transaction.FileAt(relative);
+                if (File.Exists(target) || Directory.Exists(target)) throw Transaction.Changed(relative);
+                string snapshot = Storage.SafePath(stage, $"move-{files.Count}");
+                Storage.CopyFile(original, snapshot);
+                changes.Add(new(relative, snapshot, null, file.Sha256));
+                changes.Add(new(file.Path, null, file.Sha256, null));
+                files.Add(new(relative, file.Sha256));
+            }
+            receipt.Packages[id] = old with { Enabled = !old.Enabled, Files = files.ToArray() };
+            Save(receipt, changes, stage, () => { }, progress, token);
+        }
+        finally { Transaction.TryPurge(stage); }
+    }
+
+    public string[] Uninstall(string? id, bool removeConfigs, IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        using var gate = transaction.Lock();
+        transaction.Recover();
+        var receipt = Inspect();
+        var preserved = new List<string>();
+        var external = External(receipt);
+        if (id is not null)
+        {
+            RequireUnused(receipt, id);
+            if (id == Catalog.LoaderId && (external.Length > 0 || receipt.Packages.Count > 1))
+                throw new InvalidOperationException("BepInEx est utilisé / BepInEx is in use");
+        }
+
+        var changes = new List<Mutation>();
+        foreach (var (key, installed) in receipt.Packages.ToArray())
+        {
+            if (id is not null && key != id) continue;
+            if (external.Length > 0 && installed.Component.Kind != "mod") continue;
+
+            foreach (var file in installed.Files)
+            {
+                var current = Transaction.HashOrMissing(transaction.FileAt(file.Path));
+                if (current is null) continue;
+                if (current == file.Sha256) changes.Add(new(file.Path, null, current, null));
+                else preserved.Add(file.Path);
+            }
+            if (removeConfigs)
+            {
+                foreach (var name in installed.Configs)
+                {
+                    Storage.CheckSegment(name);
+                    string path = "BepInEx/config/" + name;
+                    Transaction.Authorize(path);
+                    var current = Transaction.HashOrMissing(transaction.FileAt(path));
+                    if (current is not null && !changes.Any(c => c.Path.Equals(path, StringComparison.OrdinalIgnoreCase)))
+                        changes.Add(new(path, null, current, null));
+                }
+            }
+            receipt.Packages.Remove(key);
+        }
+
+        if (receipt.Packages.Count > 0 && id is null)
+            preserved.AddRange(receipt.Packages.Values.Select(p => p.Component.Name));
+        string stage = CreateStage();
+        try
+        {
+            Save(receipt, changes, stage, () => { }, progress, token);
+            if (!Game.Running())
+                foreach (var change in changes.Where(m => m.Staged is null))
+                    PruneEmptyPackageDirectories(change.Path);
+        }
+        finally { Transaction.TryPurge(stage); }
+        return preserved.ToArray();
+    }
+
+    private void PruneEmptyPackageDirectories(string path)
+    {
+        string? prefix = path.StartsWith(Game.PluginRoot + "/", StringComparison.Ordinal) ? Game.PluginRoot :
+            path.StartsWith(Game.DisabledRoot + "/", StringComparison.Ordinal) ? Game.DisabledRoot : null;
+        if (prefix is null) return;
+        string folder = path[..path.LastIndexOf('/')];
+        while (folder.Length >= prefix.Length)
+        {
+            string target = transaction.FileAt(folder);
+            try
+            {
+                if (Directory.Exists(target) && !Directory.EnumerateFileSystemEntries(target).Any())
+                    Directory.Delete(target);
+            }
+            catch (IOException) { break; }
+            catch (UnauthorizedAccessException) { break; }
+            if (folder == prefix) break;
+            folder = folder[..folder.LastIndexOf('/')];
+        }
+    }
+
+    private bool FilesHealthy(Installed? package) => package is not null &&
+        package.Files.All(f => Transaction.HashOrMissing(transaction.FileAt(f.Path)) == f.Sha256);
+
+    private void RemoveOwned(OwnedFile file, List<Mutation> changes)
+    {
+        string path = transaction.FileAt(file.Path);
+        var current = Transaction.HashOrMissing(path);
+        if (current is null) return;
+        if (current != file.Sha256) throw Transaction.Changed(file.Path);
+        changes.Add(new(file.Path, null, current, null));
+    }
+
+    private static void RequireUnused(Receipt receipt, string id)
+    {
+        var dependent = receipt.Packages.Values.FirstOrDefault(p => p.Component.Id != id &&
+            p.Release.Dependencies.Any(d => d.Id == id));
+        if (dependent is not null)
+            throw new InvalidOperationException("Dépendance utilisée par / Dependency used by: " + dependent.Component.Name);
+    }
+
+    private string CreateStage()
+    {
+        return Directory.CreateDirectory(Storage.SafePath(downloads.Staging, Guid.NewGuid().ToString("N"))).FullName;
+    }
+
+    private void Save(Receipt receipt, List<Mutation> changes, string stage, Action verify,
+        IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        string? staged = null;
+        if (receipt.Packages.Count != 0)
+        {
+            staged = Storage.SafePath(stage, "new-receipt.json");
+            Storage.Write(staged, receipt);
+        }
+        changes.Add(new(Transaction.ReceiptPath, staged,
+            Transaction.HashOrMissing(transaction.FileAt(Transaction.ReceiptPath)),
+            staged is null ? null : Storage.Digest(staged)));
+        transaction.Commit(changes, verify, progress, token);
+    }
+}
+

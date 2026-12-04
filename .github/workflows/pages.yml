@@ -1,0 +1,43 @@
+name: Deploy ENT website
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'distribution/**', 'scripts/prepare-site.mjs', 'src/ENT/ent.ico', '.github/workflows/pages.yml']
+  workflow_run:
+    workflows: ['Publish ENT and catalog']
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: ent-pages
+  cancel-in-progress: false
+
+jobs:
+  pages:
+    if: github.repository == 'Nitarii/Erenshor-Nitaris-Touch' && (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/configure-pages@v5
+      - name: Render the published catalog into the static site
+        run: |
+          catalog_url="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/catalog/catalog.json"
+          curl --proto '=https' --proto-redir '=https' --fail --location --silent --show-error --retry 2 "$catalog_url" --output "$RUNNER_TEMP/catalog.json" || cp distribution/catalog.json "$RUNNER_TEMP/catalog.json"
+          node scripts/prepare-site.mjs "$RUNNER_TEMP/catalog.json"
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: artifacts/site
+      - uses: actions/deploy-pages@v4
+        id: deployment

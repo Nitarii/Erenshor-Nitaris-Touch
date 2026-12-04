@@ -1,0 +1,28 @@
+name: Build and verify ENT
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: 10.0.x
+      - shell: pwsh
+        run: ./scripts/build.ps1 -DownloadFixture
+      - uses: actions/upload-artifact@v6
+        with:
+          name: ENT-win-x64
+          path: |
+            artifacts/ENT.exe
+            artifacts/ENT.exe.sha256
+            artifacts/THIRD-PARTY-NOTICES.txt
