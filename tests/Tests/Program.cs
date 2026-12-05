@@ -457,7 +457,8 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
     bool includeAdventureGuide = false)
 {
     string[] ids = ["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue"];
-    if (includeAdventureGuide) ids = [.. ids, "adventure-guide"];
+    // Public-only mods for build 27151748, downloaded from their GitHub releases.
+    if (includeAdventureGuide) ids = [.. ids, "adventure-guide", "better-map"];
     var suite = new Installation(game, catalog, downloads, experimental: true);
     await suite.Install(ids, upgrade: true, rollback: null, progress: null, CancellationToken.None);
     var packages = suite.Inspect().Packages;
@@ -473,6 +474,12 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             $"{id} {entry.Release.Version} installed");
     }
     Check(game.Loader() is not null, "suite installs BepInEx automatically");
+    if (includeAdventureGuide)
+    {
+        string maps = At(game, $"{Game.PluginRoot}/better-map/maps");
+        Check(Directory.Exists(maps) && Directory.GetFiles(maps, "*.jpg").Length >= 40 &&
+            Directory.GetFiles(maps, "*.jpg").Length == Directory.GetFiles(maps, "*.json").Length, "Better Map zone maps installed");
+    }
     if (includeAdventureGuide)
     {
         const string guide = "adventure-guide";
