@@ -573,6 +573,47 @@
           }
         }
       ]
+    },
+    {
+      "id": "community-patch",
+      "name": "ENT – Community Patch",
+      "author": "Nitari",
+      "icon": "puzzle",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Corrige des bugs du jeu de base. Chaque correctif peut être désactivé.",
+        "en": "Fixes bugs in the base game. Each fix can be turned off."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-community-patch-v1.0.0/community-patch-1.0.0.zip",
+          "sha256": "9658634255d4e265c3d08cc9f1da4a43902d0c6b24e8d6f05f3b6498aec92946",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.CommunityPatch"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Premier correctif : un personnage ne sort plus de la guilde qu'il a créée à chaque lancement du jeu.",
+            "en": "First fix: a character no longer drops out of the guild they created every time the game starts."
+          }
+        }
+      ]
     }
   ]
 }
