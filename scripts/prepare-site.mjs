@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { cp, mkdir, readFile, writeFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +13,18 @@ if (catalog.schema !== 1 || !Array.isArray(catalog.components)) {
 await mkdir(output, { recursive: true });
 await cp(resolve(root, "site"), output, { recursive: true });
 await cp(resolve(root, "src/ENT/ent.ico"), resolve(output, "assets/ent.ico"));
-await writeFile(resolve(output, "catalog.js"), "globalThis.ENT_CATALOG = " + JSON.stringify(catalog) + ";\n");
+const catalogScript = "globalThis.ENT_CATALOG = " + JSON.stringify(catalog) + ";\n";
+const siteScript = await readFile(resolve(root, "site/site.js"), "utf8");
+let page = await readFile(resolve(root, "site/index.html"), "utf8");
+
+// Keep catalog.js available for older cached HTML, and version the scripts referenced by the new page.
+await writeFile(resolve(output, "catalog.js"), catalogScript);
+for (const [name, content] of [["catalog", catalogScript], ["site", siteScript]]) {
+  const sha = createHash("sha256").update(content).digest("hex").slice(0, 12);
+  const filename = `${name}.${sha}.js`;
+  await writeFile(resolve(output, filename), content);
+  page = page.replace(`src="${name}.js"`, `src="${filename}"`);
+}
+await writeFile(resolve(output, "index.html"), page);
 console.log(output);
 

@@ -32,16 +32,19 @@ if (catalog) {
     card.append(body);
     list.append(card);
   }
+  const cachedDownload = document.querySelector('#download[aria-disabled="true"]');
+  if (cachedDownload) {
+    cachedDownload.href = "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe";
+    cachedDownload.removeAttribute("aria-disabled");
+    cachedDownload.textContent = "Télécharger ENT.exe";
+  }
+
   if (catalog.manager) {
     const manager = catalog.manager;
-    const download = document.querySelector("#download");
     const uri = new URL(manager.url);
     if (uri.protocol === "https:" && uri.hostname === "github.com" &&
         uri.pathname.startsWith("/Nitarii/Erenshor-Nitaris-Touch/releases/download/") &&
         uri.pathname.endsWith("/ENT.exe")) {
-      download.href = uri.href;
-      download.removeAttribute("aria-disabled");
-      download.textContent = "Télécharger ENT.exe";
       document.querySelector("#version").textContent = "Version " + manager.version;
       const title = document.createElement("h3");
       title.textContent = "ENT " + manager.version;
