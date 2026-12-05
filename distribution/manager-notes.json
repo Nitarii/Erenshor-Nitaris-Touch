@@ -1,4 +1,8 @@
 {
+  "0.1.11": {
+    "fr": "Better Map rejoint le catalogue avec son logo : carte interactive des zones et du monde, et minicarte enrichie (marchands, quêtes, sorties, groupe).",
+    "en": "Better Map joins the catalog with its logo: interactive zone and world map, and a richer minimap (vendors, quests, exits, group)."
+  },
   "0.1.10": {
     "fr": "Fenêtre réorganisée pour afficher plus de mods sans défiler : dossier du jeu dans l’en-tête, lignes de mods compactes et une seule barre d’actions en bas.",
     "en": "Rearranged window that shows more mods without scrolling: game folder in the header, compact mod rows and a single action bar at the bottom."

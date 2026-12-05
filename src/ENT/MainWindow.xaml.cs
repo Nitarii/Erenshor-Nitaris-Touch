@@ -26,7 +26,7 @@ public record ModRow(Component Component, Release? Available, Installed? Install
     public bool CanManage => Installed is not null || CanSelect;
     // Un mod ajouté au catalogue sans logo embarqué garde son symbole.
     public string? Logo => Component.Id is "enhanced-chat" or "quest-item-advisor" or "buff-debuff-tooltips"
-        or "spell-queue" or "adventure-guide" ? $"pack://application:,,,/logos/{Component.Id}.png" : null;
+        or "spell-queue" or "adventure-guide" or "better-map" ?$"pack://application:,,,/logos/{Component.Id}.png" : null;
     public Visibility GlyphVisibility => Logo is null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ToggleVisibility => Installed is null ? Visibility.Collapsed : Visibility.Visible;
     /// <summary>Newer compatible release of an installed mod, or null.</summary>

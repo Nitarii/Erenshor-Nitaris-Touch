@@ -462,6 +462,47 @@
       ]
     },
     {
+      "id": "better-map",
+      "name": "ENT – Better Map",
+      "author": "Nitari",
+      "icon": "map",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Carte interactive des zones et du monde ; marchands, quêtes et sorties sur la minicarte.",
+        "en": "Interactive zone and world map; vendors, quests and exits on the minimap."
+      },
+      "releases": [
+        {
+          "version": "1.1.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.0/better-map-1.1.0.zip",
+          "sha256": "6ec814b03086a9e84030bda94be8d37e2d6b4d323b4e6a4489560d87326f4e10",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterMap"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "La touche Carte ouvre une carte interactive façon WoW : votre zone en direct, toutes les autres zones et la carte du monde cliquable, recherche, joueurs par zone. La minicarte affiche marchands, banque, quêtes, sorties et groupe, avec des boutons plus petits.",
+            "en": "The Map key opens a WoW-like interactive map: your zone live, every other zone and a clickable world map, search, players per zone. The minimap shows vendors, bank, quests, exits and group members, with smaller buttons."
+          }
+        }
+      ]
+    },
+    {
       "id": "adventure-guide",
       "name": "Adventure Guide",
       "author": "WoW_Much",

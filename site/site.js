@@ -43,7 +43,7 @@ const strings = {
   }
 };
 
-const logos = new Set(["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue", "adventure-guide"]);
+const logos = new Set(["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue", "adventure-guide", "better-map"]);
 const catalog = globalThis.ENT_CATALOG;
 
 function storedLanguage() {

@@ -1,5 +1,9 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.11 · Better Map
+
+- **Better Map 1.1.0** rejoint le catalogue, avec son logo dans ENT et sur le site. La touche Carte du jeu ouvre une carte interactive en semi plein écran : votre zone en direct, toutes les autres zones (cartes fournies), la carte du monde du jeu cliquable, la recherche dans toutes les zones et le nombre de joueurs par zone. La minicarte du jeu affiche marchands, banque, hôtel des ventes, quêtes, point de lien, forges, sorties, donjons et membres du groupe, avec des boutons et un nom de zone plus discrets.
+
 ## 0.1.10 · Plus de place pour la liste des mods
 
 - Le dossier du jeu, le build Steam et **Parcourir** passent dans l’en-tête, sur la même ligne que le titre et **Paramètres**. Dans une fenêtre étroite, le titre s’efface pour laisser la place au dossier.

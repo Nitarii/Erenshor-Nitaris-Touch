@@ -1,5 +1,13 @@
 # Validation d’ENT
 
+## ENT 0.1.11 et Better Map 1.1.0
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent avec le catalogue contenant Better Map.
+
+- **Copie isolée du jeu (Steam 27151748, rendu D3D11 en batchmode).** Le test du mod réussit dans Stowaway, Port Azure, Elderstone et un portail sans image du jeu, avec Adventure Guide et les autres mods ENT chargés : carte de zone, carte du monde, recherche, fenêtre déplaçable et redimensionnable, Échap, icônes de la minicarte (rotation, infobulles, coût par image de 0,001 à 0,011 ms), boutons réduits et nom de zone sur la bordure. Aucun préfixe n’est un transpiler. Steam est coupé et les succès bloqués pendant ces essais (app id 480).
+- **Logo.** Généré par `scripts/build-logos.ps1` (SVG pour le site, PNG embarqué dans ENT.exe).
+- **Non testé.** Installation de Better Map par ENT depuis la release publique (à vérifier avec `Tests install-public-mods` après publication).
+
 ## ENT 0.1.10 · disposition compacte
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
