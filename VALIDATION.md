@@ -1,5 +1,14 @@
 # Validation d’ENT
 
+## Mods · Enhanced Chat 1.1.0
+
+Vérifications effectuées le 5 décembre 2026.
+
+- **Nouveautés.** Les onglets au-dessus du chat s’estompent quand la souris est hors de la fenêtre (15 % par défaut, réglable dans Options du chat). Les fenêtres se redimensionnent par le bord droit, le bord haut ou le coin supérieur droit.
+- **Copie isolée.** Sur Steam 27151748 sans rendu graphique, un plugin de test charge l’interface du jeu et vérifie le fondu, le redimensionnement, la taille minimale, la limite d’écran, l’enregistrement de la taille et le verrouillage. Le journal BepInEx ne contient aucune alerte ni erreur.
+- **ENT.** Le gestionnaire embarque Enhanced Chat 1.1.0.
+- **Non testé.** Le rendu et la souris réelle dans une vraie partie.
+
 ## Mods · Quest Item Advisor 0.1.3, Buff & Debuff Tooltips 1.0.1
 
 Vérifications effectuées le 5 décembre 2026.

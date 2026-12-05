@@ -1,0 +1,29 @@
+{
+  "version": "1.1.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.1.0/enhanced-chat-1.1.0.zip",
+  "sha256": "f2474b4a329f2a37f9ef1c769a330fddf3835c8ddcba63b0825a1a138bb20909",
+  "channel": "experimental",
+  "format": "plugin-zip",
+  "conflicts": [],
+  "notes": {
+    "en": "Tabs fade while the pointer is away from the chat (opacity in Chat settings). Resize windows from the right edge, top edge or corner.",
+    "fr": "Onglets estompés quand la souris est hors du chat (opacité dans Options du chat). Redimensionnement par le bord droit, le bord haut ou le coin."
+  },
+  "configs": [
+    "nitari.ent.enhancedchat.cfg"
+  ],
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "min": "5.4.23.5",
+      "id": "bepinex",
+      "before": "6.0.0"
+    }
+  ],
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ]
+}

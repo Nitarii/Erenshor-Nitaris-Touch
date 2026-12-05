@@ -6,8 +6,8 @@
     <EmbeddedResource Include="../../distribution/catalog.json" LogicalName="ENT.catalog.json" />
     <EmbeddedResource Include="../../distribution/packages/quest-item-advisor-0.1.3.zip" LogicalName="ENT.quest-item-advisor.zip" />
     <EmbeddedResource Include="../../distribution/packages/quest-item-advisor-0.1.3.json" LogicalName="ENT.quest-item-advisor.release.json" />
-    <EmbeddedResource Include="../../distribution/packages/enhanced-chat-1.0.1.zip" LogicalName="ENT.enhanced-chat.zip" />
-    <EmbeddedResource Include="../../distribution/packages/enhanced-chat-1.0.1.json" LogicalName="ENT.enhanced-chat.release.json" />
+    <EmbeddedResource Include="../../distribution/packages/enhanced-chat-1.1.0.zip" LogicalName="ENT.enhanced-chat.zip" />
+    <EmbeddedResource Include="../../distribution/packages/enhanced-chat-1.1.0.json" LogicalName="ENT.enhanced-chat.release.json" />
     <EmbeddedResource Include="../../distribution/packages/buff-debuff-tooltips-1.0.1.zip" LogicalName="ENT.buff-debuff-tooltips.zip" />
     <EmbeddedResource Include="../../distribution/packages/buff-debuff-tooltips-1.0.1.json" LogicalName="ENT.buff-debuff-tooltips.release.json" />
     <EmbeddedResource Include="../../distribution/packages/spell-queue-1.0.2.zip" LogicalName="ENT.spell-queue.zip" />

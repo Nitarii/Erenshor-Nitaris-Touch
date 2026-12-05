@@ -172,7 +172,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         const string chatId = "enhanced-chat";
         string chatDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", chatId, "ENT.EnhancedChat.dll");
         await setup.Install([chatId], false, null, null, CancellationToken.None);
-        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.0.1",
+        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.1.0",
             "bundled Enhanced Chat installs without network");
         setup.Toggle(chatId, null, CancellationToken.None);
         Check(!File.Exists(chatDll), "Enhanced Chat can be disabled");
