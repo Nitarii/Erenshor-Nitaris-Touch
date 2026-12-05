@@ -1,5 +1,9 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.4 · Boutons plus clairs
+
+- L’état affiche « Activé » ou « Désactivé ». Le bouton affiche l’action disponible, « Activer » ou « Désactiver ».
+
 ## 0.1.3 · Actions par mod
 
 - Téléchargement et installation par ligne. Le bouton d’état active ou désactive un mod déjà installé.

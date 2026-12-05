@@ -158,7 +158,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                         Versions.Parse(available.Version) > Versions.Parse(installed.Release.Version) ? $" → {available.Version}" : "") :
                     (available ?? versions.FirstOrDefault())?.Version ?? "—";
                 string status = issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
-                    installed is not null ? (installed.Enabled ? L("Actif", "Enabled") : L("Désactivé", "Disabled")) :
+                    installed is not null ? (installed.Enabled ? L("Activé", "Enabled") : L("Désactivé", "Disabled")) :
                     available is not null ? L("Disponible", "Available") :
                     selectedGame is null ? L("Choisir le jeu", "Select game") :
                     L("Build Steam non pris en charge", "Unsupported Steam build");
@@ -167,7 +167,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
                     {
                         InstallLabel = installed is null ? L("Télécharger", "Download") : L("Désinstaller", "Uninstall"),
-                        ToggleLabel = installed?.Enabled == true ? L("Activé", "Enabled") : L("Désactivé", "Disabled"),
+                        ToggleLabel = installed?.Enabled == true ? L("Désactiver", "Disable") : L("Activer", "Enable"),
                         ToggleHint = installed?.Enabled == true ? L("Désactiver le mod", "Disable mod") : L("Activer le mod", "Enable mod")
                     });
             }
