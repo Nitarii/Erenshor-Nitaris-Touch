@@ -499,6 +499,32 @@
             "fr": "La touche Carte ouvre une carte interactive façon WoW : votre zone en direct, toutes les autres zones et la carte du monde cliquable, recherche, joueurs par zone. La minicarte affiche marchands, banque, quêtes, sorties et groupe, avec des boutons plus petits.",
             "en": "The Map key opens a WoW-like interactive map: your zone live, every other zone and a clickable world map, search, players per zone. The minimap shows vendors, bank, quests, exits and group members, with smaller buttons."
           }
+        },
+        {
+          "version": "1.1.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.1/better-map-1.1.1.zip",
+          "sha256": "0364cb997c0b23b0c0acff10b03a15a1b4e99f22a6ab21ef29cf74c2c6f22fd8",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterMap"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Dézoomer au maximum reste sur la carte de la zone. La carte du monde s’ouvre avec le bouton « Monde » ou un clic droit sur la carte.",
+            "en": "Zooming all the way out stays on the zone map. Open the world map with the World button or a right-click on the map."
+          }
         }
       ]
     },
@@ -521,11 +547,25 @@
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-adventure-guide-v2026.1201.0/adventure-guide-2026.1201.0.zip",
           "sha256": "b4724376a9e87e2e630bc5ef2fdcd0a53af0b2d7412e60eb6292669bbbf510c7",
           "channel": "stable",
-          "builds": ["27151748"],
-          "dependencies": [{"id": "bepinex", "min": "5.4.23.4", "before": "6.0.0"}],
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.4",
+              "before": "6.0.0"
+            }
+          ],
           "conflicts": [],
           "format": "plugin-zip",
-          "assemblies": ["AdventureGuide", "ImGui.NET", "Newtonsoft.Json", "System.Numerics.Vectors", "System.Runtime.CompilerServices.Unsafe"],
+          "assemblies": [
+            "AdventureGuide",
+            "ImGui.NET",
+            "Newtonsoft.Json",
+            "System.Numerics.Vectors",
+            "System.Runtime.CompilerServices.Unsafe"
+          ],
           "configs": [],
           "notes": {
             "fr": "Paquet BepInEx officiel de WoW_Much pour Erenshor 0.8. L ouvre le guide en jeu.",

@@ -1,0 +1,26 @@
+{
+  "version": "1.1.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.1/better-map-1.1.1.zip",
+  "sha256": "0364cb997c0b23b0c0acff10b03a15a1b4e99f22a6ab21ef29cf74c2c6f22fd8",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterMap"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Dézoomer au maximum reste sur la carte de la zone. La carte du monde s’ouvre avec le bouton « Monde » ou un clic droit sur la carte.",
+    "en": "Zooming all the way out stays on the zone map. Open the world map with the World button or a right-click on the map."
+  }
+}
