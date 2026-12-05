@@ -1,0 +1,29 @@
+{
+  "version": "0.1.4",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.4/quest-item-advisor-0.1.4.zip",
+  "sha256": "d3a8627bea883d30d630f1b9b5e26a87df146ee93706a4a1e2e340be6614e033",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.4",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestItemAdvisor"
+  ],
+  "configs": [
+    "nitari.ent.quest-item-advisor.cfg"
+  ],
+  "notes": {
+    "fr": "Les quêtes terminées ne sont plus affichées : seules les quêtes pas encore faites et les quêtes répétables restent. Sans quête restante, l’encadré disparaît.",
+    "en": "Completed quests are no longer listed: only quests not yet done and repeatable quests remain. The section is hidden when none is left."
+  }
+}

@@ -1,5 +1,14 @@
 # Validation d’ENT
 
+## Mods · Quest Item Advisor 0.1.4
+
+Vérifications effectuées le 5 décembre 2026.
+
+- **Nouveauté.** Les quêtes terminées ne sont plus affichées. Les quêtes pas encore faites, en cours ou répétables restent ; si aucune ne reste pour un objet, l’encadré n’est pas ajouté.
+- **Copie isolée.** Sur Steam 27151748 sans rendu graphique, le test du mod réussit avec et sans Adventure Guide, avec Enhanced Chat 1.1.0, Spell Queue 1.0.2 et Buff & Debuff Tooltips 1.0.1 chargés. Le journal BepInEx ne contient aucune alerte ni erreur.
+- **ENT.** Le gestionnaire embarque Quest Item Advisor 0.1.4.
+- **Non testé.** Le rendu dans une vraie partie.
+
 ## Mods · Enhanced Chat 1.1.0
 
 Vérifications effectuées le 5 décembre 2026.

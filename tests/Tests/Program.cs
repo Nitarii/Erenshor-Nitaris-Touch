@@ -106,7 +106,7 @@ if (args is ["seed-outdated", var seedRoot])
         Check(after["spell-queue"].Release.Version == "1.0.2" && after["quest-item-advisor"].Release.Version == "0.1.0",
             "one mod updates independently");
         await engine.Install(["quest-item-advisor"], true, null, null, CancellationToken.None);
-        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.3", "remaining mod updates");
+        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.4", "remaining mod updates");
         Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, "ENT/spell-queue-1.0.2.zip")),
             "previous archive kept for Restore");
     }
@@ -164,7 +164,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         setup.Toggle(advisorId, null, CancellationToken.None);
         Check(File.Exists(advisorDll), "advisor can be enabled again");
         await setup.Install([advisorId], true, null, null, CancellationToken.None);
-        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.3",
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.4",
             "advisor update checks preserve the current release");
         setup.Uninstall(advisorId, false, null, CancellationToken.None);
         Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
