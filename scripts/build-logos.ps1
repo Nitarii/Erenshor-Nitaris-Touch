@@ -1,0 +1,61 @@
+# Source des logos de mods : écrit un SVG (site) et un PNG 256 px (ENT.exe) par mod.
+# Les tracés n'utilisent que la syntaxe commune à SVG et WPF (M, L, Q, C, Z).
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName PresentationCore, WindowsBase
+$output = Join-Path (Split-Path $PSScriptRoot) 'site/assets/logos'
+New-Item -ItemType Directory -Force $output | Out-Null
+
+# Chaque calque : tracé, remplissage, contour, épaisseur.
+function New-Layer($d, $fill = 'none', $stroke = 'none', $width = 0) { @{ d = $d; fill = $fill; stroke = $stroke; width = $width } }
+
+$logos = @{
+    'enhanced-chat' = @{ back = '#1B2A3A'; layers = @(
+        (New-Layer 'M 50,54 L 206,54 Q 220,54 220,68 L 220,160 Q 220,174 206,174 L 116,174 L 70,214 L 74,174 L 50,174 Q 36,174 36,160 L 36,68 Q 36,54 50,54 Z' '#F0D49A')
+        (New-Layer 'M 68,92 L 188,92 M 68,134 L 134,134' 'none' '#1B2A3A' 16)
+        (New-Layer 'M 168,113 L 168,155' 'none' '#2F7FB0' 14)
+    ) }
+    'quest-item-advisor' = @{ back = '#33291A'; layers = @(
+        (New-Layer 'M 76,66 L 140,66 L 178,112 L 108,214 L 38,112 Z' '#6FC6B4')
+        (New-Layer 'M 38,112 L 178,112 M 76,66 L 90,112 L 108,214 L 126,112 L 140,66' 'none' '#2C6F66' 6)
+        (New-Layer 'M 174,34 L 222,34 L 210,132 L 186,132 Z M 198,148 L 218,168 L 198,188 L 178,168 Z' '#FFD36B' '#33291A' 8)
+    ) }
+    'buff-debuff-tooltips' = @{ back = '#2A1F2E'; layers = @(
+        (New-Layer 'M 128,34 L 212,64 L 212,128 Q 212,190 128,224 Q 44,190 44,128 L 44,64 Z' '#3B2E40' '#F0D49A' 10)
+        (New-Layer 'M 94,70 L 124,110 L 106,110 L 106,168 L 82,168 L 82,110 L 64,110 Z' '#7BD88F')
+        (New-Layer 'M 150,78 L 174,78 L 174,136 L 192,136 L 162,176 L 132,136 L 150,136 Z' '#FF8878')
+    ) }
+    'spell-queue' = @{ back = '#17302A'; layers = @(
+        (New-Layer 'M 108,32 L 46,142 L 92,142 L 72,224 L 150,108 L 102,108 L 134,32 Z' '#FFD36B')
+        (New-Layer 'M 148,82 L 184,128 L 148,174' 'none' '#A9DDB9' 18)
+        (New-Layer 'M 186,82 L 222,128 L 186,174' 'none' '#5E9C7A' 18)
+    ) }
+}
+
+$brush = { param($color) if ($color -eq 'none') { $null } else { [Windows.Media.BrushConverter]::new().ConvertFromString($color) } }
+$frame = 'M 40,6 L 216,6 Q 250,6 250,40 L 250,216 Q 250,250 216,250 L 40,250 Q 6,250 6,216 L 6,40 Q 6,6 40,6 Z'
+
+foreach ($id in $logos.Keys) {
+    $layers = @((New-Layer $frame $logos[$id].back '#C9A566' 8)) + $logos[$id].layers
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">' + "`n"
+    $visual = [Windows.Media.DrawingVisual]::new()
+    $context = $visual.RenderOpen()
+    foreach ($layer in $layers) {
+        $svg += "  <path d=`"$($layer.d)`" fill=`"$($layer.fill)`" stroke=`"$($layer.stroke)`" stroke-width=`"$($layer.width)`" stroke-linejoin=`"round`" stroke-linecap=`"round`"/>`n"
+        $pen = $null
+        if ($layer.stroke -ne 'none') {
+            $pen = [Windows.Media.Pen]::new((& $brush $layer.stroke), $layer.width)
+            $pen.LineJoin = 'Round'; $pen.StartLineCap = 'Round'; $pen.EndLineCap = 'Round'
+        }
+        # F1 = règle de remplissage non-zero, comme SVG par défaut.
+        $context.DrawGeometry((& $brush $layer.fill), $pen, [Windows.Media.Geometry]::Parse("F1 $($layer.d)"))
+    }
+    $context.Close()
+    Set-Content -LiteralPath (Join-Path $output "$id.svg") -Value ($svg + '</svg>') -Encoding utf8NoBOM
+
+    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new(256, 256, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap.Render($visual)
+    $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
+    $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
+    $stream = [IO.File]::Create((Join-Path $output "$id.png"))
+    try { $encoder.Save($stream) } finally { $stream.Dispose() }
+}

@@ -49,11 +49,14 @@
                                         <ColumnDefinition Width="47"/><ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="35" Height="35" HorizontalAlignment="Left" VerticalAlignment="Center"
-                                        CornerRadius="5" Background="#28362D" BorderBrush="#404E3F" BorderThickness="1">
+                                    <Border Width="40" Height="40" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                        CornerRadius="6" Background="#28362D" BorderBrush="#404E3F" BorderThickness="1"
+                                        Visibility="{Binding GlyphVisibility}">
                                         <TextBlock Text="{Binding Icon}" Foreground="{StaticResource Gold}" FontSize="20" FontFamily="Segoe UI Symbol"
                                             TextAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
+                                    <Image Source="{Binding Logo, TargetNullValue={x:Null}}" Width="40" Height="40"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
                                         <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding Description}" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>

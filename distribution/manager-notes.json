@@ -15,6 +15,10 @@
     "en": "One-click download and installation, per-mod toggles, archives in the game's ENT folder, and Steam build 27151748 support.",
     "fr": "Téléchargement et installation en un clic, activation par mod et archives dans le dossier ENT du jeu. Compatibilité Steam 27151748."
   },
+  "0.1.5": {
+    "fr": "Chaque mod a désormais son logo, dans ENT comme sur le site.",
+    "en": "Every mod now has its own logo, in ENT and on the website."
+  },
   "0.1.4": {
     "fr": "Adventure Guide par WoW_Much rejoint le catalogue avec ses liens officiels. Les boutons affichent l’action Activer ou Désactiver à côté de l’état du mod.",
     "en": "Adventure Guide by WoW_Much joins the catalog with its official links. Enable and Disable buttons appear next to each mod’s status."

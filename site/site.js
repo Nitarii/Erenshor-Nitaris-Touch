@@ -1,23 +1,20 @@
 "use strict";
 
-const art = {
-  "spell-queue": ["cast", "Astrolabe médiéval en laiton"],
-  "quest-item-advisor": ["quest", "Livre d’heures enluminé"]
-};
+const logos = new Set(["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue", "adventure-guide"]);
 const catalog = globalThis.ENT_CATALOG;
 if (catalog) {
   const list = document.querySelector("#mod-list");
   for (const component of catalog.components.filter(component => component.kind === "mod" && component.releases.length > 0)) {
     const card = document.createElement("article");
     card.className = "mod";
-    if (art[component.id]) {
-      const [image, alt] = art[component.id];
-      const illustration = document.createElement("img");
-      illustration.src = "assets/" + image + ".jpg";
-      illustration.alt = alt;
-      illustration.className = image;
-      illustration.loading = "lazy";
-      card.append(illustration);
+    if (logos.has(component.id)) {
+      const logo = document.createElement("img");
+      logo.src = "assets/logos/" + component.id + (component.id === "adventure-guide" ? ".png" : ".svg");
+      logo.alt = "";
+      logo.width = logo.height = 112;
+      logo.className = "logo";
+      logo.loading = "lazy";
+      card.append(logo);
     }
     const body = document.createElement("div");
     body.className = "mod-body";

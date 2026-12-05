@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.5 · Logos des mods
+
+- Chaque mod a son logo dans ENT et sur le site. Adventure Guide conserve l’icône officielle de WoW_Much.
+- Sur le site, les logos remplacent les anciennes illustrations des cartes de mods.
+
 ## 0.1.4 · Adventure Guide et boutons plus clairs
 
 - Ajout du paquet BepInEx d’Adventure Guide par WoW_Much pour Erenshor 0.8. [Site officiel](https://erenshor.compendiums.org/adventure-guide) · [Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/)

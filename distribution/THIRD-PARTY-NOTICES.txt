@@ -7,6 +7,7 @@ Adventure Guide by WoW_Much (Copyright (c) 2026 Johann Glock, MIT).
 Official website: https://erenshor.compendiums.org/adventure-guide
 Original BepInEx package: https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/
 Source and license: https://github.com/glockyco/erenshor-data-mining/blob/main/LICENSE
+ENT and its website display the unmodified icon from this package.
 
 Windows Desktop Runtime license
 The MIT License (MIT)
