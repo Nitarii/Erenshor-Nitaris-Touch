@@ -19,6 +19,7 @@ public record ModRow(Component Component, Release? Available, Installed? Install
     string Description, string Icon, string VersionLine, string Status, bool CanSelect)
 {
     public string Name => Component.Name;
+    public string DisplayName { get; init; } = "";
     public string InstallLabel { get; init; } = "";
     public string ToggleLabel { get; init; } = "";
     public string ToggleHint { get; init; } = "";
@@ -166,6 +167,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 bool selectable = available is not null && issue is null;
                 rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
                     {
+                        DisplayName = component.SourcePage is null ? component.Name :
+                            $"{component.Name} · {L("par", "by")} {component.Author}",
                         InstallLabel = installed is null ? L("Télécharger", "Download") : L("Désinstaller", "Uninstall"),
                         ToggleLabel = installed?.Enabled == true ? L("Désactiver", "Disable") : L("Activer", "Enable"),
                         ToggleHint = installed?.Enabled == true ? L("Désactiver le mod", "Disable mod") : L("Activer le mod", "Enable mod")
@@ -375,7 +378,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         if (row.Component.License is { } license) AddText(body, $"{L("Licence", "License")} · {license}", "Muted");
         if (row.Component.Homepage is { } homepage)
-            AddButton(body, L("Site du projet", "Project website"), () => OpenUrl(homepage));
+            AddButton(body, L("Site officiel du mod", "Official mod website"), () => OpenUrl(homepage));
+        if (row.Component.SourcePage is { } sourcePage)
+            AddButton(body, L("Paquet d’origine · Thunderstore", "Original package · Thunderstore"), () => OpenUrl(sourcePage));
         if (row.Component.Releases.Length > 0)
         {
             AddText(body, L("Historique", "Changelog"), "Gold");

@@ -1,7 +1,8 @@
 # Historique d’Erenshor – Nitari’s Touch
 
-## 0.1.4 · Boutons plus clairs
+## 0.1.4 · Adventure Guide et boutons plus clairs
 
+- Ajout du paquet BepInEx d’Adventure Guide par WoW_Much pour Erenshor 0.8. [Site officiel](https://erenshor.compendiums.org/adventure-guide) · [Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/)
 - L’état affiche « Activé » ou « Désactivé ». Le bouton affiche l’action disponible, « Activer » ou « Désactiver ».
 
 ## 0.1.3 · Actions par mod

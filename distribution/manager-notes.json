@@ -16,7 +16,7 @@
     "fr": "Téléchargement et installation en un clic, activation par mod et archives dans le dossier ENT du jeu. Compatibilité Steam 27151748."
   },
   "0.1.4": {
-    "fr": "Chaque mod indique son état. Le bouton indique séparément l’action à effectuer : Activer ou Désactiver.",
-    "en": "Each mod shows its current status separately from the Enable or Disable action."
+    "fr": "Adventure Guide par WoW_Much rejoint le catalogue avec ses liens officiels. Les boutons affichent l’action Activer ou Désactiver à côté de l’état du mod.",
+    "en": "Adventure Guide by WoW_Much joins the catalog with its official links. Enable and Disable buttons appear next to each mod’s status."
   }
 }

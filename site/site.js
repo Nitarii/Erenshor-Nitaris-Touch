@@ -29,6 +29,16 @@ if (catalog) {
     const description = document.createElement("p");
     description.textContent = component.description.fr;
     body.append(byline, name, description);
+    const sources = document.createElement("p");
+    for (const [label, url] of [["Site officiel du mod", component.homepage], ["Paquet d’origine · Thunderstore", component.sourcePage]]) {
+      if (!url || new URL(url).protocol !== "https:") continue;
+      const link = document.createElement("a");
+      link.href = url;
+      link.textContent = label;
+      if (sources.hasChildNodes()) sources.append(" · ");
+      sources.append(link);
+    }
+    if (sources.hasChildNodes()) body.append(sources);
     card.append(body);
     list.append(card);
   }

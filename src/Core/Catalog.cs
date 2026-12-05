@@ -26,7 +26,10 @@ public record Release(string Version, string Url, string Sha256, string Channel,
 }
 
 public record Component(string Id, string Name, string Author, string Icon, string Kind,
-    string? Homepage, string? License, Copy Description, Release[] Releases);
+    string? Homepage, string? License, Copy Description, Release[] Releases)
+{
+    public string? SourcePage { get; init; }
+}
 
 public record ManagerRelease(string Version, string Url, string Sha256, Copy Notes);
 
@@ -87,6 +90,8 @@ public record Catalog(int Schema, ManagerRelease? Manager, Component[] Component
             CheckCopy(component.Description);
             if (component.Homepage is not null)
                 Storage.Https(component.Homepage);
+            if (component.SourcePage is not null)
+                Storage.Https(component.SourcePage);
             if (component.Releases.Length != 0 && string.IsNullOrWhiteSpace(component.License))
                 throw new InvalidDataException($"Licence / License: {id}");
 

@@ -13,6 +13,8 @@ ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `E
 
 Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.1**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu et conservées après désinstallation. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
 
+**Adventure Guide 2026.1201.0**, créé par **WoW_Much**, ajoute un guide de quêtes, des sources d’objets et la navigation en jeu. ENT installe le paquet BepInEx d’origine pour le build Steam 27151748. Appuyez sur **L** en jeu pour ouvrir le guide. [Site officiel](https://erenshor.compendiums.org/adventure-guide) · [Paquet Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/) · [Code source et licence MIT](https://github.com/glockyco/erenshor-data-mining)
+
 ## Compiler et tester
 
 PowerShell 7, SDK .NET 10 sur Windows x64, et Node.js pour la génération du site.
@@ -29,7 +31,7 @@ Le script de compilation récupère le ZIP officiel de BepInEx par HTTPS, vérif
 La source de publication prévue est le dépôt `Nitarii/Erenshor-Nitaris-Touch`, branche `main`.
 
 - **Build and verify ENT** compile et vérifie chaque modification sur Windows.
-- **Publish ENT and catalog** publie les ZIP embarqués référencés dans le catalogue et vérifie leur SHA-256. Un tag `ent-vX.Y.Z` ou l’option manuelle `manager` publie également l’EXE. L’option `catalog` actualise le catalogue et les paquets sans republier l’EXE. Le catalogue est l’asset `catalog.json` de la release `catalog`.
+- **Publish ENT and catalog** vérifie le SHA-256 et publie les ZIP embarqués et le paquet original d’Adventure Guide. Un tag `ent-vX.Y.Z` ou l’option manuelle `manager` publie également l’EXE. L’option `catalog` actualise le catalogue et les paquets sans republier l’EXE. Le catalogue est l’asset `catalog.json` de la release `catalog`.
 - **Package an ENT mod** génère un ZIP ENT et son SHA-256, peut publier une release de mod indépendante et peut produire séparément un ZIP Thunderstore. Voir [mods](mods/README.md).
 - **Deploy ENT website** génère et déploie le site statique. Sélectionner **GitHub Actions** comme source dans **Settings → Pages** une fois le dépôt accessible.
 

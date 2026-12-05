@@ -3,6 +3,11 @@ The self-contained executable distributes Microsoft .NET and Windows Desktop Run
 BepInEx is downloaded separately from its original GitHub release. See https://github.com/BepInEx/BepInEx/blob/v5.4.23.5/LICENSE.
 HarmonyX and Unity Doorstop are supplied by the BepInEx release.
 
+Adventure Guide by WoW_Much (Copyright (c) 2026 Johann Glock, MIT).
+Official website: https://erenshor.compendiums.org/adventure-guide
+Original BepInEx package: https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/
+Source and license: https://github.com/glockyco/erenshor-data-mining/blob/main/LICENSE
+
 Windows Desktop Runtime license
 The MIT License (MIT)
 

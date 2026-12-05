@@ -52,17 +52,30 @@ if (args is ["install-bundled-mods", var bundledGameRoot, var loaderArchive])
     return;
 }
 
-if (args is ["install-public-mods"])
+if (args is ["install-public-mods"] or ["install-public-mods", _, _])
 {
     string work = Path.Combine(Path.GetTempPath(), "ent-public-mods-" + Guid.NewGuid().ToString("N"));
     try
     {
-        using var network = new Downloads(Path.Combine(work, "data"), bundledPackages: false);
-        var (catalog, source) = await network.CatalogAsync(CancellationToken.None);
-        Check(source == "GitHub", "public catalog loaded from GitHub");
+        bool local = args.Length == 3;
+        using var network = new Downloads(Path.Combine(work, "data"), bundledPackages: local);
+        Catalog catalog;
+        if (local)
+        {
+            catalog = Catalog.Embedded();
+            Directory.CreateDirectory(network.Cache);
+            foreach (string archive in args.Skip(1))
+                File.Copy(archive, Path.Combine(network.Cache, Storage.Digest(archive)));
+        }
+        else
+        {
+            var (publicCatalog, source) = await network.CatalogAsync(CancellationToken.None);
+            Check(source == "GitHub", "public catalog loaded from GitHub");
+            catalog = publicCatalog;
+        }
         Check(catalog.Components.Where(c => c.Kind == "mod").All(c => c.Releases.Length > 0),
             "public catalog contains only downloadable mods");
-        await VerifySuite(NewGame(work, "install"), catalog, network);
+        await VerifySuite(NewGame(work, "install", "27151748"), catalog, network, includeAdventureGuide: true);
     }
     finally { Transaction.Purge(work); }
     return;
@@ -356,9 +369,11 @@ try
 }
 finally { Transaction.Purge(scratch); }
 
-static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, bool uninstall = true)
+static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, bool uninstall = true,
+    bool includeAdventureGuide = false)
 {
     string[] ids = ["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue"];
+    if (includeAdventureGuide) ids = [.. ids, "adventure-guide"];
     var suite = new Installation(game, catalog, downloads, experimental: true);
     await suite.Install(ids, upgrade: true, rollback: null, progress: null, CancellationToken.None);
     var packages = suite.Inspect().Packages;
@@ -374,6 +389,22 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             $"{id} {entry.Release.Version} installed");
     }
     Check(game.Loader() is not null, "suite installs BepInEx automatically");
+    if (includeAdventureGuide)
+    {
+        const string guide = "adventure-guide";
+        const string folder = "plugins/AdventureGuide";
+        string[] files = ["AdventureGuide.dll", "ImGui.NET.dll", "Newtonsoft.Json.dll",
+            "System.Numerics.Vectors.dll", "System.Runtime.CompilerServices.Unsafe.dll", "cimgui.dll"];
+        const string active = "BepInEx/plugins/ENT/";
+        Check(files.All(file => File.Exists(At(game, $"{active}{guide}/{folder}/{file}"))),
+            "Adventure Guide and its runtime files are installed together");
+        suite.Toggle(guide, null, CancellationToken.None);
+        Check(files.All(file => File.Exists(At(game, $".ent/disabled/{guide}/{folder}/{file}"))),
+            "Adventure Guide and its runtime files move together when disabled");
+        suite.Toggle(guide, null, CancellationToken.None);
+        Check(files.All(file => File.Exists(At(game, $"{active}{guide}/{folder}/{file}"))),
+            "Adventure Guide and its runtime files return when enabled");
+    }
     if (uninstall)
     {
         const string id = "spell-queue";
@@ -390,13 +421,13 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
     }
 }
 
-static Game NewGame(string scratch, string name)
+static Game NewGame(string scratch, string name, string build = "27121488")
 {
     string apps = Path.Combine(scratch, name, "steamapps");
     string root = Path.Combine(apps, "common", "Erenshor");
     Directory.CreateDirectory(root);
     File.WriteAllText(Path.Combine(apps, "appmanifest_2382520.acf"),
-        "\"AppState\" { \"appid\" \"2382520\" \"installdir\" \"Erenshor\" \"buildid\" \"27121488\" }");
+        $"\"AppState\" {{ \"appid\" \"2382520\" \"installdir\" \"Erenshor\" \"buildid\" \"{build}\" }}");
     string ping = Path.Combine(Environment.SystemDirectory, "PING.EXE");
     File.Copy(ping, Path.Combine(root, "Erenshor.exe"));
     File.Copy(ping, Path.Combine(root, "UnityPlayer.dll"));

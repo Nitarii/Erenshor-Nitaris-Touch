@@ -261,6 +261,38 @@
           }
         }
       ]
+    },
+    {
+      "id": "adventure-guide",
+      "name": "Adventure Guide",
+      "author": "WoW_Much",
+      "icon": "guide",
+      "kind": "mod",
+      "homepage": "https://erenshor.compendiums.org/adventure-guide",
+      "sourcePage": "https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/",
+      "license": "MIT",
+      "description": {
+        "fr": "Guide de quêtes, sources des objets et navigation en jeu.",
+        "en": "Quest walkthroughs, item sources and in-game navigation."
+      },
+      "releases": [
+        {
+          "version": "2026.1201.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-adventure-guide-v2026.1201.0/adventure-guide-2026.1201.0.zip",
+          "sha256": "b4724376a9e87e2e630bc5ef2fdcd0a53af0b2d7412e60eb6292669bbbf510c7",
+          "channel": "stable",
+          "builds": ["27151748"],
+          "dependencies": [{"id": "bepinex", "min": "5.4.23.4", "before": "6.0.0"}],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": ["AdventureGuide", "ImGui.NET", "Newtonsoft.Json", "System.Numerics.Vectors", "System.Runtime.CompilerServices.Unsafe"],
+          "configs": [],
+          "notes": {
+            "fr": "Paquet BepInEx officiel de WoW_Much pour Erenshor 0.8. L ouvre le guide en jeu.",
+            "en": "Official BepInEx package by WoW_Much for Erenshor 0.8. Press L to open the guide in game."
+          }
+        }
+      ]
     }
   ]
 }
