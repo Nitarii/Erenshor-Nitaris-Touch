@@ -1,17 +1,17 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.1** · Nitari · Windows x64, français et anglais.
+**ENT Mod Manager 0.1.2** · Nitari · Windows x64, français et anglais.
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
 ## Installer des mods
 
 1. Ouvrir `ENT.exe`. Vérifier le dossier détecté ou utiliser **Parcourir** pour indiquer le dossier contenant `Erenshor.exe`.
-2. Fermer Erenshor et cocher **Autoriser les versions expérimentales** dans la fenêtre principale.
+2. Fermer Erenshor.
 3. Cocher les mods puis cliquer sur **Installer la sélection**. ENT installe BepInEx si nécessaire. Pour télécharger une archive seule, ouvrir **Détails** puis **Télécharger le ZIP**.
 4. Lancer Erenshor depuis Steam ou depuis le bouton d’ENT. ENT peut être fermé quand le jeu tourne.
 
-Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.0**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.0** sur le canal expérimental pour le build Steam 27121488. Les quatre ZIP sont aussi embarqués dans ENT 0.1.1. Adventure Guide reste attribué à WoW_Much. Le binaire trouvé dans un profil local n’est pas redistribué. Son [projet source](https://github.com/glockyco/erenshor-data-mining) est sous MIT. La version BepInEx est proposée en téléchargement via Thunderstore. ENT attend une archive BepInEx vérifiée qui puisse être distribuée indépendamment.
+Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.0**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.0** pour le build Steam 27121488. Les quatre ZIP sont également embarqués dans ENT.
 
 ## Compiler et tester
 
@@ -37,7 +37,7 @@ Le catalogue et le téléchargement sont mis à jour indépendamment du code du 
 
 ## Ajouter une version au catalogue
 
-Dans `distribution/catalog.json`, renseigner l’identité et les descriptions bilingues du composant. Ajouter une entrée dans `releases` avec la version, l’URL d’un asset GitHub Release, son SHA-256, la liste des builds Steam vérifiés, le canal et le changelog bilingue. Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Le catalogue déclare les noms d’assemblies effectivement livrés, les dépendances par plage `min` incluse / `before` exclue et les incompatibilités par identifiant de composant ou nom d’assembly externe. Une entrée sans release est visible comme projet prévu.
+Dans `distribution/catalog.json`, renseigner l’identité et les descriptions bilingues du composant. Ajouter une entrée dans `releases` avec la version, l’URL d’un asset GitHub Release, son SHA-256, la liste des builds Steam vérifiés, le canal et le changelog bilingue. Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Le catalogue déclare les noms d’assemblies effectivement livrés, les dépendances par plage `min` incluse / `before` exclue et les incompatibilités par identifiant de composant ou nom d’assembly externe. Les joueurs voient les mods qui disposent d’une archive ou qui sont déjà installés.
 
 Pour une nouvelle version, la publication du catalogue vérifie chaque archive annoncée avant d’actualiser le flux distant. Un jeu dont le build est inconnu ne reçoit que les versions explicitement marquées compatibles avec tous les builds dans le manifeste. Réserver `"builds": ["*"]` aux paquets pour lesquels ce choix est justifié.
 

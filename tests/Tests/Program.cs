@@ -44,6 +44,8 @@ if (args is ["install-public-mods"])
         using var network = new Downloads(Path.Combine(work, "data"), bundledPackages: false);
         var (catalog, source) = await network.CatalogAsync(CancellationToken.None);
         Check(source == "GitHub", "public catalog loaded from GitHub");
+        Check(catalog.Components.Where(c => c.Kind == "mod").All(c => c.Releases.Length > 0),
+            "public catalog contains only downloadable mods");
         await VerifySuite(NewGame(work, "install"), catalog, network);
     }
     finally { Transaction.Purge(work); }

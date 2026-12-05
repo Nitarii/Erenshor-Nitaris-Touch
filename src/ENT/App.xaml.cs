@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO;
+using System.Text.Json.Serialization;
 using System.Windows;
 using Ent.Core;
 
@@ -56,5 +57,7 @@ public partial class App : Application
     }
 }
 
-internal record Settings(string? GamePath = null, string Language = "auto", bool Experimental = false);
+// Older settings files still contain the former channel preference.
+[JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
+internal record Settings(string? GamePath = null, string Language = "auto");
 

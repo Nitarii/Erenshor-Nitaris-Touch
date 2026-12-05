@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.2 · Installation simplifiée
+
+- Le catalogue affiche uniquement les mods disponibles et ceux déjà installés.
+- Les mods compatibles se sélectionnent dès l’ouverture. La compatibilité reste vérifiée avec le build Steam.
+
 ## 0.1.1 · Quatre mods installables
 
 - Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips et Spell Queue sur le canal expérimental, pour le build Steam 27121488.

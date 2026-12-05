@@ -72,7 +72,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string L(string fr, string en) => Fr ? fr : en;
     private void Changed([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-    private Installation Engine(Game selected) => new(selected, catalog, downloads, settings.Experimental);
+    private Installation Engine(Game selected) => new(selected, catalog, downloads, experimental: true);
 
     private async Task LoadAsync()
     {
@@ -137,18 +137,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             }
 
             var components = currentCatalog.Components.Concat(inventory.Packages.Values.Select(p => p.Component))
-                .DistinctBy(c => c.Id).Where(c => c.Kind == "mod");
+                .DistinctBy(c => c.Id)
+                .Where(c => c.Kind == "mod" && (c.Releases.Length > 0 || inventory.Packages.ContainsKey(c.Id)));
             var rows = new List<ModRow>();
             foreach (var component in components)
             {
                 var versions = component.Releases.OrderByDescending(r => Versions.Parse(r.Version)).ToArray();
-                var available = versions.FirstOrDefault(r => selectedGame is not null && r.Supports(selectedGame, settings.Experimental));
+                var available = versions.FirstOrDefault(r => selectedGame is not null && r.Supports(selectedGame, experimental: true));
                 var installed = inventory.Packages.GetValueOrDefault(component.Id);
                 var issue = selectedGame is not null && available is not null ?
                     Engine(selectedGame).Incompatibility(component, available, inventory, detected) : null;
-                if (available is null && versions.Length > 0 && selectedGame is not null)
-                    issue = versions.Any(r => r.Channel == "experimental" && r.Supports(selectedGame, true))
-                        ? L("Canal expérimental", "Experimental channel") : L("Build non vérifié", "Unverified build");
 
                 string version = installed is not null ?
                     installed.Release.Version + (available is not null &&
@@ -157,10 +155,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 string status = issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
                     installed is not null ? (installed.Enabled ? L("Actif", "Enabled") : L("Désactivé", "Disabled")) :
                     available is not null ? L("Disponible", "Available") :
-                    versions.Length == 0 ? (component.Id == "adventure-guide" ?
-                        L("Source en attente", "Source pending") : L("Prévu", "Planned")) : L("Choisir le jeu", "Select game");
-                if (available?.Channel == "experimental" && issue is null)
-                    status += " · " + L("Expérimental", "Experimental");
+                    selectedGame is null ? L("Choisir le jeu", "Select game") :
+                    L("Build Steam non pris en charge", "Unsupported Steam build");
                 var icon = component.Icon switch { "cast" => "ϟ", "quest" => "❖", "guide" => "✧", _ => "◇" };
                 bool selectable = available is not null && issue is null;
                 rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
@@ -192,19 +188,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         UpdateAll.IsEnabled = ready && receipt.Packages.Count > 0;
         LaunchGame.IsEnabled = ready;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
-        ExperimentalReleases.IsEnabled = operation is null && !initializing;
-        ExperimentalReleases.IsChecked = settings.Experimental;
-    }
-
-    private async void ChangeExperimental(object sender, RoutedEventArgs e)
-    {
-        settings = settings with { Experimental = ExperimentalReleases.IsChecked == true };
-        try
-        {
-            SaveSettings();
-            await Refresh();
-        }
-        catch (Exception ex) { ShowError(ex); }
     }
 
     private void SaveSettings() => Storage.Write(SettingsFile, settings);
@@ -330,7 +313,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             AddText(body, L("Historique", "Changelog"), "Gold");
             foreach (var release in row.Component.Releases.OrderByDescending(r => Versions.Parse(r.Version)))
-                AddText(body, $"{release.Version} · {release.Channel}{Environment.NewLine}{release.Notes.In(Fr)}");
+                AddText(body, $"{release.Version}{Environment.NewLine}{release.Notes.In(Fr)}");
         }
 
         string? action = null;
@@ -396,9 +379,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var languages = new ComboBox { ItemsSource = new[] { L("Système", "System"), "Français", "English" },
             SelectedIndex = settings.Language == "fr" ? 1 : settings.Language == "en" ? 2 : 0, Margin = new(0, 0, 0, 12) };
         body.Children.Add(languages);
-        var channel = new CheckBox { Content = L("Autoriser les versions expérimentales", "Allow experimental releases"),
-            IsChecked = settings.Experimental, Margin = new(0, 0, 0, 12) };
-        body.Children.Add(channel);
         if (game is { } selected)
         {
             AddText(body, $"{selected.Unity}  ·  Steam {selected.Build ?? "?"}", "Muted");
@@ -407,7 +387,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         var runtime = catalog.Components.FirstOrDefault(c => c.Id == Catalog.LoaderId);
         if (runtime?.Releases.FirstOrDefault() is { } runtimeRelease)
-            AddText(body, $"BepInEx {runtimeRelease.Version} · {runtimeRelease.Channel}{Environment.NewLine}{runtimeRelease.Notes.In(Fr)}", "Muted");
+            AddText(body, $"BepInEx {runtimeRelease.Version}{Environment.NewLine}{runtimeRelease.Notes.In(Fr)}", "Muted");
         AddButton(body, L("Créer un raccourci bureau", "Create desktop shortcut"), () => Try(Shortcut));
         AddButton(body, L("Ouvrir les journaux", "Open logs"), () =>
         {
@@ -429,8 +409,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         settings = settings with
         {
-            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto",
-            Experimental = channel.IsChecked == true
+            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto"
         };
         SaveSettings();
         Changed(nameof(Text));
@@ -546,15 +525,13 @@ internal static class Labels
     {
         ["settings"] = "Paramètres", ["browse"] = "Parcourir", ["mods"] = "Mods",
         ["details"] = "Détails", ["cancel"] = "Annuler", ["play"] = "Lancer Erenshor",
-        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour",
-        ["experimental"] = "Autoriser les versions expérimentales"
+        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour"
     };
     internal static readonly Dictionary<string, string> En = new()
     {
         ["settings"] = "Settings", ["browse"] = "Browse", ["mods"] = "Mods",
         ["details"] = "Details", ["cancel"] = "Cancel", ["play"] = "Launch Erenshor",
-        ["installSelection"] = "Install selection", ["updateAll"] = "Update all",
-        ["experimental"] = "Allow experimental releases"
+        ["installSelection"] = "Install selection", ["updateAll"] = "Update all"
     };
 }
 

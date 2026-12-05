@@ -1,14 +1,13 @@
 "use strict";
 
 const art = {
-  "no-post-cast-delay": ["cast", "Astrolabe médiéval en laiton"],
-  "quest-item-advisor": ["quest", "Livre d’heures enluminé"],
-  "adventure-guide": ["guide", "Gravure représentant un château et un chemin"]
+  "spell-queue": ["cast", "Astrolabe médiéval en laiton"],
+  "quest-item-advisor": ["quest", "Livre d’heures enluminé"]
 };
 const catalog = globalThis.ENT_CATALOG;
 if (catalog) {
   const list = document.querySelector("#mod-list");
-  for (const component of catalog.components.filter(component => component.kind === "mod")) {
+  for (const component of catalog.components.filter(component => component.kind === "mod" && component.releases.length > 0)) {
     const card = document.createElement("article");
     card.className = "mod";
     if (art[component.id]) {
@@ -24,10 +23,7 @@ if (catalog) {
     body.className = "mod-body";
     const byline = document.createElement("p");
     byline.className = "byline";
-    const status = component.releases.some(release => release.channel === "stable")
-      ? "Disponible" : component.releases.length ? "Expérimental" :
-        component.id === "adventure-guide" ? "Source en attente" : "Prévu";
-    byline.textContent = component.author + " · " + status;
+    byline.textContent = component.author + " · Disponible";
     const name = document.createElement("h3");
     name.textContent = component.name;
     const description = document.createElement("p");

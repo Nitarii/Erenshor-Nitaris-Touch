@@ -6,5 +6,9 @@
   "0.1.1": {
     "en": "Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips and Spell Queue can be installed. Enable experimental releases from the mod list or download a ZIP from its details.",
     "fr": "Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips et Spell Queue sont installables. Le canal expérimental est accessible depuis la liste et les fiches proposent de télécharger chaque ZIP."
+  },
+  "0.1.2": {
+    "fr": "ENT affiche les quatre mods disponibles. Cochez les mods souhaités et lancez leur installation dès l’ouverture sur un build compatible.",
+    "en": "ENT lists the four available mods. Select the mods you want and install them directly on a compatible build."
   }
 }
