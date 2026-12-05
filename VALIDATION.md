@@ -1,5 +1,15 @@
 # Validation d’ENT
 
+## ENT 0.1.6 · mise à jour sur place et nettoyage des fichiers
+
+Vérifications effectuées le 5 décembre 2026 sur Windows x64 avec le SDK .NET 10.0.404.
+
+- **Tests d’intégration.** `scripts/build.ps1` passe avec le vrai ZIP BepInEx 5.4.23.5. Les nouveaux contrôles portent sur plusieurs points. Le verrou d’opération disparaît après chaque opération, et aucun dossier `staging` ne subsiste. Le cache ne garde que l’archive BepInEx. Désactiver ou réactiver un mod ne laisse pas de dossier vide. Une mise à jour garde l’archive installée et la précédente, puis remplace les plus anciennes. La désinstallation supprime les archives du mod mais conserve un ZIP inconnu. Après retrait de la suite, il ne reste ni dossier `ENT`, ni `.ent`, ni `BepInEx/plugins/ENT`.
+- **Nouveau mécanisme (`tests/test-self-update.ps1`).** Une 0.1.6 remplacée par une compilation 0.1.7 via `--apply-update` redémarre en 0.1.7. `ENT.exe.old` disparaît, et aucun autre fichier ne reste à côté d’ENT.exe. Un programme x64 qui ne signale pas son démarrage provoque la remise en place de l’original. Une empreinte SHA-256 fausse laisse l’original intact.
+- **Passage depuis la 0.1.5 publique (`tests/test-legacy-update.ps1`).** Le worker de la 0.1.5 remplace l’exécutable par la 0.1.6, qui confirme son démarrage puis supprime le dossier `%LOCALAPPDATA%/Nitari/ENT/updates`. Les scénarios d’échec restaurent toujours la 0.1.5.
+- **Interface.** Une compilation marquée 0.1.0, avec des données isolées, affiche le bandeau « ENT 0.1.5 est disponible » avec les notes du catalogue public et les boutons **Mettre à jour maintenant** et **Plus tard**. Le texte a été lu par l’automatisation d’interface Windows, sans capture d’écran. Au démarrage, le nettoyage a retiré de l’installation réelle `operation.lock` et les dossiers de plugins vides. Les mods désactivés, le registre et les archives sont restés intacts.
+- **Non testé.** Le clic réel sur **Mettre à jour maintenant** contre GitHub n’a pas été essayé : il faudra une 0.1.7 publiée. Le téléchargement emprunte le même chemin vérifié que les mods, et le remplacement est celui testé via `--apply-update`.
+
 ## ENT 0.1.4 · publication du 5 décembre 2026
 
 - Les workflows **Build and verify ENT**, **Publish ENT and catalog** et **Deploy ENT website** du commit `e7719b3` ont réussi. [Workflow de publication](https://github.com/Nitarii/Erenshor-Nitaris-Touch/actions/workflows/publish.yml)

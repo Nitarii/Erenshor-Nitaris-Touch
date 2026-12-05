@@ -236,11 +236,18 @@ try
     Directory.CreateDirectory(Path.GetDirectoryName(config)!);
     File.WriteAllText(config, "player setting");
 
+    Check(!File.Exists(At(game, ".ent/operation.lock")) && !Directory.Exists(At(game, ".ent/pending")),
+        "operation lock removed after each operation");
+    Check(Directory.EnumerateFiles(downloads.Cache).Select(Path.GetFileName).SequenceEqual([bep.Sha256]),
+        "cache keeps only the loader archive; mod ZIPs live in the game's ENT folder");
+    Check(!Directory.Exists(Path.Combine(data, "staging")), "no staging folder left behind");
+
     engine.Toggle("mod", null, token);
     Check(!File.Exists(At(game, $"BepInEx/plugins/ENT/mod/{modName}.dll")) &&
-          File.Exists(At(game, $".ent/disabled/mod/{modName}.dll")), "disable");
+          File.Exists(At(game, $".ent/disabled/mod/{modName}.dll")) &&
+          !Directory.Exists(At(game, "BepInEx/plugins/ENT")), "disable leaves no empty plugin folder");
     engine.Toggle("mod", null, token);
-    Check(engine.Inspect().Packages["mod"].Enabled, "enable");
+    Check(engine.Inspect().Packages["mod"].Enabled && !Directory.Exists(At(game, ".ent/disabled")), "enable");
 
     var upgraded = new Installation(game, catalog with { Components = [runtime, mod with { Releases = [two, one] }, library] },
         downloads, true);
@@ -248,6 +255,8 @@ try
     Check(upgraded.Inspect().Packages["mod"].Release.Version == two.Version &&
         !File.Exists(At(game, "BepInEx/plugins/ENT/mod/obsolete.txt")) &&
         File.ReadAllText(config) == "player setting" && http.Requests == 3, "individual upgrade + cleanup + config");
+    Check(File.Exists(At(game, "ENT/mod-1.0.0.zip")) && File.Exists(At(game, "ENT/mod-1.1.0.zip")),
+        "upgrade keeps the installed and the previous archive");
     http.Offline = true;
     await upgraded.Install(["mod"], false, "mod", null, token);
     Check(upgraded.Inspect().Packages["mod"].Release.Version == one.Version &&
@@ -261,10 +270,17 @@ try
     await bulk.Install(bulk.Inspect().Packages.Keys.ToArray(), true, null, null, token);
     Check(bulk.Inspect().Packages["mod"].Release.Version == needsLibrary.Version &&
         bulk.Inspect().Packages.ContainsKey("library"), "bulk upgrade backtracks and resolves missing dependency");
+    Check(File.Exists(At(game, "ENT/mod-1.2.0.zip")) && File.Exists(At(game, "ENT/mod-1.0.0.zip")) &&
+        !File.Exists(At(game, "ENT/mod-1.1.0.zip")), "older archives are replaced instead of accumulating");
+    string foreignArchive = At(game, "ENT/mod-9.9.9.zip");
+    File.WriteAllText(foreignArchive, "not from ENT");
     await Expect<InvalidOperationException>(() => Task.Run(() => bulk.Uninstall("library", false, null, token)),
         "dependent library removal blocked");
     bulk.Uninstall("mod", true, null, token);
     Check(!File.Exists(config) && bulk.Inspect().Packages.Count == 2, "individual uninstall and opt-in config cleanup");
+    Check(!File.Exists(At(game, "ENT/mod-1.2.0.zip")) && !File.Exists(At(game, "ENT/mod-1.0.0.zip")) &&
+        File.Exists(foreignArchive), "uninstall deletes the mod's archives and keeps unknown files");
+    File.Delete(foreignArchive);
 
     var partial = NewGame(scratch, "partial");
     using (var zip = ZipFile.OpenRead(bepZip))
@@ -416,8 +432,8 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             File.Exists(At(game, "BepInEx/plugins/ENT/spell-queue/SpellQueue.dll")), "Spell Queue re-enabled");
         suite.Uninstall(null, false, null, CancellationToken.None);
         Check(suite.Inspect().Packages.Count == 0 && game.Loader() is null, "suite uninstalls cleanly");
-        Check(Directory.EnumerateFiles(At(game, Game.DownloadRoot), "*.zip").Count() == ids.Length,
-            "downloaded ZIPs remain after uninstall");
+        Check(!Directory.Exists(At(game, Game.DownloadRoot)) && !Directory.Exists(At(game, ".ent")) &&
+            !Directory.Exists(At(game, Game.PluginRoot)), "uninstall leaves no ENT archive or folder behind");
     }
 }
 

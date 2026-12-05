@@ -19,19 +19,18 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
-        if (e.Args is ["--update-worker", var job])
+        instance = new Mutex(false, @"Local\Nitari.ENT.ModManager");
+        // A freshly updated copy may start while the previous one is finishing its shutdown.
+        ReacquireInstance(e.Args is ["--updated", _] ? 10000 : 0);
+        if (!ownsInstance) { Shutdown(); return; }
+
+        // ENT.exe --apply-update <file> <sha256>: installs a downloaded version without opening the window.
+        if (e.Args is ["--apply-update", var file, var hash])
         {
             ShutdownMode = ShutdownMode.OnExplicitShutdown;
-            try { Updater.Apply(job); }
-            catch (Exception ex) { Downloads.Log(Data, ex); }
-            Shutdown();
+            _ = ApplyFile(file, hash);
             return;
         }
-
-        instance = new Mutex(false, @"Local\Nitari.ENT.ModManager");
-        try { ownsInstance = instance.WaitOne(0); }
-        catch (AbandonedMutexException) { ownsInstance = true; }
-        if (!ownsInstance) { Shutdown(); return; }
 
         DispatcherUnhandledException += (_, failure) =>
         {
@@ -43,15 +42,45 @@ public partial class App : Application
         var window = new MainWindow();
         MainWindow = window;
         if (e.Args is ["--updated", var id])
-            window.ContentRendered += (_, _) => Updater.Confirm(id);
-        else if (e.Args is ["--update-failed"])
-            window.ContentRendered += (_, _) => window.ReportUpdateFailure();
+            window.ContentRendered += (_, _) =>
+            {
+                Updater.Confirm(id);
+                window.ReportUpdated();
+            };
         window.Show();
+    }
+
+    private async Task ApplyFile(string file, string hash)
+    {
+        int code = 1;
+        try
+        {
+            string staged = Updater.Stage(file, hash);
+            await Updater.Swap(staged, ReleaseInstance, () => ReacquireInstance());
+            code = 0;
+        }
+        catch (Exception ex) { Downloads.Log(Data, ex); }
+        Shutdown(code);
+    }
+
+    /// <summary>Lets the updated copy take over the single-instance lock. Call on the UI thread.</summary>
+    internal void ReleaseInstance()
+    {
+        if (!ownsInstance) return;
+        instance?.ReleaseMutex();
+        ownsInstance = false;
+    }
+
+    internal void ReacquireInstance(int timeout = 0)
+    {
+        if (ownsInstance || instance is null) return;
+        try { ownsInstance = instance.WaitOne(timeout); }
+        catch (AbandonedMutexException) { ownsInstance = true; }
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
-        if (ownsInstance) instance?.ReleaseMutex();
+        ReleaseInstance();
         instance?.Dispose();
         base.OnExit(e);
     }
@@ -59,5 +88,5 @@ public partial class App : Application
 
 // Older settings files still contain the former channel preference.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
-internal record Settings(string? GamePath = null, string Language = "auto");
+internal record Settings(string? GamePath = null, string Language = "auto", bool AutoUpdate = false);
 

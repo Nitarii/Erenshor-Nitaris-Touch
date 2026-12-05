@@ -5,6 +5,8 @@ param(
     [Parameter(Mandatory)][string] $TestOutput
 )
 
+# Exercises the in-place updater of ENT 0.1.6+ through "ENT.exe --apply-update <file> <sha256>",
+# the same swap the "Update now" button performs after its download.
 $ErrorActionPreference = 'Stop'
 $current = (Resolve-Path -LiteralPath $Current).Path
 $candidate = (Resolve-Path -LiteralPath $Candidate).Path
@@ -13,62 +15,60 @@ if ((Get-FileHash -LiteralPath $current).Hash -eq (Get-FileHash -LiteralPath $ca
     throw 'The update candidate must differ from the current build.'
 }
 
-function Run-UpdateScenario([string] $Name, [bool] $ShouldWork) {
+function Get-EntProcess([string] $Path) {
+    Get-CimInstance Win32_Process -Filter "Name='ENT.exe'" | Where-Object ExecutablePath -EQ $Path
+}
+
+function Wait-Until([scriptblock] $Condition, [int] $Seconds) {
+    $timer = [Diagnostics.Stopwatch]::StartNew()
+    while ($timer.Elapsed.TotalSeconds -lt $Seconds) {
+        if (& $Condition) { return $true }
+        Start-Sleep -Milliseconds 250
+    }
+    return (& $Condition)
+}
+
+function Run-UpdateScenario([string] $Name, [string] $Payload, [string] $Hash, [bool] $ShouldWork) {
     $fixture = Join-Path $base "$Name-$([Guid]::NewGuid().ToString('N'))"
+    New-Item -ItemType Directory -Force $fixture | Out-Null
     $env:LOCALAPPDATA = Join-Path $fixture 'local'
     $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = Join-Path $fixture 'bundles'
-    $id = [Guid]::NewGuid().ToString('N')
-    $job = Join-Path $env:LOCALAPPDATA "Nitari/ENT/updates/$id"
-    [IO.Directory]::CreateDirectory($job) | Out-Null
     $target = Join-Path $fixture 'ENT.exe'
-    $worker = Join-Path $job 'ENT.exe'
-    $payload = Join-Path $job 'payload.exe'
     Copy-Item -LiteralPath $current -Destination $target
-    Copy-Item -LiteralPath $current -Destination $worker
-    if ($ShouldWork) {
-        Copy-Item -LiteralPath $candidate -Destination $payload
-    } elseif ($Name -eq 'invalid-file-keeps-original') {
-        [IO.File]::WriteAllText($payload, 'An invalid executable fixture.')
-    } else {
-        # This is a valid x64 program that exits without reporting ENT readiness.
-        Copy-Item -LiteralPath (Join-Path ([Environment]::SystemDirectory) 'where.exe') -Destination $payload
-    }
-    $original = Start-Process -FilePath $target -PassThru
+    $originalHash = (Get-FileHash -LiteralPath $target).Hash
     try {
-        $originalHash = (Get-FileHash -LiteralPath $target).Hash.ToLowerInvariant()
-        $newHash = (Get-FileHash -LiteralPath $payload).Hash.ToLowerInvariant()
-        @{
-            target = $target; pid = $original.Id; startTicks = $original.StartTime.ToUniversalTime().Ticks
-            originalHash = $originalHash; hash = $newHash
-        } | ConvertTo-Json | Set-Content -LiteralPath (Join-Path $job 'job.json') -Encoding utf8NoBOM
-        $sidecar = Start-Process -FilePath $worker -ArgumentList '--update-worker',$id -WindowStyle Hidden -PassThru
-        Stop-Process -Id $original.Id
-        $original.WaitForExit()
-        if (!$sidecar.WaitForExit(55000)) {
-            Stop-Process -Id $sidecar.Id
-            throw "Updater timed out: $fixture"
+        $updater = Start-Process -FilePath $target -ArgumentList '--apply-update', "`"$Payload`"", $Hash -PassThru
+        if (!$updater.WaitForExit(90000)) { throw "Updater timed out: $fixture" }
+        $actual = (Get-FileHash -LiteralPath $target).Hash
+        if ($ShouldWork) {
+            if ($updater.ExitCode -ne 0 -or $actual -ne $Hash) { throw "Replacement failed: $fixture" }
+            $running = Wait-Until { Get-EntProcess $target } 20
+            if (!$running) { throw "Updated version not running: $fixture" }
+            # The new process removes the previous executable once the old one has exited.
+            if (!(Wait-Until { !(Test-Path -LiteralPath "$target.old") } 30)) { throw "ENT.exe.old left behind: $fixture" }
+        } else {
+            if ($updater.ExitCode -eq 0 -or $actual -ne $originalHash) { throw "Restoration failed: $fixture" }
+            if (Test-Path -LiteralPath "$target.old") { throw "ENT.exe.old left behind after rollback: $fixture" }
         }
-
-        $actual = (Get-FileHash -LiteralPath $target).Hash.ToLowerInvariant()
-        $ready = Test-Path -LiteralPath (Join-Path $job 'ready')
-        if ($ShouldWork -and (!$ready -or $actual -ne $newHash)) { throw "Replacement failed: $fixture" }
-        if (!$ShouldWork -and ($ready -or $actual -ne $originalHash)) { throw "Restoration failed: $fixture" }
-        $replacement = Get-Process ENT -ErrorAction SilentlyContinue | Where-Object Path -EQ $target | Select-Object -First 1
-        if (!$replacement) { throw "Automatic restart failed: $fixture" }
+        if (Test-Path -LiteralPath "$target.download") { throw "Download left behind: $fixture" }
+        $extra = Get-ChildItem -LiteralPath $fixture -File -Force | Where-Object Name -NE 'ENT.exe'
+        if ($extra) { throw "Unexpected files beside ENT.exe: $($extra.Name -join ', ')" }
         "PASS: $Name"
     } finally {
-        Get-Process ENT -ErrorAction SilentlyContinue | Where-Object Path -EQ $target | Stop-Process
+        Get-EntProcess $target | ForEach-Object { Stop-Process -Id $_.ProcessId -ErrorAction SilentlyContinue }
     }
 }
 
 $previousLocal = $env:LOCALAPPDATA
 $previousBundle = $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR
 try {
-    Run-UpdateScenario 'replacement-and-restart' $true
-    Run-UpdateScenario 'bad-start-restores-original' $false
-    Run-UpdateScenario 'invalid-file-keeps-original' $false
+    $good = (Get-FileHash -LiteralPath $candidate).Hash
+    Run-UpdateScenario 'replacement-and-restart' $candidate $good $true
+    # A valid x64 program that exits without reporting ENT readiness.
+    $where = Join-Path ([Environment]::SystemDirectory) 'where.exe'
+    Run-UpdateScenario 'bad-start-restores-original' $where (Get-FileHash -LiteralPath $where).Hash $false
+    Run-UpdateScenario 'wrong-sha256-keeps-original' $candidate ('0' * 64) $false
 } finally {
     $env:LOCALAPPDATA = $previousLocal
     $env:DOTNET_BUNDLE_EXTRACT_BASE_DIR = $previousBundle
 }
-

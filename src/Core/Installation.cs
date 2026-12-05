@@ -142,6 +142,11 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                 var previousRelease = old?.Release.Version == release.Version ? old.Previous : old?.Release;
                 receipt.Packages[id] = new(component, release, previousRelease, enabled, owned.ToArray(), configs);
             }
+            // Each mod keeps at most two archives in the game's ENT folder: the installed one and the
+            // version that "Restore" goes back to. Older archives are replaced, not accumulated.
+            foreach (var id in selections.Keys)
+                if (id != Catalog.LoaderId && receipt.Packages.TryGetValue(id, out var current))
+                    RemoveArchives(id, KeptVersions(current), Known(id, current), changes);
             if (changes.Count != 0 || verification.Count != 0)
                 Save(receipt, changes, stage, () =>
                 {
@@ -153,8 +158,75 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                 }, progress, token);
             else if (selections.Count != 0 && game.Loader() is null)
                 throw new IOException("Chargeur incomplet / Loader verification failed");
+            Tidy();
+            downloads.Prune(Needed(receipt));
         }
-        finally { Transaction.TryPurge(stage); }
+        finally { DropStage(stage); }
+    }
+
+    /// <summary>
+    /// Startup housekeeping: finishes an interrupted transaction, removes empty ENT folders and
+    /// drops cached downloads that are no longer needed.
+    /// </summary>
+    public void Maintain()
+    {
+        using var gate = transaction.Lock();
+        transaction.Recover();
+        var receipt = Inspect();
+        Tidy();
+        downloads.Prune(Needed(receipt));
+    }
+
+    private static IEnumerable<string> Needed(Receipt receipt) =>
+        receipt.Packages.Values.Where(p => p.Component.Id == Catalog.LoaderId)
+            .SelectMany(p => p.Previous is { } previous ? [p.Release.Sha256, previous.Sha256] : new[] { p.Release.Sha256 });
+
+    private static string[] KeptVersions(Installed package) =>
+        package.Previous is { } previous ? [package.Release.Version, previous.Version] : [package.Release.Version];
+
+    private IEnumerable<Release> Known(string id, Installed package) =>
+        (catalog.Components.FirstOrDefault(c => c.Id == id)?.Releases ?? [])
+            .Append(package.Release).Concat(package.Previous is { } previous ? [previous] : []);
+
+    /// <summary>Deletes the ENT-verified archives of a mod in the game's ENT folder, except the versions kept.</summary>
+    private void RemoveArchives(string id, string[] keep, IEnumerable<Release> known, List<Mutation> changes)
+    {
+        string folder = transaction.FileAt(Game.DownloadRoot);
+        if (!Directory.Exists(folder)) return;
+        foreach (string file in Directory.EnumerateFiles(folder, id + "-*.zip"))
+        {
+            string name = Path.GetFileName(file);
+            string version = name[(id.Length + 1)..^4];
+            if (keep.Contains(version, StringComparer.OrdinalIgnoreCase)) continue;
+            // Only files whose content matches a release of this mod are ENT's: anything else is left alone.
+            var release = known.FirstOrDefault(r => r.Version.Equals(version, StringComparison.OrdinalIgnoreCase));
+            string path = $"{Game.DownloadRoot}/{name}";
+            if (release is null || changes.Any(c => c.Path.Equals(path, StringComparison.OrdinalIgnoreCase))) continue;
+            string hash = Storage.Digest(file);
+            if (hash == release.Sha256.ToLowerInvariant()) changes.Add(new(path, null, hash, null));
+        }
+    }
+
+    /// <summary>Removes the empty folders left in ENT's own directories after files move or disappear.</summary>
+    private void Tidy()
+    {
+        if (Game.Running()) return;
+        try
+        {
+            RemoveEmptyTree(transaction.FileAt(Game.PluginRoot));
+            RemoveEmptyTree(transaction.FileAt(Game.DisabledRoot));
+            Downloads.RemoveIfEmpty(transaction.FileAt(Game.DownloadRoot));
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+
+        static void RemoveEmptyTree(string directory)
+        {
+            if (!Directory.Exists(directory) || File.GetAttributes(directory).HasFlag(FileAttributes.ReparsePoint)) return;
+            foreach (string child in Directory.EnumerateDirectories(directory))
+                RemoveEmptyTree(child);
+            Downloads.RemoveIfEmpty(directory);
+        }
     }
 
     public void Toggle(string id, IProgress<ProgressInfo>? progress, CancellationToken token)
@@ -204,8 +276,9 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             }
             receipt.Packages[id] = old with { Enabled = !old.Enabled, Files = files.ToArray() };
             Save(receipt, changes, stage, () => { }, progress, token);
+            Tidy();
         }
-        finally { Transaction.TryPurge(stage); }
+        finally { DropStage(stage); }
     }
 
     public string[] Uninstall(string? id, bool removeConfigs, IProgress<ProgressInfo>? progress, CancellationToken token)
@@ -247,6 +320,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                         changes.Add(new(path, null, current, null));
                 }
             }
+            if (key != Catalog.LoaderId) RemoveArchives(key, [], Known(key, installed), changes);
             receipt.Packages.Remove(key);
         }
 
@@ -256,33 +330,11 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         try
         {
             Save(receipt, changes, stage, () => { }, progress, token);
-            if (!Game.Running())
-                foreach (var change in changes.Where(m => m.Staged is null))
-                    PruneEmptyPackageDirectories(change.Path);
+            Tidy();
+            downloads.Prune(Needed(receipt));
         }
-        finally { Transaction.TryPurge(stage); }
+        finally { DropStage(stage); }
         return preserved.ToArray();
-    }
-
-    private void PruneEmptyPackageDirectories(string path)
-    {
-        string? prefix = path.StartsWith(Game.PluginRoot + "/", StringComparison.Ordinal) ? Game.PluginRoot :
-            path.StartsWith(Game.DisabledRoot + "/", StringComparison.Ordinal) ? Game.DisabledRoot : null;
-        if (prefix is null) return;
-        string folder = path[..path.LastIndexOf('/')];
-        while (folder.Length >= prefix.Length)
-        {
-            string target = transaction.FileAt(folder);
-            try
-            {
-                if (Directory.Exists(target) && !Directory.EnumerateFileSystemEntries(target).Any())
-                    Directory.Delete(target);
-            }
-            catch (IOException) { break; }
-            catch (UnauthorizedAccessException) { break; }
-            if (folder == prefix) break;
-            folder = folder[..folder.LastIndexOf('/')];
-        }
     }
 
     private bool FilesHealthy(Installed? package) => package is not null &&
@@ -303,6 +355,12 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             p.Release.Dependencies.Any(d => d.Id == id));
         if (dependent is not null)
             throw new InvalidOperationException("Dépendance utilisée par / Dependency used by: " + dependent.Component.Name);
+    }
+
+    private void DropStage(string stage)
+    {
+        Transaction.TryPurge(stage);
+        Downloads.RemoveIfEmpty(downloads.Staging);
     }
 
     private string CreateStage()

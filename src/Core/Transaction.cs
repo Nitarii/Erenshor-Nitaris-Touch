@@ -35,12 +35,25 @@ internal sealed class Transaction(Game game)
         throw new InvalidDataException($"Destination interdite / Unsafe destination: {path}");
     }
 
-    internal FileStream Lock()
+    internal IDisposable Lock()
     {
         Game.RequireStopped();
         var path = FileAt(".ent/operation.lock");
-        Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        return new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None);
+        string folder = Path.GetDirectoryName(path)!;
+        Directory.CreateDirectory(folder);
+        // The lock file only exists while an operation runs.
+        var stream = new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1,
+            FileOptions.DeleteOnClose);
+        return new Gate(stream, folder);
+    }
+
+    private sealed class Gate(FileStream stream, string folder) : IDisposable
+    {
+        public void Dispose()
+        {
+            stream.Dispose();
+            Downloads.RemoveIfEmpty(folder);
+        }
     }
 
     private FileStream LockGame()

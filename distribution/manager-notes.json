@@ -1,5 +1,8 @@
 {
-  "0.1.0": {
+  "0.1.6": {
+    "fr": "Mise à jour d’ENT en un clic depuis un bandeau, ou automatique au démarrage si vous l’activez dans Paramètres. ENT remplace son exécutable sur place et nettoie ses fichiers : plus de copie de l’exécutable ni de cache inutile, une seule archive précédente par mod, aucune archive après désinstallation.",
+    "en": "One-click ENT updates from a banner, or automatic updates at startup if you turn them on in Settings. ENT replaces its executable in place and cleans up its files: no extra executable copy or stale cache, one previous archive per mod, no archive left after uninstalling."
+  },  "0.1.0": {
     "fr": "Première version Windows bilingue. Détection Steam, gestion transactionnelle des paquets et installation expérimentale du chargeur BepInEx. Les archives des mods annoncés seront ajoutées au catalogue lorsqu’elles seront disponibles.",
     "en": "First bilingual Windows release. Steam detection, transactional package management and experimental BepInEx setup. Planned mod archives will be added to the catalog when available."
   },

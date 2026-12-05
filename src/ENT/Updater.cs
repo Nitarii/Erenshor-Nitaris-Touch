@@ -1,134 +1,189 @@
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using System.Runtime.InteropServices;
 using Ent.Core;
 
 namespace Ent.Desktop;
 
-internal record UpdateJob(string Target, int Pid, long StartTicks, string OriginalHash, string Hash);
 internal record RemovalJob(string Target, int Pid, long StartTicks, string Data);
 
+/// <summary>
+/// In-place self-update. The running executable is renamed to "ENT.exe.old" (Windows allows renaming a running
+/// program), the verified download takes its name and is started. Once the new window reports that it is ready
+/// the old process exits and the new one deletes "ENT.exe.old". If the new version does not start, the original
+/// is put back. No copy of the manager is kept anywhere else: at most two transient files exist next to ENT.exe,
+/// and only during the update.
+/// </summary>
 internal static class Updater
 {
-    private static string Updates => Path.Combine(App.Data, "updates");
+    private const string OldSuffix = ".old";
+    private const string DownloadSuffix = ".download";
+    private static readonly TimeSpan StartTimeout = TimeSpan.FromSeconds(40);
 
-    internal static async Task Start(ManagerRelease release, Downloads downloads,
+    private static string LegacyJobs => Path.Combine(App.Data, "updates");
+    private static string ReadyEvent(string token) => $@"Local\Nitari.ENT.Ready.{token}";
+
+    /// <summary>Downloads and verifies the new executable next to the current one. Returns its path.</summary>
+    internal static async Task<string> Download(ManagerRelease release, Downloads downloads,
         IProgress<ProgressInfo> progress, CancellationToken token)
     {
         string target = CurrentExe();
-        string id = Guid.NewGuid().ToString("N");
-        string directory = JobPath(id);
-        Directory.CreateDirectory(directory);
-        var probe = Path.Combine(Path.GetDirectoryName(target)!, $".ent-write-{id}");
+        string folder = Path.GetDirectoryName(target)!;
+        string probe = Path.Combine(folder, $".ent-write-{Guid.NewGuid():N}");
         try
         {
-            using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
-            File.Delete(probe);
-            string archive = await downloads.Verified(release.Url, release.Sha256, "ENT Mod Manager", progress, token)
-                .ConfigureAwait(false);
-            Storage.CopyFile(archive, Path.Combine(directory, "payload.exe"));
-            string worker = Path.Combine(directory, "ENT.exe");
-            Storage.CopyFile(target, worker);
-            using var self = Process.GetCurrentProcess();
-            Storage.Write(Path.Combine(directory, "job.json"),
-                new UpdateJob(target, self.Id, self.StartTime.ToUniversalTime().Ticks,
-                    Storage.Digest(target), release.Sha256.ToLowerInvariant()));
-            using var process = Launch(worker, "--update-worker", id);
+            using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
         }
-        catch
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            TryRemoveJob(directory);
-            throw;
+            throw new IOException("Windows refuse l’écriture dans le dossier d’ENT.exe. Déplacez ENT.exe dans un dossier personnel. / " +
+                "Windows denies writing to ENT.exe's folder. Move ENT.exe to a personal folder.", ex);
         }
+
+        string staged = target + DownloadSuffix;
+        TryDelete(staged);
+        await downloads.DownloadTo(release.Url, release.Sha256, staged, $"ENT {release.Version}", progress, token)
+            .ConfigureAwait(false);
+        if (!Game.IsWindowsX64(staged))
+        {
+            TryDelete(staged);
+            throw new InvalidDataException("Mise à jour Windows x64 invalide / Invalid Windows x64 update");
+        }
+        return staged;
     }
 
-    internal static void Apply(string id)
+    /// <summary>Stages a local copy of a new version after checking its SHA-256 (manual update and tests).</summary>
+    internal static string Stage(string file, string hash)
     {
-        string directory = JobPath(id);
-        string payload = Storage.SafePath(directory, "payload.exe");
-        var job = Storage.Read<UpdateJob>(Storage.SafePath(directory, "job.json")) ??
-            throw new InvalidDataException("Update job");
-        if (!string.Equals(CurrentExe(), Storage.SafePath(directory, "ENT.exe"), StringComparison.OrdinalIgnoreCase) ||
-            !Storage.ValidHash(job.OriginalHash) || !Storage.ValidHash(job.Hash) ||
-            Storage.Digest(payload) != job.Hash)
-            throw new InvalidDataException("Update SHA-256");
-        string target = ValidateExe(job.Target);
-        WaitForExit(job.Pid, job.StartTicks);
-        if (Storage.Digest(target) != job.OriginalHash)
-            throw new IOException("ENT.exe a changé / ENT.exe changed");
+        if (!Storage.ValidHash(hash)) throw new InvalidDataException("SHA-256");
+        string staged = CurrentExe() + DownloadSuffix;
+        TryDelete(staged);
+        Storage.CopyFile(Path.GetFullPath(file), staged);
+        if (!Storage.Digest(staged).Equals(hash, StringComparison.OrdinalIgnoreCase) || !Game.IsWindowsX64(staged))
+        {
+            TryDelete(staged);
+            throw new InvalidDataException("Mise à jour invalide / Invalid update");
+        }
+        return staged;
+    }
 
-        string backup = Storage.SafePath(Path.GetDirectoryName(target)!, $".ent-update-{id}.bak");
-        string next = Storage.SafePath(Path.GetDirectoryName(target)!, $".ent-update-{id}.exe");
-        string ready = Storage.SafePath(directory, "ready");
-        bool replaced = false;
+    /// <summary>
+    /// Swaps the executables and starts the new version. Must start on the UI thread, which owns the
+    /// single-instance mutex. Returns once the new version is running; throws after restoring the original.
+    /// </summary>
+    internal static async Task Swap(string staged, Action releaseInstance, Action reacquireInstance)
+    {
+        string target = CurrentExe();
+        string old = target + OldSuffix;
+        string token = Guid.NewGuid().ToString("N");
+        using var ready = new EventWaitHandle(false, EventResetMode.ManualReset, ReadyEvent(token));
+
+        DeleteWithRetry(old, TimeSpan.FromSeconds(5));
+        if (File.Exists(old)) throw new IOException($"Fichier occupé / File busy: {old}");
+
+        File.Move(target, old);
+        bool swapped = false, released = false;
         Process? child = null;
         try
         {
-            Storage.CopyFile(payload, next);
-            if (Storage.Digest(next) != job.Hash || !Game.IsWindowsX64(next))
-                throw new InvalidDataException("Mise à jour Windows x64 invalide / Invalid Windows x64 update");
-            // Suppress OS error boxes in the unattended worker and in processes it starts.
-            SetErrorMode(0x0001 | 0x0002 | 0x8000);
-            File.Replace(next, target, backup);
-            replaced = true;
-            child = Launch(target, "--updated", id);
-            var timeout = Stopwatch.StartNew();
-            while (timeout.Elapsed < TimeSpan.FromSeconds(35))
+            File.Move(staged, target);
+            swapped = true;
+            releaseInstance();
+            released = true;
+            child = Launch(target, "--updated", token);
+            var process = child;
+            bool started = await Task.Run(() =>
             {
-                if (File.Exists(ready)) break;
-                if (child.WaitForExit(200)) break;
-            }
-            if (!File.Exists(ready))
-                throw new IOException("La nouvelle version n’a pas démarré / The update failed to start.");
-        }
-        catch (Exception error)
-        {
-            Downloads.Log(App.Data, error);
-            if (replaced)
-            {
-                if (child is { HasExited: false })
+                var timer = Stopwatch.StartNew();
+                while (timer.Elapsed < StartTimeout)
                 {
-                    child.Kill();
-                    if (!child.WaitForExit(5000)) throw new IOException("ENT.exe is busy");
+                    if (ready.WaitOne(200)) return true;
+                    if (process.HasExited) return ready.WaitOne(0);
                 }
-                File.Replace(backup, target, null);
-            }
-            using var restored = Launch(target, "--update-failed");
-            return;
+                return false;
+            });
+            if (!started) throw new IOException("La nouvelle version n’a pas démarré / The update failed to start.");
         }
-        finally
+        catch
         {
-            child?.Dispose();
-            TryDelete(next);
-            File.Delete(payload);
-        }
-        TryDelete(backup);
-    }
-
-    internal static void Confirm(string id)
-    {
-        var path = Storage.SafePath(JobPath(id), "ready");
-        File.WriteAllText(path, "ENT");
-    }
-
-    internal static void CleanupFinished()
-    {
-        if (!Directory.Exists(Updates)) return;
-        Storage.NoLink(Updates);
-        foreach (var directory in Directory.EnumerateDirectories(Updates))
-        {
-            if (!Guid.TryParseExact(Path.GetFileName(directory), "N", out _)) continue;
-            Storage.NoLink(directory);
-            if (Directory.GetCreationTimeUtc(directory) > DateTime.UtcNow.AddMinutes(-2)) continue;
-            try
+            if (child is { HasExited: false })
             {
-                // A worker still running has its executable mapped and holds the file.
-                File.Delete(Storage.SafePath(directory, "ENT.exe"));
-                TryRemoveJob(directory);
+                try { child.Kill(); child.WaitForExit(5000); }
+                catch (InvalidOperationException) { }
             }
-            catch (IOException) { }
-            catch (UnauthorizedAccessException) { }
+            if (swapped) DeleteWithRetry(target, TimeSpan.FromSeconds(10));
+            else TryDelete(staged);
+            if (!File.Exists(target)) File.Move(old, target);
+            if (released) reacquireInstance();
+            throw;
+        }
+        finally { child?.Dispose(); }
+    }
+
+    /// <summary>Called by the new version once its window is shown.</summary>
+    internal static void Confirm(string token)
+    {
+        if (!Guid.TryParseExact(token, "N", out _)) return;
+        if (EventWaitHandle.TryOpenExisting(ReadyEvent(token), out var ready))
+            using (ready) ready.Set();
+
+        // ENT 0.1.4 and 0.1.5 update through a worker that waits for this file.
+        string legacy = Path.Combine(LegacyJobs, token);
+        if (Directory.Exists(legacy))
+        {
+            try { File.WriteAllText(Storage.SafePath(legacy, "ready"), "ENT"); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        }
+    }
+
+    /// <summary>
+    /// Removes what an update leaves behind: the previous executable once its process has exited, an abandoned
+    /// download, and the job folders and caches of older ENT versions.
+    /// </summary>
+    internal static void Cleanup(TimeSpan patience)
+    {
+        string target;
+        try { target = CurrentExe(); }
+        catch (IOException) { return; }
+        string folder = Path.GetDirectoryName(target)!;
+        TryDelete(target + DownloadSuffix);
+        foreach (string file in SafeFiles(folder, $"{Path.GetFileName(target)}{DownloadSuffix}.*.part"))
+            TryDelete(file);
+
+        var timer = Stopwatch.StartNew();
+        while (true)
+        {
+            bool pending = false;
+            string old = target + OldSuffix;
+            TryDelete(old);
+            pending |= File.Exists(old);
+
+            // Older versions copied the whole manager into %LOCALAPPDATA%\Nitari\ENT\updates and
+            // kept ".ent-update-*" files beside ENT.exe until the next start.
+            foreach (string file in SafeFiles(folder, ".ent-update-*"))
+                if (System.Text.RegularExpressions.Regex.IsMatch(Path.GetFileName(file), @"\A\.ent-update-[0-9a-f]{32}\.(exe|bak)\z"))
+                {
+                    TryDelete(file);
+                    pending |= File.Exists(file);
+                }
+            if (Directory.Exists(LegacyJobs))
+            {
+                try
+                {
+                    Storage.NoLink(LegacyJobs);
+                    foreach (string job in Directory.EnumerateDirectories(LegacyJobs))
+                    {
+                        if (!Guid.TryParseExact(Path.GetFileName(job), "N", out _)) continue;
+                        Downloads.PurgeFolder(job);
+                        pending |= Directory.Exists(job);
+                    }
+                    Downloads.RemoveIfEmpty(LegacyJobs);
+                }
+                catch (IOException) { pending = true; }
+            }
+
+            if (!pending || timer.Elapsed > patience) return;
+            Thread.Sleep(500);
         }
     }
 
@@ -137,8 +192,7 @@ internal static class Updater
         string target = CurrentExe();
         string folder = Path.GetDirectoryName(target)!;
         string probe = Storage.SafePath(folder, $".ent-remove-{Guid.NewGuid():N}");
-        using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None)) { }
-        File.Delete(probe);
+        using (new FileStream(probe, FileMode.CreateNew, FileAccess.Write, FileShare.None, 1, FileOptions.DeleteOnClose)) { }
 
         using var self = Process.GetCurrentProcess();
         var job = new RemovalJob(target, self.Id, self.StartTime.ToUniversalTime().Ticks, App.Data);
@@ -151,12 +205,15 @@ internal static class Updater
         const string script = """
             $ErrorActionPreference = 'Stop'
             $job = ConvertFrom-Json $env:ENT_REMOVAL_JOB
-            if ([IO.Path]::GetFileName($job.Target) -ine 'ENT.exe') { exit 1 }
+            if ([IO.Path]::GetExtension($job.Target) -ine '.exe') { exit 1 }
             $p = Get-Process -Id $job.Pid -ErrorAction SilentlyContinue
             if ($p -and $p.StartTime.ToUniversalTime().Ticks.ToString() -eq $job.StartTicks.ToString()) {
               if (!$p.WaitForExit(35000)) { exit 2 }
             }
             Remove-Item -LiteralPath $job.Target -Force
+            foreach ($leftover in @("$($job.Target).old", "$($job.Target).download")) {
+              if (Test-Path -LiteralPath $leftover) { Remove-Item -LiteralPath $leftover -Force -ErrorAction SilentlyContinue }
+            }
             $shortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'ENT Mod Manager.lnk'
             if (Test-Path -LiteralPath $shortcut) {
               $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
@@ -167,7 +224,11 @@ internal static class Updater
             if ($data -ieq $expected -and (Test-Path -LiteralPath $data)) {
               if ((Get-Item -LiteralPath $data -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) { exit 3 }
               $unsafe = Get-ChildItem -LiteralPath $data -Recurse -Force -Attributes ReparsePoint | Select-Object -First 1
-              if (!$unsafe) { Remove-Item -LiteralPath $data -Recurse -Force }
+              if (!$unsafe) {
+                Remove-Item -LiteralPath $data -Recurse -Force
+                $parent = Split-Path -LiteralPath $data
+                if (!(Get-ChildItem -LiteralPath $parent -Force | Select-Object -First 1)) { Remove-Item -LiteralPath $parent }
+              }
             }
             """;
         start.ArgumentList.Add("-NoProfile");
@@ -181,13 +242,21 @@ internal static class Updater
         using var worker = Process.Start(start) ?? throw new IOException("PowerShell");
     }
 
-    private static void TryRemoveJob(string directory)
+    private static IEnumerable<string> SafeFiles(string folder, string pattern)
     {
-        foreach (string file in new[] { "ENT.exe", "payload.exe", "job.json", "ready" })
-            TryDelete(Storage.SafePath(directory, file));
-        try { Directory.Delete(directory); }
-        catch (IOException) { }
-        catch (UnauthorizedAccessException) { }
+        try { return Directory.GetFiles(folder, pattern); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { return []; }
+    }
+
+    private static void DeleteWithRetry(string path, TimeSpan patience)
+    {
+        var timer = Stopwatch.StartNew();
+        while (true)
+        {
+            TryDelete(path);
+            if (!File.Exists(path) || timer.Elapsed > patience) return;
+            Thread.Sleep(200);
+        }
     }
 
     private static void TryDelete(string path)
@@ -197,42 +266,20 @@ internal static class Updater
         catch (UnauthorizedAccessException) { }
     }
 
-    private static void WaitForExit(int pid, long ticks)
+    private static string CurrentExe()
     {
-        try
-        {
-            using var process = Process.GetProcessById(pid);
-            if (process.StartTime.ToUniversalTime().Ticks == ticks && !process.WaitForExit(35000))
-                throw new IOException("ENT.exe is busy");
-        }
-        catch (ArgumentException) { }
-    }
-
-    private static string JobPath(string id)
-    {
-        if (!Guid.TryParseExact(id, "N", out _)) throw new InvalidDataException("Update job");
-        return Storage.SafePath(App.Data, $"updates/{id}");
-    }
-
-    private static string CurrentExe() => ValidateExe(Environment.ProcessPath ?? "");
-    private static string ValidateExe(string path)
-    {
-        string full = Path.GetFullPath(path);
-        if (!Path.GetFileName(full).Equals("ENT.exe", StringComparison.OrdinalIgnoreCase))
-            throw new IOException("L’exécutable doit s’appeler ENT.exe / Executable must be named ENT.exe");
+        string full = Path.GetFullPath(Environment.ProcessPath ?? "");
+        if (!full.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
+            throw new IOException("Exécutable ENT introuvable / ENT executable not found");
         Storage.NoLink(full);
         Storage.NoLink(Path.GetDirectoryName(full)!);
         return full;
     }
 
-    [DllImport("kernel32.dll")]
-    private static extern uint SetErrorMode(uint mode);
-
     private static Process Launch(string exe, params string[] args)
     {
-        var start = new ProcessStartInfo(exe) { UseShellExecute = false };
+        var start = new ProcessStartInfo(exe) { UseShellExecute = false, WorkingDirectory = Path.GetDirectoryName(exe) };
         foreach (var arg in args) start.ArgumentList.Add(arg);
         return Process.Start(start) ?? throw new IOException($"Impossible de lancer / Unable to launch: {exe}");
     }
 }
-

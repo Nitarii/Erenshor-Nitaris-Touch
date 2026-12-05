@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.5** · Nitari · Windows x64, français et anglais.
+**ENT Mod Manager 0.1.6** · Nitari · Windows x64, français et anglais.
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -11,7 +11,15 @@ ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `E
 3. Cliquer sur **Télécharger** en face du mod pour le télécharger et l’installer. ENT installe BepInEx si nécessaire. Le bouton devient **Désinstaller**, et le bouton **Activer** ou **Désactiver** permet de changer son état.
 4. Lancer Erenshor depuis Steam ou depuis le bouton d’ENT. ENT peut être fermé quand le jeu tourne.
 
-Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.1**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu et conservées après désinstallation. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
+## Mettre à jour ENT
+
+Quand une nouvelle version est publiée, un bandeau l’annonce à l’ouverture d’ENT avec ses notes. **Mettre à jour maintenant** télécharge le nouvel `ENT.exe`, vérifie son SHA-256, le met à la place de l’ancien et redémarre ENT. Les mods installés ne sont pas touchés. Si la nouvelle version ne démarre pas, l’ancienne est remise en place.
+
+Dans **Paramètres**, l’option **Installer automatiquement les nouvelles versions au démarrage** applique les mises à jour sans rien demander, et **Rechercher une mise à jour** relance la vérification. Un `ENT.exe` téléchargé à la main peut aussi être appliqué avec `ENT.exe --apply-update <fichier> <sha256>`.
+
+Les versions 0.1.0 à 0.1.5 passent à la 0.1.6 avec leur bouton de mise à jour habituel. La 0.1.6 supprime ensuite ce que l’ancien mécanisme laissait derrière lui.
+
+Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.1**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu : seulement la version installée et la précédente. La désinstallation d’un mod supprime ses archives. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
 
 **Adventure Guide 2026.1201.0**, créé par **WoW_Much**, ajoute un guide de quêtes, des sources d’objets et la navigation en jeu. ENT installe le paquet BepInEx d’origine pour le build Steam 27151748. Appuyez sur **L** en jeu pour ouvrir le guide. [Site officiel](https://erenshor.compendiums.org/adventure-guide) · [Paquet Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/) · [Code source et licence MIT](https://github.com/glockyco/erenshor-data-mining)
 
@@ -45,11 +53,11 @@ Pour une nouvelle version, la publication du catalogue vérifie chaque archive a
 
 ## Protection des fichiers et diagnostic
 
-Le registre d’ENT et son journal transactionnel se trouvent sous `<jeu>/.ent`. Les mods désactivés sont rangés hors du dossier parcouru par BepInEx. Les archives vérifiées, les réglages et les journaux sont locaux dans `%LOCALAPPDATA%/Nitari/ENT`. Le gestionnaire garde la version précédente de chaque paquet et peut la réinstaller depuis le cache. Une restauration peut également retélécharger le ZIP si sa release existe encore.
+Le registre d’ENT et son journal transactionnel se trouvent sous `<jeu>/.ent`. Les mods désactivés sont rangés hors du dossier parcouru par BepInEx. Dans `%LOCALAPPDATA%/Nitari/ENT`, ENT ne garde que `settings.json`, le dernier `catalog.json` validé, un journal `ent.log` limité à 512 Ko et l’archive BepInEx utilisée. Les téléchargements temporaires sont supprimés après chaque opération. **Restaurer** réinstalle la version précédente depuis l’archive gardée dans le dossier `ENT` du jeu, ou la retélécharge si besoin. Le verrou `.ent/operation.lock` n’existe que pendant une opération, et les dossiers vides laissés par une désactivation ou une désinstallation sont supprimés.
 
 ENT vérifie les empreintes des fichiers qu’il possède avant de les remplacer ou les supprimer. Il réutilise un chargeur externe 5.x qui présente une configuration Doorstop compatible et les assemblies attendus. Pour les fichiers externes isolés, il réutilise uniquement ceux strictement identiques aux fichiers du ZIP. Il conserve le chargeur et les bibliothèques nécessaires quand un mod externe est détecté. La suppression des configurations est limitée aux noms de fichiers `nitari.ent.*.cfg` déclarés et attribués à ENT.
 
-Pour retirer toute la suite, utiliser **Retirer la suite ENT** dans **Paramètres**, puis **Supprimer ENT.exe** pour retirer aussi le gestionnaire, ses réglages, son cache et le raccourci bureau qui le cible. Les mises à jour du gestionnaire utilisent un processus temporaire et un remplacement avec sauvegarde. Windows doit permettre l’écriture dans le dossier où se trouve ENT.exe.
+Pour retirer toute la suite, utiliser **Retirer la suite ENT** dans **Paramètres**, puis **Supprimer ENT.exe** pour retirer aussi le gestionnaire, ses réglages, son cache et le raccourci bureau qui le cible. Pendant une mise à jour, seuls `ENT.exe.download` puis `ENT.exe.old` existent à côté d’ENT.exe. Ils disparaissent dès que la nouvelle version a démarré. Windows doit permettre l’écriture dans le dossier où se trouve ENT.exe.
 
 Voir [VALIDATION.md](VALIDATION.md) pour les vérifications réellement effectuées. Les notices des composants distribués figurent dans [THIRD-PARTY-NOTICES.txt](distribution/THIRD-PARTY-NOTICES.txt).
 

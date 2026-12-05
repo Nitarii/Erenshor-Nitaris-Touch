@@ -45,6 +45,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string catalogSource = "ENT";
     private string? loader;
     private bool initializing;
+    private bool updateDismissed;
+    private string? updatedNotice;
 
     public event PropertyChangedEventHandler? PropertyChanged;
     public ObservableCollection<ModRow> Rows { get; } = [];
@@ -106,8 +108,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 settings = settings with { GamePath = game.Root };
                 SaveSettings();
             }
+            var selected = game;
+            await Task.Run(() => Maintain(selected), lifetime.Token);
             await Refresh();
-            Status.Text = "";
+            Status.Text = updatedNotice ?? "";
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { return; }
         catch (Exception ex) { ShowError(ex); }
@@ -123,10 +127,66 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             catalog = result.Catalog;
             catalogSource = result.Source;
             await Refresh();
-            await Task.Run(Updater.CleanupFinished, lifetime.Token);
+            if (PendingUpdate is not null && settings.AutoUpdate) await StartManagerUpdate();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
         catch (Exception ex) { ShowError(ex); }
+    }
+
+    /// <summary>Startup housekeeping: leftovers of updates, interrupted operations and unused downloads.</summary>
+    private void Maintain(Game? selected)
+    {
+        // The previous executable may still be closing: keep trying in the background for a while.
+        _ = Task.Run(() => Updater.Cleanup(TimeSpan.FromSeconds(45)));
+        try
+        {
+            downloads.ResetStaging();
+            if (selected is not null) Engine(selected).Maintain();
+            else downloads.Prune([]);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+        {
+            // A running game postpones the clean-up to the next start or operation.
+            Downloads.Log(App.Data, ex);
+        }
+    }
+
+    private ManagerRelease? PendingUpdate =>
+        catalog.Manager is { } release && Versions.Parse(release.Version) > App.Version ? release : null;
+
+    private void ShowUpdateOffer()
+    {
+        var update = PendingUpdate;
+        UpdateBanner.Visibility = update is not null && !updateDismissed ? Visibility.Visible : Visibility.Collapsed;
+        ManagerUpdate.Visibility = update is not null && updateDismissed ? Visibility.Visible : Visibility.Collapsed;
+        if (update is null) return;
+        ManagerUpdate.Content = L($"Mettre à jour ENT {update.Version}", $"Update ENT {update.Version}");
+        UpdateTitle.Text = L($"ENT {update.Version} est disponible · version actuelle {App.Version.ToString(3)}",
+            $"ENT {update.Version} is available · current version {App.Version.ToString(3)}");
+        UpdateNotes.Text = update.Notes.In(Fr) + Environment.NewLine + L(
+            "ENT se ferme, remplace son exécutable et redémarre tout seul. Vos mods ne sont pas modifiés.",
+            "ENT closes, replaces its executable and restarts by itself. Your mods are not changed.");
+        UpdateNow.Content = L("Mettre à jour maintenant", "Update now");
+        UpdateLater.Content = L("Plus tard", "Later");
+    }
+
+    private void DismissUpdate(object sender, RoutedEventArgs e)
+    {
+        updateDismissed = true;
+        ShowUpdateOffer();
+    }
+
+    private async Task CheckForUpdate()
+    {
+        Status.Text = L("Recherche d’une mise à jour…", "Checking for updates…");
+        var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
+        catalog = result.Catalog;
+        catalogSource = result.Source;
+        updateDismissed = false;
+        await Refresh();
+        Status.Text = PendingUpdate is { } update ? L($"ENT {update.Version} est disponible.", $"ENT {update.Version} is available.") :
+            result.Source == "GitHub" ? L("ENT est à jour.", "ENT is up to date.") :
+            L("GitHub est injoignable pour le moment.", "GitHub cannot be reached right now.");
     }
 
     private async Task Refresh()
@@ -191,9 +251,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Changed(nameof(EnvironmentLine));
         Changed(nameof(CatalogLine));
         Changed(nameof(ExternalLine));
-        ManagerUpdate.Visibility = catalog.Manager is { } update && Versions.Parse(update.Version) > App.Version
-            ? Visibility.Visible : Visibility.Collapsed;
-        ManagerUpdate.Content = catalog.Manager is { } release ? $"ENT {release.Version}" : "";
+        ShowUpdateOffer();
         SyncButtons();
     }
 
@@ -254,6 +312,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         LaunchGame.IsEnabled = ready;
         ModList.IsEnabled = operation is null && !initializing;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
+        UpdateNow.IsEnabled = operation is null && !initializing;
     }
 
     private void SaveSettings() => Storage.Write(SettingsFile, settings);
@@ -355,14 +414,47 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         MessageBox.Show(this, ex.Message, "ENT Mod Manager", MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
-    internal void ReportUpdateFailure() =>
-        Status.Text = L("Mise à jour ENT interrompue. Version précédente restaurée.",
-            "ENT update interrupted. Previous version restored.");
-
-    private async void UpdateManager(object sender, RoutedEventArgs e)
+    internal void ReportUpdated()
     {
-        if (catalog.Manager is { } release)
-            await Run((progress, token) => Updater.Start(release, downloads, progress, token), closing: true);
+        updatedNotice = L($"ENT a été mis à jour en version {App.Version.ToString(3)}.",
+            $"ENT was updated to version {App.Version.ToString(3)}.");
+        Status.Text = updatedNotice;
+    }
+
+    private async void UpdateManager(object sender, RoutedEventArgs e) => await StartManagerUpdate();
+
+    private async Task StartManagerUpdate()
+    {
+        if (PendingUpdate is not { } release || operation is not null || initializing) return;
+        string? staged = null;
+        await Run(async (progress, token) => staged = await Updater.Download(release, downloads, progress, token));
+        if (staged is null) return;
+
+        var app = (App)Application.Current;
+        using var busy = new CancellationTokenSource();
+        operation = busy;
+        SyncButtons();
+        Progress.IsIndeterminate = true;
+        Status.Text = L("Redémarrage d’ENT…", "Restarting ENT…");
+        try
+        {
+            await Updater.Swap(staged, app.ReleaseInstance, () => app.ReacquireInstance());
+            operation = null;
+            Close();
+            return;
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex);
+            Status.Text = L("Mise à jour annulée. La version actuelle d’ENT est conservée.",
+                "Update cancelled. The current ENT version was kept.");
+        }
+        finally
+        {
+            operation = null;
+            Progress.IsIndeterminate = false;
+            SyncButtons();
+        }
     }
 
     private async void OpenDetails(object sender, RoutedEventArgs e)
@@ -428,6 +520,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         var languages = new ComboBox { ItemsSource = new[] { L("Système", "System"), "Français", "English" },
             SelectedIndex = settings.Language == "fr" ? 1 : settings.Language == "en" ? 2 : 0, Margin = new(0, 0, 0, 12) };
         body.Children.Add(languages);
+        string? action = null;
+        AddText(body, L("Mises à jour d’ENT", "ENT updates"), "Gold");
+        var automatic = new CheckBox
+        {
+            Content = L("Installer automatiquement les nouvelles versions au démarrage",
+                "Install new versions automatically at startup"),
+            IsChecked = settings.AutoUpdate, Foreground = (Brush)FindResource("Ink"), Margin = new(0, 0, 0, 8)
+        };
+        body.Children.Add(automatic);
+        AddButton(body, L("Rechercher une mise à jour", "Check for updates"), () => { action = "check"; dialog.Close(); });
         if (game is { } selected)
         {
             AddText(body, $"{selected.Unity}  ·  Steam {selected.Build ?? "?"}", "Muted");
@@ -446,7 +548,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 using var open = Process.Start(new ProcessStartInfo(App.Data) { UseShellExecute = true });
             });
         });
-        string? action = null;
         void Choose(string label, string value) =>
             AddButton(buttons, label, () => { action = value; dialog.Close(); });
         Choose(L("Enregistrer", "Save"), "save");
@@ -458,12 +559,18 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         settings = settings with
         {
-            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto"
+            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto",
+            AutoUpdate = automatic.IsChecked == true
         };
         SaveSettings();
         Changed(nameof(Text));
         await Refresh();
-        if (action == "loader")
+        if (action == "check")
+        {
+            try { await CheckForUpdate(); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { ShowError(ex); }
+        }
+        else if (action == "loader")
         {
             if (loader is not null)
                 Status.Text = L("BepInEx est prêt.", "BepInEx is ready.");

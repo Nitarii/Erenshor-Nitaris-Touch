@@ -25,15 +25,30 @@
                 <TextBlock Text="ENT Mod Manager" Foreground="{StaticResource Gold}" FontWeight="SemiBold" Margin="0,3,0,0"/>
             </StackPanel>
         </DockPanel>
-        <Border Grid.Row="1" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,11">
-            <DockPanel>
-                <Button DockPanel.Dock="Right" Content="{Binding Text[browse]}" Click="ChooseGame" Margin="15,0,0,0"/>
-                <StackPanel>
-                    <TextBlock Text="{Binding GamePath}" ToolTip="{Binding GamePath}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
-                    <TextBlock Text="{Binding EnvironmentLine}" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
-                </StackPanel>
-            </DockPanel>
-        </Border>
+        <StackPanel Grid.Row="1">
+            <Border Name="UpdateBanner" Visibility="Collapsed" Background="#2E3A2B" BorderBrush="{StaticResource Gold}"
+                BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button Name="UpdateNow" Click="UpdateManager" Margin="12,0,6,0"/>
+                        <Button Name="UpdateLater" Click="DismissUpdate"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Name="UpdateTitle" FontWeight="SemiBold" Foreground="{StaticResource Gold}"/>
+                        <TextBlock Name="UpdateNotes" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,11">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{Binding Text[browse]}" Click="ChooseGame" Margin="15,0,0,0"/>
+                    <StackPanel>
+                        <TextBlock Text="{Binding GamePath}" ToolTip="{Binding GamePath}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding EnvironmentLine}" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </StackPanel>
         <DockPanel Grid.Row="2" Margin="0,20,0,9">
             <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogLine}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
             <TextBlock Text="{Binding Text[mods]}" FontFamily="Georgia" FontSize="21"/>

@@ -1,5 +1,12 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.6 · Mise à jour facile et moins de fichiers
+
+- Un bandeau annonce chaque nouvelle version d’ENT avec ses notes. **Mettre à jour maintenant** télécharge, vérifie le SHA-256, remplace ENT.exe sur place et redémarre. Option **Installer automatiquement les nouvelles versions au démarrage** et bouton **Rechercher une mise à jour** dans Paramètres.
+- La mise à jour ne copie plus l’exécutable dans `%LOCALAPPDATA%` et ne le garde plus en cache. Si la nouvelle version ne démarre pas, l’ancienne est remise en place.
+- Chaque mod garde au plus deux archives dans le dossier `ENT` du jeu : la version installée et celle de **Restaurer**. Les plus anciennes sont remplacées, et la désinstallation supprime les archives du mod.
+- Le cache ne conserve que l’archive BepInEx utilisée. Le fichier de verrou, les dossiers de plugins vides, le dossier `.ent` vide et les restes des anciennes mises à jour sont supprimés. Le journal tient dans un seul fichier.
+
 ## 0.1.5 · Logos des mods
 
 - Chaque mod a son logo dans ENT et sur le site. Adventure Guide conserve l’icône officielle de WoW_Much.

@@ -114,7 +114,15 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
             progress?.Report(new(name, 1, 1));
             return destination;
         }
+        await DownloadTo(url, hash, destination, name, progress, token);
+        return destination;
+    }
 
+    /// <summary>Downloads a verified file straight to its destination, without keeping a cached copy.</summary>
+    public async Task DownloadTo(string url, string hash, string destination, string name,
+        IProgress<ProgressInfo>? progress, CancellationToken token)
+    {
+        if (!Storage.ValidHash(hash)) throw new InvalidDataException("SHA-256");
         string temporary = destination + "." + Guid.NewGuid().ToString("N") + ".part";
         try
         {
@@ -133,9 +141,58 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
             if (!Storage.Digest(temporary).Equals(hash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"SHA-256 incorrect / SHA-256 mismatch: {name}");
             File.Move(temporary, destination, true);
-            return destination;
         }
         finally { File.Delete(temporary); }
+    }
+
+    /// <summary>
+    /// Keeps only the archives still needed for offline repair (the loader releases recorded in a receipt).
+    /// Mod archives already live in the game's ENT folder and the manager executable is never cached.
+    /// </summary>
+    public void Prune(IEnumerable<string> keep)
+    {
+        var needed = keep.Select(h => h.ToLowerInvariant()).ToHashSet(StringComparer.Ordinal);
+        try
+        {
+            if (Directory.Exists(Cache))
+            {
+                foreach (string file in Directory.EnumerateFiles(Cache))
+                    if (!needed.Contains(Path.GetFileName(file))) TryDelete(file);
+                RemoveIfEmpty(Cache);
+            }
+            RemoveIfEmpty(Staging);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    /// <summary>Removes leftovers of interrupted operations. Only call when no operation is running.</summary>
+    public void ResetStaging()
+    {
+        Transaction.TryPurge(Staging);
+        foreach (string legacy in new[] { "ent.log.1" })
+            TryDelete(Path.Combine(data, legacy));
+    }
+
+    public static void PurgeFolder(string directory) => Transaction.TryPurge(directory);
+
+    public static void RemoveIfEmpty(string directory)
+    {
+        try
+        {
+            Storage.NoLink(directory);
+            if (Directory.Exists(directory) && !Directory.EnumerateFileSystemEntries(directory).Any())
+                Directory.Delete(directory);
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try { File.Delete(path); }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
     }
 
     private async Task Fetch(string url, Stream output, long limit, string label,
@@ -187,8 +244,9 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
         {
             Directory.CreateDirectory(data);
             string log = Path.Combine(data, "ent.log");
-            if (File.Exists(log) && new FileInfo(log).Length > 1024 * 1024)
-                File.Move(log, log + ".1", true);
+            // A single bounded log file: start over instead of keeping rotated copies.
+            if (File.Exists(log) && new FileInfo(log).Length > 512 * 1024)
+                File.Delete(log);
             File.AppendAllText(log, $"{DateTimeOffset.Now:O} {error}{Environment.NewLine}");
         }
         catch (IOException) { }
