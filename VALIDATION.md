@@ -1,4 +1,15 @@
-# Validation locale · ENT 0.1.0
+# Validation d’ENT
+
+## ENT 0.1.4 · publication du 5 décembre 2026
+
+- Les workflows **Build and verify ENT**, **Publish ENT and catalog** et **Deploy ENT website** du commit `e7719b3` ont réussi. [Workflow de publication](https://github.com/Nitarii/Erenshor-Nitaris-Touch/actions/workflows/publish.yml)
+- L’EXE public de la release `ent-v0.1.4` a été téléchargé. Sa version de fichier est 0.1.4.0, et son SHA-256 (`d0d2485a…4577c`) est identique à `ENT.exe.sha256` et à l’entrée `manager` du catalogue public. Le gestionnaire téléchargé démarre et ouvre sa fenêtre.
+- Le catalogue public de la release `catalog` est identique à `distribution/catalog.json`, en dehors de l’entrée `manager` générée à la publication. Il annonce BepInEx 5.4.23.5, Enhanced Chat 1.0.0, Quest Item Advisor 0.1.1, Buff & Debuff Tooltips 1.0.0, Spell Queue 1.0.1 et Adventure Guide 2026.1201.0.
+- La release `mod-adventure-guide-v2026.1201.0` contient le ZIP d’origine, son SHA-256 et la licence MIT. Le site déployé charge le catalogue 0.1.4 avec Adventure Guide.
+- Sur une copie isolée du build Steam 27151748, lancée sans rendu graphique, BepInEx 5.4.23.5 a démarré et chargé les quatre mods : Enhanced Chat 1.0.0, Spell Queue 1.0.1, Buff & Debuff Tooltips 1.0.0 et Quest Item Advisor 0.1.1 (index de 226 rôles de quête). Le chargement s’est terminé sans erreur de plugin.
+- Sur l’installation réelle, les quatre mods sont installés par ENT et désactivés. Le registre `.ent/receipt.json` est cohérent et aucun journal de transaction n’est en attente.
+
+## ENT 0.1.0 · validation locale
 
 Vérifications effectuées le 4 décembre 2026 sur Windows x64, avec SDK .NET 10.0.404. La compilation WPF a produit `artifacts/ENT.exe` en mode autonome, fichier unique, version de fichier 0.1.0.0. L’empreinte calculée sur le fichier livré correspond à `artifacts/ENT.exe.sha256`.
 
@@ -29,8 +40,8 @@ La version 0.1.0 a été compilée et testée sur GitHub Actions. L’EXE et le 
 
 ## Points restant à vérifier
 
-- Un démarrage effectif d’Erenshor avec BepInEx actif, le lancement via Steam sans ENT ouvert, et le comportement des mods en jeu restent à tester. Le canal du chargeur reste expérimental.
-- Les binaires de No Post-Cast Delay et Quest Item Advisor sont nécessaires pour tester et publier ces mods. Pour Adventure Guide, le dépôt source public sous MIT et le canal Lunaris ont été identifiés. Le binaire BepInEx proposé sur le site de l’auteur passe par Thunderstore. ENT attend un ZIP BepInEx indépendant et validé. [Projet source Adventure Guide](https://github.com/glockyco/erenshor-data-mining) · [Page d’installation de l’auteur](https://erenshor.compendiums.org/adventure-guide)
+- Une partie complète avec rendu graphique lancée depuis Steam, sans ENT ouvert, et le comportement des mods en jeu restent à tester. Adventure Guide n’a pas été chargé lors de l’essai du 5 décembre. Le canal du chargeur reste expérimental.
+- No Post-Cast Delay n’est pas publié (voir [mods](mods/README.md)).
 - La mise à jour complète d’une ancienne version d’ENT depuis la release publique reste à essayer sur un poste joueur. Le téléchargement de l’EXE depuis le catalogue public et sa vérification SHA-256 ont réussi.
 - La création du raccourci et l’autosuppression d’ENT.exe n’ont pas fait l’objet d’un essai interactif sur ce poste.
 
