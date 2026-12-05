@@ -123,6 +123,35 @@
       },
       "releases": [
         {
+          "version": "0.1.3",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.3/quest-item-advisor-0.1.3.zip",
+          "sha256": "3cf45555730127240bdc784e2f8d6a295617d5ce6b9190fada8b69c9d3a2e759",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.4",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestItemAdvisor"
+          ],
+          "configs": [
+            "nitari.ent.quest-item-advisor.cfg"
+          ],
+          "notes": {
+            "fr": "La langue automatique suit le jeu (anglais) et non plus Windows. Language = French pour les libellés en français.",
+            "en": "Automatic language follows the game (English) instead of Windows. Set Language = French for French labels."
+          }
+        },
+        {
           "version": "0.1.2",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.2/quest-item-advisor-0.1.2.zip",
           "sha256": "37f109e8e1a0468085ea5427ab5033adf403db7b54ac067527dd6705c9417496",
@@ -223,6 +252,33 @@
         "en": "Shows active effect details and a live timer on hover."
       },
       "releases": [
+        {
+          "version": "1.0.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-buff-debuff-tooltips-v1.0.1/buff-debuff-tooltips-1.0.1.zip",
+          "sha256": "179f0cd94d76ae1045f683e0ad928fb446d47749a88764af9d9f65fefc394ffe",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BuffDebuffTooltips"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "La langue automatique suit le jeu (anglais) et non plus Windows. Language = French pour les infobulles en français.",
+            "en": "Auto language follows the game (English) instead of Windows. Set Language = French for French tooltips."
+          }
+        },
         {
           "version": "1.0.0",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-buff-debuff-tooltips-v1.0.0/buff-debuff-tooltips-1.0.0.zip",

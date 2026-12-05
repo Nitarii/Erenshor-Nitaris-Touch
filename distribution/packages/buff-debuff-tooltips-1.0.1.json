@@ -1,0 +1,29 @@
+{
+  "version": "1.0.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-buff-debuff-tooltips-v1.0.1/buff-debuff-tooltips-1.0.1.zip",
+  "sha256": "179f0cd94d76ae1045f683e0ad928fb446d47749a88764af9d9f65fefc394ffe",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BuffDebuffTooltips"
+  ],
+  "configs": [
+    "ENT.BuffDebuffTooltips.cfg"
+  ],
+  "notes": {
+    "fr": "La langue automatique suit le jeu (anglais) et non plus Windows. Language = French pour les infobulles en français.",
+    "en": "Auto language follows the game (English) instead of Windows. Set Language = French for French tooltips."
+  }
+}

@@ -13,8 +13,8 @@ Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référenc�
 | Mod | Version | Canal | Builds Steam |
 | --- | --- | --- | --- |
 | Enhanced Chat | 1.0.1 | expérimental | 27121488, 27151748 |
-| Quest Item Advisor | 0.1.2 | expérimental | 27121488, 27151748 |
-| Buff & Debuff Tooltips | 1.0.0 | expérimental | 27121488, 27151748 |
+| Quest Item Advisor | 0.1.3 | expérimental | 27121488, 27151748 |
+| Buff & Debuff Tooltips | 1.0.1 | expérimental | 27121488, 27151748 |
 | Spell Queue | 1.0.2 | expérimental | 27121488, 27151748 |
 | Adventure Guide (WoW_Much) | 2026.1201.0 | stable | 27151748 |
 

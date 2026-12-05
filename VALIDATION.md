@@ -1,5 +1,14 @@
 # Validation d’ENT
 
+## Mods · Quest Item Advisor 0.1.3, Buff & Debuff Tooltips 1.0.1
+
+Vérifications effectuées le 5 décembre 2026.
+
+- **Langue.** Erenshor n’a pas de traduction : le jeu est en anglais. Le réglage automatique des deux mods suit désormais le jeu (anglais) au lieu de la langue de Windows. `Language = French` reste disponible.
+- **Partie réelle.** Avec Enhanced Chat 1.0.1, Spell Queue 1.0.2, Buff & Debuff Tooltips, Quest Item Advisor et Adventure Guide 2026.1201.0, en jeu avec rendu graphique : L ouvre et ferme le guide, y compris après avoir ouvert le chat avec Entrée, tapé du texte et fermé avec Échap. Suivre une quête affiche le traceur. K ouvre aussi le livre de sorts du jeu, qui utilise la même touche.
+- **Copie isolée.** Les tests d’Enhanced Chat et de Quest Item Advisor réussissent avec et sans Adventure Guide, sur Steam 27151748 sans rendu graphique. Le journal BepInEx ne contient aucune alerte ni erreur.
+- **ENT.** Les tests d’intégration hors ligne passent. Le gestionnaire embarque Quest Item Advisor 0.1.3 et Buff & Debuff Tooltips 1.0.1.
+
 ## Mods · Enhanced Chat 1.0.1, Quest Item Advisor 0.1.2, Spell Queue 1.0.2
 
 Vérifications effectuées le 5 décembre 2026 sur une copie isolée d’Erenshor Steam 27151748, lancée sans rendu graphique avec BepInEx 5.4.23.5. Les DLL testées sont celles des ZIP publiés.
