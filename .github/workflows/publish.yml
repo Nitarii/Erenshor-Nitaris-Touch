@@ -3,6 +3,9 @@ name: Publish ENT and catalog
 on:
   push:
     tags: ['ent-v*']
+    # A mod added or updated with scripts/add-mod.ps1 is published without a new ENT version.
+    branches: [main]
+    paths: ['distribution/catalog.json', 'distribution/packages/**']
   workflow_dispatch:
     inputs:
       operation:

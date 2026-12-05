@@ -1,4 +1,8 @@
 {
+  "0.1.13": {
+    "fr": "Les nouveaux mods et leurs logos s’affichent depuis le catalogue en ligne, sans attendre une nouvelle version d’ENT. Chaque mod se télécharge depuis sa release GitHub, avec vérification du SHA-256.",
+    "en": "New mods and their logos appear from the online catalog without waiting for a new ENT version. Each mod downloads from its GitHub release, with SHA-256 verification."
+  },
   "0.1.12": {
     "fr": "Nouveau bouton Actualiser : ENT relit le dossier du jeu et le catalogue en ligne sans redémarrer, puis indique les mises à jour disponibles.",
     "en": "New Refresh button: ENT reloads the game folder and the online catalog without restarting, then shows the available updates."

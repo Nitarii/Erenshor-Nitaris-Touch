@@ -41,33 +41,24 @@ public record Catalog(int Schema, ManagerRelease? Manager, Component[] Component
 
     public static Catalog Embedded()
     {
-        var assembly = Assembly.GetExecutingAssembly();
-        using var stream = assembly.GetManifestResourceStream("ENT.catalog.json")!;
-        var catalog = Read(stream);
-        var result = catalog with
-        {
-            Components = catalog.Components.Select(component =>
-            {
-                using var releaseStream = assembly.GetManifestResourceStream($"ENT.{component.Id}.release.json");
-                if (releaseStream is null) return component;
-                var release = JsonSerializer.Deserialize<Release>(releaseStream, Storage.Json) ??
-                    throw new InvalidDataException(component.Id);
-                return component with
-                {
-                    Releases = [.. component.Releases.Where(r => Versions.Parse(r.Version) != Versions.Parse(release.Version)), release]
-                };
-            }).ToArray()
-        };
-        result.Validate();
-        return result;
+        // Offline fallback only: mods themselves are always downloaded from their GitHub release.
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ENT.catalog.json")!;
+        return Read(stream);
     }
 
     public static Catalog Read(Stream stream)
     {
-        var catalog = JsonSerializer.Deserialize<Catalog>(stream, Storage.Json) ??
+        var catalog = JsonSerializer.Deserialize<Catalog>(stream, Storage.CatalogJson) ??
             throw new InvalidDataException("Catalogue vide / Empty catalog");
         catalog.Validate();
-        return catalog;
+        // The public entry omits this settings file because the first ENT versions reject its name; this version
+        // still knows it belongs to Buff & Debuff Tooltips, so uninstalling can offer to remove it.
+        return catalog with
+        {
+            Components = catalog.Components.Select(c => c.Id == "buff-debuff-tooltips"
+                ? c with { Releases = c.Releases.Select(r => r.Configs.Length == 0 ? r with { Configs = [Storage.BuffTooltipConfig] } : r).ToArray() }
+                : c).ToArray()
+        };
     }
 
     public void Validate()

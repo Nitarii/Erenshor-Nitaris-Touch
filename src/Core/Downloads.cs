@@ -8,7 +8,7 @@ public record ProgressInfo(string Item, long Done = 0, long? Total = null)
     public double? Percent => Total > 0 ? Math.Clamp(100d * Done / Total.Value, 0, 100) : null;
 }
 
-public sealed class Downloads(string data, HttpMessageHandler? handler = null, bool bundledPackages = true) : IDisposable
+public sealed class Downloads(string data, HttpMessageHandler? handler = null) : IDisposable
 {
     private readonly HttpClient client = new(handler ?? new HttpClientHandler
     {
@@ -19,57 +19,6 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
     public string Cache => Storage.SafePath(data, "packages");
     internal string Staging => Storage.SafePath(data, "staging");
 
-    private static readonly (string Id, string Version)[] Bundles =
-        [("quest-item-advisor", "0.1.4"), ("enhanced-chat", "1.1.0"), ("buff-debuff-tooltips", "1.0.1"), ("spell-queue", "1.0.2")];
-    private static readonly Lazy<Catalog> bundledCatalog = new(Core.Catalog.Embedded);
-
-    private static Catalog WithBundledMods(Catalog catalog)
-    {
-        if (!catalog.Components.Any(c => c.Id == Core.Catalog.LoaderId)) return catalog;
-        foreach (var (id, version) in Bundles)
-        {
-            var bundled = bundledCatalog.Value.Components.Single(c => c.Id == id);
-            var release = bundled.Releases.Single(r => r.Version == version);
-            var current = catalog.Components.FirstOrDefault(c => c.Id == id);
-            if (current is null)
-                catalog = catalog with { Components = [.. catalog.Components, bundled with { Releases = [release] }] };
-            else if (release.Configs.Length > 0 && current.Releases.Any(r => MatchesBundle(r) && r.Configs.Length == 0))
-            {
-                // Older clients can read the public entry without the bundled package's config names.
-                catalog = catalog with
-                {
-                    Components = catalog.Components.Select(c => c.Id == id
-                        ? c with { Releases = c.Releases.Select(r => MatchesBundle(r) && r.Configs.Length == 0
-                            ? r with { Configs = release.Configs } : r).ToArray() }
-                        : c).ToArray()
-                };
-            }
-            else if (current.Releases.Length < 30 &&
-                !current.Releases.Any(r => Versions.Parse(r.Version) == Versions.Parse(release.Version)))
-                catalog = catalog with
-                {
-                    Components = catalog.Components.Select(c => c.Id == id
-                        ? c with { License = c.License ?? bundled.License, Releases = [.. c.Releases, release] }
-                        : c).ToArray()
-                };
-
-            bool MatchesBundle(Release candidate) => candidate.Url == release.Url &&
-                candidate.Sha256.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase);
-        }
-        return catalog;
-    }
-
-    private static Stream? OpenBundledMod(string url, string hash)
-    {
-        foreach (var (id, version) in Bundles)
-        {
-            var release = bundledCatalog.Value.Components.Single(c => c.Id == id)
-                .Releases.Single(r => r.Version == version);
-            if (release.Url == url && hash.Equals(release.Sha256, StringComparison.OrdinalIgnoreCase))
-                return typeof(Downloads).Assembly.GetManifestResourceStream($"ENT.{id}.zip");
-        }
-        return null;
-    }
     public async Task<(Catalog Catalog, string Source)> CatalogAsync(CancellationToken token)
     {
         string path = Path.Combine(data, "catalog.json");
@@ -81,7 +30,7 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
             var catalog = Core.Catalog.Read(buffer);
             // Cache only successfully validated catalogs.
             Storage.Write(path, catalog);
-            return (WithBundledMods(catalog), "GitHub");
+            return (catalog, "GitHub");
         }
         catch (Exception ex) when (ex is not OperationCanceledException || !token.IsCancellationRequested)
         {
@@ -91,7 +40,7 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
                 if (File.Exists(path))
                 {
                     using var saved = File.OpenRead(path);
-                    return (WithBundledMods(Core.Catalog.Read(saved)), "cache");
+                    return (Core.Catalog.Read(saved), "cache");
                 }
             }
             catch (Exception cacheError) when (cacheError is IOException or System.Text.Json.JsonException or
@@ -127,16 +76,7 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
         try
         {
             using (var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, true))
-            using (var bundled = bundledPackages ? OpenBundledMod(url, hash) : null)
-            {
-                if (bundled is null)
-                    await Fetch(url, stream, 512L * 1024 * 1024, name, progress, token);
-                else
-                {
-                    await bundled.CopyToAsync(stream, token);
-                    progress?.Report(new(name, bundled.Length, bundled.Length));
-                }
-            }
+                await Fetch(url, stream, 512L * 1024 * 1024, name, progress, token);
 
             if (!Storage.Digest(temporary).Equals(hash, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException($"SHA-256 incorrect / SHA-256 mismatch: {name}");

@@ -43,7 +43,6 @@ const strings = {
   }
 };
 
-const logos = new Set(["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue", "adventure-guide", "better-map"]);
 const catalog = globalThis.ENT_CATALOG;
 
 function storedLanguage() {
@@ -71,13 +70,18 @@ function render(language) {
   for (const component of catalog.components.filter(component => component.kind === "mod" && component.releases.length > 0)) {
     const card = document.createElement("article");
     card.className = "mod";
-    if (logos.has(component.id)) {
+    {
+      // Logos follow a naming rule: assets/logos/<id>.svg, else <id>.png, else no logo.
       const logo = document.createElement("img");
-      logo.src = "assets/logos/" + component.id + (component.id === "adventure-guide" ? ".png" : ".svg");
+      logo.src = "assets/logos/" + component.id + ".svg";
       logo.alt = "";
       logo.width = logo.height = 112;
       logo.className = "logo";
       logo.loading = "lazy";
+      logo.addEventListener("error", () => {
+        if (logo.src.endsWith(".svg")) logo.src = "assets/logos/" + component.id + ".png";
+        else logo.remove();
+      });
       card.append(logo);
     }
     const body = document.createElement("div");

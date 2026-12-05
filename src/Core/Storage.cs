@@ -13,6 +13,15 @@ public static partial class Storage
         MaxDepth = 32
     };
 
+    /// <summary>
+    /// Catalog reading ignores fields this version does not know, so a newer catalog never locks older ENT
+    /// versions out of the online feed. Known fields are still validated.
+    /// </summary>
+    public static readonly JsonSerializerOptions CatalogJson = new(Json)
+    {
+        UnmappedMemberHandling = System.Text.Json.Serialization.JsonUnmappedMemberHandling.Skip
+    };
+
     public static string Digest(string path)
     {
         using var stream = File.OpenRead(path);

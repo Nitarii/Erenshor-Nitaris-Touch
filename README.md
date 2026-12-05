@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.12** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
+**ENT Mod Manager 0.1.13** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -45,17 +45,37 @@ Le script de compilation récupère le ZIP officiel de BepInEx par HTTPS, vérif
 La source de publication prévue est le dépôt `Nitarii/Erenshor-Nitaris-Touch`, branche `main`.
 
 - **Build and verify ENT** compile et vérifie chaque modification sur Windows.
-- **Publish ENT and catalog** vérifie le SHA-256 et publie les ZIP embarqués et le paquet original d’Adventure Guide. Un tag `ent-vX.Y.Z` ou l’option manuelle `manager` publie également l’EXE. L’option `catalog` actualise le catalogue et les paquets sans republier l’EXE. Le catalogue est l’asset `catalog.json` de la release `catalog`.
+- **Publish ENT and catalog** vérifie le SHA-256 et publie les ZIP de `distribution/packages` et le paquet original d’Adventure Guide. Il se lance seul quand un push sur `main` modifie le catalogue ou les paquets. Un tag `ent-vX.Y.Z` ou l’option manuelle `manager` publie également l’EXE. Le catalogue est l’asset `catalog.json` de la release `catalog`.
 - **Package an ENT mod** génère un ZIP ENT et son SHA-256, peut publier une release de mod indépendante et peut produire séparément un ZIP Thunderstore. Voir [mods](mods/README.md).
 - **Deploy ENT website** génère et déploie le site statique. Sélectionner **GitHub Actions** comme source dans **Settings → Pages** une fois le dépôt accessible.
 
-Le catalogue et le téléchargement sont mis à jour indépendamment du code du gestionnaire. L’application continue à proposer le catalogue embarqué ou le dernier catalogue validé mis en cache si GitHub est indisponible.
+Le catalogue et le téléchargement sont mis à jour indépendamment du code du gestionnaire. L’application continue à proposer le catalogue embarqué ou le dernier catalogue validé mis en cache si GitHub est indisponible. Les mods sont toujours téléchargés depuis leur release GitHub : il faut une connexion pour en installer un, mais les mods installés fonctionnent hors ligne et **Restaurer** utilise l’archive gardée dans le dossier `ENT` du jeu.
 
-## Ajouter une version au catalogue
+## Ajouter un mod ou une nouvelle version
 
-Dans `distribution/catalog.json`, renseigner l’identité et les descriptions bilingues du composant. Ajouter une entrée dans `releases` avec la version, l’URL d’un asset GitHub Release, son SHA-256, la liste des builds Steam vérifiés, le canal et le changelog bilingue. Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Le catalogue déclare les noms d’assemblies effectivement livrés, les dépendances par plage `min` incluse / `before` exclue et les incompatibilités par identifiant de composant ou nom d’assembly externe. Les joueurs voient les mods qui disposent d’une archive ou qui sont déjà installés.
+ENT lit la liste des mods dans le catalogue en ligne : ajouter un mod ou une version ne demande **ni recompilation ni nouvelle version d’ENT**. Les joueurs le voient au prochain démarrage d’ENT ou après **↻ Actualiser**.
 
-Pour une nouvelle version, la publication du catalogue vérifie chaque archive annoncée avant d’actualiser le flux distant. Un jeu dont le build est inconnu ne reçoit que les versions explicitement marquées compatibles avec tous les builds dans le manifeste. Réserver `"builds": ["*"]` aux paquets pour lesquels ce choix est justifié.
+```powershell
+# Nouveau mod (dossier compilé à installer dans BepInEx/plugins/ENT/<id>)
+./scripts/add-mod.ps1 -Id loot-filter -Version 1.0.0 -Payload mods/loot-filter/payload `
+    -Name 'ENT – Loot Filter' -DescriptionFr 'Filtre le butin.' -DescriptionEn 'Filters loot.' `
+    -NotesFr 'Première version.' -NotesEn 'First release.' -Builds 27151748 -Logo .\loot-filter.png
+
+# Nouvelle version d’un mod existant (nom, description, builds et canal repris du catalogue)
+./scripts/add-mod.ps1 -Id spell-queue -Version 1.0.3 -Payload mods/spell-queue/payload -NotesFr 'Correctifs.' -NotesEn 'Fixes.'
+
+git add distribution site/assets/logos
+git commit -m "Publish loot-filter 1.0.0"
+git push
+```
+
+Le script crée le ZIP dans `distribution/packages`, calcule son SHA-256, détecte les assemblies .NET, écrit l’entrée du catalogue et la valide comme ENT. `-Zip` remplace `-Payload` pour un ZIP déjà prêt. Options : `-Channel experimental`, `-Configs nitari.ent.<mod>.cfg`, `-Author`, `-Homepage`, `-Assemblies`.
+
+Le push sur `main` lance **Publish ENT and catalog**, qui crée la release `mod-<id>-v<version>` et publie le catalogue. Les tests installent automatiquement chaque mod du catalogue dont l’archive est dans `distribution/packages`, sans liste à tenir à jour.
+
+**Logo.** Un PNG 256 × 256 dans `site/assets/logos/<id>.png` (option `-Logo`) sert au site et à ENT, qui le télécharge depuis le site. Un SVG du même nom est préféré sur le site. Sans logo, ENT affiche un symbole. Les logos présents à la compilation d’ENT sont aussi intégrés à l’exécutable pour l’affichage hors ligne.
+
+**Règles du catalogue.** Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Les dépendances se déclarent par plage `min` incluse / `before` exclue, les incompatibilités par identifiant de composant ou nom d’assembly externe. Seuls les fichiers de réglages `nitari.ent.*.cfg` peuvent être déclarés. Un jeu dont le build est inconnu ne reçoit que les versions marquées `"builds": ["*"]`, à réserver aux paquets pour lesquels ce choix est justifié. ENT ignore les champs du catalogue qu’il ne connaît pas, ce qui permet d’en ajouter plus tard sans bloquer les versions installées.
 
 ## Protection des fichiers et diagnostic
 

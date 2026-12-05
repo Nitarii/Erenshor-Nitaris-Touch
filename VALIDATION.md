@@ -1,5 +1,16 @@
 # Validation d’ENT
 
+## ENT 0.1.13 · mods pilotés par le catalogue
+
+Vérifications effectuées le 5 décembre 2026.
+
+- **Tests d’intégration.** `scripts/build.ps1` passe. La suite hors ligne n’a plus de liste de mods : elle installe chaque mod du catalogue compatible avec le build de test et dont l’archive est dans `distribution/packages`, servie comme sa release GitHub (Enhanced Chat, Quest Item Advisor, Buff & Debuff Tooltips et Spell Queue en build 27121488).
+- **Installation publique (`Tests install-public-mods`).** Elle prend le build le plus récent du catalogue (27151748) et installe depuis GitHub les six mods publiés, dont Better Map et Adventure Guide, sans liste codée en dur. `seed-outdated …-verify` passe aussi, avec des versions lues dans le catalogue.
+- **`scripts/add-mod.ps1`.** Essai avec un mod factice `demo-mod` 1.0.0 : ZIP créé dans `distribution/packages`, JSON de release, assembly détecté, entrée ajoutée au catalogue, logo copié, catalogue validé. Le catalogue et les fichiers ont ensuite été restaurés.
+- **Logo téléchargé.** Une compilation de test sans `better-map.png` intégré (vérifié dans les ressources de l’exécutable) affiche quand même le logo de Better Map, chargé depuis `nitarii.github.io`.
+- **Site.** Les six logos s’affichent par la règle de nommage, y compris le PNG de repli d’Adventure Guide.
+- **Non testé.** La publication déclenchée par un push sur `main` qui ne modifie que le catalogue : elle sera exercée par le prochain mod publié.
+
 ## ENT 0.1.12 · bouton Actualiser
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.

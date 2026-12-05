@@ -20,7 +20,7 @@ if (args is ["verify-feed", var feed])
     string work = Path.Combine(Path.GetTempPath(), "ent-feed-" + Guid.NewGuid().ToString("N"));
     try
     {
-        using var network = new Downloads(work, bundledPackages: false);
+        using var network = new Downloads(work);
         foreach (var component in result.Components)
         foreach (var release in component.Releases)
         {
@@ -36,46 +36,18 @@ if (args is ["verify-feed", var feed])
     return;
 }
 
-if (args is ["install-bundled-mods", var bundledGameRoot, var loaderArchive])
-{
-    string work = Path.Combine(Path.GetTempPath(), "ent-bundled-mods-" + Guid.NewGuid().ToString("N"));
-    try
-    {
-        var catalog = Catalog.Embedded();
-        var loader = catalog.Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
-        using var offline = new Downloads(work, new TestHttp(new()) { Offline = true });
-        Directory.CreateDirectory(offline.Cache);
-        File.Copy(loaderArchive, Path.Combine(offline.Cache, loader.Sha256));
-        await VerifySuite(Game.Open(bundledGameRoot), catalog, offline, uninstall: false);
-    }
-    finally { Transaction.Purge(work); }
-    return;
-}
-
-if (args is ["install-public-mods"] or ["install-public-mods", _, _])
+// Installs every mod of the public catalog from its GitHub release, on the latest supported Steam build.
+if (args is ["install-public-mods"])
 {
     string work = Path.Combine(Path.GetTempPath(), "ent-public-mods-" + Guid.NewGuid().ToString("N"));
     try
     {
-        bool local = args.Length == 3;
-        using var network = new Downloads(Path.Combine(work, "data"), bundledPackages: local);
-        Catalog catalog;
-        if (local)
-        {
-            catalog = Catalog.Embedded();
-            Directory.CreateDirectory(network.Cache);
-            foreach (string archive in args.Skip(1))
-                File.Copy(archive, Path.Combine(network.Cache, Storage.Digest(archive)));
-        }
-        else
-        {
-            var (publicCatalog, source) = await network.CatalogAsync(CancellationToken.None);
-            Check(source == "GitHub", "public catalog loaded from GitHub");
-            catalog = publicCatalog;
-        }
+        using var network = new Downloads(Path.Combine(work, "data"));
+        var (catalog, source) = await network.CatalogAsync(CancellationToken.None);
+        Check(source == "GitHub", "public catalog loaded from GitHub");
         Check(catalog.Components.Where(c => c.Kind == "mod").All(c => c.Releases.Length > 0),
             "public catalog contains only downloadable mods");
-        await VerifySuite(NewGame(work, "install", "27151748"), catalog, network, includeAdventureGuide: true);
+        await VerifySuite(NewGame(work, "install", LatestBuild(catalog)), catalog, network);
     }
     finally { Transaction.Purge(work); }
     return;
@@ -91,7 +63,7 @@ if (args is ["seed-outdated", var seedRoot])
             ? c with { Releases = c.Releases.OrderBy(r => Versions.Parse(r.Version)).Take(1).ToArray() } : c).ToArray()
     };
     var fixture = NewGame(Path.GetFullPath(seedRoot), "outdated");
-    using var network = new Downloads(Path.Combine(Path.GetFullPath(seedRoot), "seed-data"), bundledPackages: false);
+    using var network = new Downloads(Path.Combine(Path.GetFullPath(seedRoot), "seed-data"));
     await new Installation(fixture, outdated, network, experimental: true)
         .Install(["spell-queue", "quest-item-advisor", "enhanced-chat"], true, null, null, CancellationToken.None);
     var installed = new Installation(fixture, catalog, network, true).Inspect().Packages;
@@ -103,11 +75,11 @@ if (args is ["seed-outdated", var seedRoot])
     {
         await engine.Install(["spell-queue"], true, null, null, CancellationToken.None);
         var after = engine.Inspect().Packages;
-        Check(after["spell-queue"].Release.Version == "1.0.2" && after["quest-item-advisor"].Release.Version == "0.1.0",
+        Check(after["spell-queue"].Release.Version == Latest(catalog, "spell-queue", fixture) && after["quest-item-advisor"].Release.Version == "0.1.0",
             "one mod updates independently");
         await engine.Install(["quest-item-advisor"], true, null, null, CancellationToken.None);
-        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.4", "remaining mod updates");
-        Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, "ENT/spell-queue-1.0.2.zip")),
+        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == Latest(catalog, "quest-item-advisor", fixture), "remaining mod updates");
+        Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, $"ENT/spell-queue-{Latest(catalog, "spell-queue", fixture)}.zip")),
             "previous archive kept for Restore");
     }
     return;
@@ -146,7 +118,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         File.WriteAllText(Path.Combine(apps, "appmanifest_2382520.acf"),
             $"\"AppState\" {{ \"appid\" \"2382520\" \"installdir\" \"Erenshor\" \"buildid\" \"{original.Build}\" }}");
         var copy = Game.Open(gameRoot);
-        using var offline = new Downloads(Path.Combine(fixture, "data"), new TestHttp(new()));
+        using var offline = new Downloads(Path.Combine(fixture, "data"), new TestHttp(LocalPackages(runtimeCatalog)));
         Directory.CreateDirectory(offline.Cache);
         File.Copy(archivePath, Path.Combine(offline.Cache, release.Sha256));
         var setup = new Installation(copy, runtimeCatalog, offline, experimental: true);
@@ -158,13 +130,13 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         string advisorDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", advisorId, "ENT.QuestItemAdvisor.dll");
         await setup.Install([advisorId], false, null, null, CancellationToken.None);
         Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Enabled,
-            "bundled Quest Item Advisor installs without network");
+            "Quest Item Advisor installs from its release archive");
         setup.Toggle(advisorId, null, CancellationToken.None);
         Check(!File.Exists(advisorDll) && !setup.Inspect().Packages[advisorId].Enabled, "advisor can be disabled");
         setup.Toggle(advisorId, null, CancellationToken.None);
         Check(File.Exists(advisorDll), "advisor can be enabled again");
         await setup.Install([advisorId], true, null, null, CancellationToken.None);
-        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.4",
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == Latest(runtimeCatalog, advisorId, copy),
             "advisor update checks preserve the current release");
         setup.Uninstall(advisorId, false, null, CancellationToken.None);
         Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
@@ -172,8 +144,8 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         const string chatId = "enhanced-chat";
         string chatDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", chatId, "ENT.EnhancedChat.dll");
         await setup.Install([chatId], false, null, null, CancellationToken.None);
-        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.1.0",
-            "bundled Enhanced Chat installs without network");
+        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == Latest(runtimeCatalog, chatId, copy),
+            "Enhanced Chat installs from its release archive");
         setup.Toggle(chatId, null, CancellationToken.None);
         Check(!File.Exists(chatDll), "Enhanced Chat can be disabled");
         setup.Toggle(chatId, null, CancellationToken.None);
@@ -185,7 +157,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         string tooltipConfig = Path.Combine(gameRoot, "BepInEx", "config", "ENT.BuffDebuffTooltips.cfg");
         await setup.Install([tooltipId], false, null, null, CancellationToken.None);
         Check(File.Exists(tooltipDll) && setup.Inspect().Packages[tooltipId].Enabled,
-            "bundled Buff & Debuff Tooltips installs without network");
+            "Buff & Debuff Tooltips installs from its release archive");
         Directory.CreateDirectory(Path.GetDirectoryName(tooltipConfig)!);
         File.WriteAllText(tooltipConfig, "user options");
         setup.Toggle(tooltipId, null, CancellationToken.None);
@@ -228,11 +200,13 @@ try
     var bep = runtime.Releases.Single();
     var assets = new Dictionary<string, byte[]> { [bep.Url] = File.ReadAllBytes(bepZip) };
     Check(Hash(assets[bep.Url]) == bep.Sha256, "official BepInEx SHA-256");
-    using (var offline = new Downloads(Path.Combine(scratch, "bundled-data"), new TestHttp(new()) { Offline = true }))
+    // Every mod of the catalog that has its archive in distribution/packages, served like its GitHub release.
+    var local = LocalPackages(embedded);
+    using (var offline = new Downloads(Path.Combine(scratch, "catalog-data"), new TestHttp(local)))
     {
         Directory.CreateDirectory(offline.Cache);
         File.Copy(bepZip, Path.Combine(offline.Cache, bep.Sha256));
-        await VerifySuite(NewGame(scratch, "bundled-install"), embedded, offline);
+        await VerifySuite(NewGame(scratch, "catalog-install"), embedded, offline, available: local.Keys.ToHashSet());
     }
 
     string modName = typeof(TestHttp).Assembly.GetName().Name!;
@@ -453,12 +427,18 @@ try
 }
 finally { Transaction.Purge(scratch); }
 
+// Installs every catalog mod that supports the game's build (and, offline, whose archive is available), so a
+// new mod or release is covered without editing the tests.
 static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, bool uninstall = true,
-    bool includeAdventureGuide = false)
+    ISet<string>? available = null)
 {
-    string[] ids = ["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue"];
-    // Public-only mods for build 27151748, downloaded from their GitHub releases.
-    if (includeAdventureGuide) ids = [.. ids, "adventure-guide", "better-map"];
+    string[] ids = catalog.Components
+        .Where(c => c.Kind == "mod")
+        .Select(c => (c.Id, Best: c.Releases.Where(r => r.Supports(game, experimental: true)).MaxBy(r => Versions.Parse(r.Version))))
+        .Where(m => m.Best is not null && (available is null || available.Contains(m.Best.Url)))
+        .Select(m => m.Id).ToArray();
+    Check(ids.Contains("spell-queue"), $"catalog mods for build {game.Build}: {string.Join(", ", ids)}");
+    bool includeAdventureGuide = ids.Contains("adventure-guide");
     var suite = new Installation(game, catalog, downloads, experimental: true);
     await suite.Install(ids, upgrade: true, rollback: null, progress: null, CancellationToken.None);
     var packages = suite.Inspect().Packages;
@@ -474,7 +454,7 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             $"{id} {entry.Release.Version} installed");
     }
     Check(game.Loader() is not null, "suite installs BepInEx automatically");
-    if (includeAdventureGuide)
+    if (ids.Contains("better-map"))
     {
         string maps = At(game, $"{Game.PluginRoot}/better-map/maps");
         Check(Directory.Exists(maps) && Directory.GetFiles(maps, "*.jpg").Length >= 40 &&
@@ -511,6 +491,31 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             !Directory.Exists(At(game, Game.PluginRoot)), "uninstall leaves no ENT archive or folder behind");
     }
 }
+
+/// <summary>Release URL → bytes for each catalog release whose archive is in distribution/packages.</summary>
+static Dictionary<string, byte[]> LocalPackages(Catalog catalog)
+{
+    var folder = new DirectoryInfo(AppContext.BaseDirectory);
+    while (folder is not null && !File.Exists(Path.Combine(folder.FullName, "distribution", "catalog.json")))
+        folder = folder.Parent;
+    if (folder is null) throw new DirectoryNotFoundException("distribution/catalog.json");
+    var packages = Path.Combine(folder.FullName, "distribution", "packages");
+    var assets = new Dictionary<string, byte[]>(StringComparer.Ordinal);
+    foreach (var component in catalog.Components)
+    foreach (var release in component.Releases)
+    {
+        string archive = Path.Combine(packages, $"{component.Id}-{release.Version}.zip");
+        if (File.Exists(archive) && Storage.Digest(archive) == release.Sha256)
+            assets[release.Url] = File.ReadAllBytes(archive);
+    }
+    return assets;
+}
+
+static string Latest(Catalog catalog, string id, Game game) => catalog.Components.Single(c => c.Id == id).Releases
+    .Where(r => r.Supports(game, experimental: true)).MaxBy(r => Versions.Parse(r.Version))!.Version;
+
+static string LatestBuild(Catalog catalog) => catalog.Components.Where(c => c.Kind == "mod")
+    .SelectMany(c => c.Releases).SelectMany(r => r.Builds).Where(b => b != "*").MaxBy(long.Parse) ?? "27121488";
 
 static Game NewGame(string scratch, string name, string build = "27121488")
 {

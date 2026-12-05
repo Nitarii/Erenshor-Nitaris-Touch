@@ -24,16 +24,42 @@ public record ModRow(Component Component, Release? Available, Installed? Install
     public string ToggleLabel { get; init; } = "";
     public string ToggleHint { get; init; } = "";
     public bool CanManage => Installed is not null || CanSelect;
-    // Un mod ajouté au catalogue sans logo embarqué garde son symbole.
-    public string? Logo => Component.Id is "enhanced-chat" or "quest-item-advisor" or "buff-debuff-tooltips"
-        or "spell-queue" or "adventure-guide" or "better-map" ?$"pack://application:,,,/logos/{Component.Id}.png" : null;
-    public Visibility GlyphVisibility => Logo is null ? Visibility.Visible : Visibility.Collapsed;
+    // Logos found in site/assets/logos are built into ENT.exe. A mod added later uses the same file from the
+    // website (assets/logos/<id>.png), drawn over its symbol, which stays visible if the image cannot load.
+    private bool EmbeddedLogo => Logos.Embedded.Contains(Component.Id);
+    public string Logo => EmbeddedLogo ? $"pack://application:,,,/logos/{Component.Id}.png" : $"{Logos.Site}{Component.Id}.png";
+    public Visibility GlyphVisibility => EmbeddedLogo ? Visibility.Collapsed : Visibility.Visible;
     public Visibility ToggleVisibility => Installed is null ? Visibility.Collapsed : Visibility.Visible;
     /// <summary>Newer compatible release of an installed mod, or null.</summary>
     public Release? Update { get; init; }
     public string UpdateLabel { get; init; } = "";
     public string UpdateBadge { get; init; } = "";
     public Visibility UpdateVisibility => Update is null ? Visibility.Collapsed : Visibility.Visible;
+}
+
+internal static class Logos
+{
+    public const string Site = "https://nitarii.github.io/Erenshor-Nitaris-Touch/assets/logos/";
+
+    /// <summary>Mod ids whose logo is built into this executable.</summary>
+    public static readonly HashSet<string> Embedded = Read();
+
+    private static HashSet<string> Read()
+    {
+        var ids = new HashSet<string>(StringComparer.Ordinal);
+        try
+        {
+            var assembly = typeof(Logos).Assembly;
+            using var stream = assembly.GetManifestResourceStream(assembly.GetName().Name + ".g.resources");
+            if (stream is null) return ids;
+            using var reader = new System.Resources.ResourceReader(stream);
+            foreach (System.Collections.DictionaryEntry entry in reader)
+                if (entry.Key is string key && key.StartsWith("logos/", StringComparison.Ordinal) && key.EndsWith(".png", StringComparison.Ordinal))
+                    ids.Add(key["logos/".Length..^".png".Length]);
+        }
+        catch (Exception ex) when (ex is IOException or InvalidOperationException or BadImageFormatException) { }
+        return ids;
+    }
 }
 
 public partial class MainWindow : Window, INotifyPropertyChanged

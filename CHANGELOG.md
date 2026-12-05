@@ -1,5 +1,12 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.13 · Nouveaux mods sans nouvelle version d’ENT
+
+- ENT ne contient plus de liste de mods : il affiche tout mod ajouté au catalogue en ligne, avec son logo téléchargé depuis le site (`assets/logos/<id>.png`). Ajouter un mod ou une version ne demande plus de recompiler ENT.
+- Les ZIP de mods ne sont plus intégrés à ENT.exe, et une mise à jour de mod n’oblige plus à le recompiler. Chaque mod se télécharge depuis sa release GitHub, avec vérification du SHA-256. Les mods installés fonctionnent toujours hors ligne.
+- ENT ignore les champs du catalogue qu’il ne connaît pas : les futures évolutions du catalogue ne bloqueront pas cette version.
+- Pour les mainteneurs : `scripts/add-mod.ps1` crée le ZIP, l’entrée du catalogue et le logo en une commande. Un push sur `main` publie le mod et le catalogue, et les tests couvrent automatiquement chaque mod du catalogue.
+
 ## 0.1.12 · Bouton Actualiser
 
 - Un bouton **↻ Actualiser** dans l’en-tête relit le dossier du jeu (build Steam, BepInEx, mods ajoutés ou retirés à la main) et le catalogue en ligne, sans redémarrer ENT. La barre d’état indique ensuite les mises à jour de mods, une nouvelle version d’ENT, ou « Tout est à jour ».
