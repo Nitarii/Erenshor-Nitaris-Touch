@@ -1,5 +1,12 @@
 # Validation d’ENT
 
+## ENT 0.1.8 · lisibilité et langue
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
+
+- **Captures de fenêtres (PrintWindow) sur le jeu de test `seed-outdated`.** Les boutons dorés **Mettre à jour** et **Tout mettre à jour (2)** ont un texte foncé. La liste déroulante de langue, ouverte, affiche ses trois choix en texte foncé sur fond clair. Les fenêtres principale et Paramètres gardent un texte clair sur fond sombre. Le bouton **Tout mettre à jour** grisé reste dans le thème sombre.
+- **Langue.** Sur ce Windows en français, le réglage par défaut « Langue de Windows (français, sinon anglais) » affiche ENT en français. Le site, servi localement, s’affiche en français pour un navigateur `fr-*` et en anglais pour toute autre langue. Le bouton FR/EN bascule la page et mémorise le choix.
+
 ## ENT 0.1.7 · mises à jour des mods
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.

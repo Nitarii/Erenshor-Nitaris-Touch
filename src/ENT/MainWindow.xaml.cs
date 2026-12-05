@@ -271,7 +271,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Rows.Clear();
         foreach (var row in result.rows) Rows.Add(row);
         UpdateAll.Content = updates.Count == 0 ? Text["updateAll"] : $"{Text["updateAll"]} ({updates.Count})";
-        UpdateAll.Style = updates.Count == 0 ? null : (Style)FindResource("Primary");
+        // Clearing (not nulling) the style returns to the app's dark button style.
+        if (updates.Count == 0) UpdateAll.ClearValue(StyleProperty);
+        else UpdateAll.Style = (Style)FindResource("Primary");
         UpdateAll.ToolTip = updates.Count == 0 ? L("Tous les mods installés sont à jour.", "All installed mods are up to date.") :
             string.Join(Environment.NewLine, updates.Select(u => u.Name));
         Changed(nameof(GamePath));
@@ -569,8 +571,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (operation is not null || initializing) return;
         var (dialog, body, buttons) = Dialog(Text["settings"]);
         AddText(body, L("Langue", "Language"), "Gold");
-        var languages = new ComboBox { ItemsSource = new[] { L("Système", "System"), "Français", "English" },
-            SelectedIndex = settings.Language == "fr" ? 1 : settings.Language == "en" ? 2 : 0, Margin = new(0, 0, 0, 12) };
+        var languages = new ComboBox
+        {
+            ItemsSource = new[] { L("Langue de Windows (français, sinon anglais)", "Windows language (French, otherwise English)"),
+                "English", "Français" },
+            SelectedIndex = settings.Language == "en" ? 1 : settings.Language == "fr" ? 2 : 0, Margin = new(0, 0, 0, 12)
+        };
         body.Children.Add(languages);
         string? action = null;
         AddText(body, L("Mises à jour d’ENT", "ENT updates"), "Gold");
@@ -611,7 +617,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         settings = settings with
         {
-            Language = languages.SelectedIndex == 1 ? "fr" : languages.SelectedIndex == 2 ? "en" : "auto",
+            Language = languages.SelectedIndex == 1 ? "en" : languages.SelectedIndex == 2 ? "fr" : "auto",
             AutoUpdate = automatic.IsChecked == true
         };
         SaveSettings();
@@ -701,7 +707,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         {
             Owner = this, Title = title, Width = 540, Height = 470, MinHeight = 300, MinWidth = 390,
             ShowInTaskbar = false, WindowStartupLocation = WindowStartupLocation.CenterOwner,
-            Background = (Brush)FindResource("Background"), FontFamily = FontFamily, FontSize = 14
+            Background = (Brush)FindResource("Background"), Foreground = (Brush)FindResource("Ink"),
+            FontFamily = FontFamily, FontSize = 14
         };
         var layout = new DockPanel { Margin = new(22) };
         var buttons = new WrapPanel { Margin = new(0, 10, 0, 0) };

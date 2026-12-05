@@ -12,6 +12,11 @@ a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline
 nav { display: flex; flex-wrap: wrap; gap: clamp(.85rem, 3vw, 2rem); }
 nav a { color: var(--muted); text-decoration: none; font-size: .94rem; }
 nav a:hover { color: var(--gold); }
+nav { align-items: center; }
+.language { font: inherit; font-size: .82rem; font-weight: 650; letter-spacing: .06em; color: var(--gold); background: transparent;
+  border: 1px solid var(--line); border-radius: 4px; padding: .2rem .55rem; cursor: pointer; }
+.language:hover { border-color: var(--gold); }
+.language:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 .hero { position: relative; isolation: isolate; overflow: hidden; border-bottom: 1px solid #6c6144; background: #20251b; }
 .hero::before { content: ''; position: absolute; inset: 0 0 0 34%; z-index: -2; background: url(assets/hero.jpg) center 49% / cover no-repeat; filter: saturate(.72) brightness(.77); }
 .hero::after { content: ''; position: absolute; inset: 0; z-index: -1;

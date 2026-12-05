@@ -7,8 +7,9 @@
     <SolidColorBrush x:Key="Muted" Color="#BAC1B3"/>
     <SolidColorBrush x:Key="Gold" Color="#DDB879"/>
     <SolidColorBrush x:Key="Error" Color="#FFB69F"/>
+    <!-- No Foreground here: text inherits the colour of its window or control (light ink on dark surfaces,
+         dark text on gold buttons and light Windows surfaces such as drop-down lists). -->
     <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
         <Setter Property="TextWrapping" Value="Wrap"/>
     </Style>
     <Style TargetType="Button">
@@ -45,6 +46,29 @@
     <Style TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource Ink}"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{StaticResource Panel}"/>
+        <Setter Property="Foreground" Value="{StaticResource Ink}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+        <Setter Property="Padding" Value="9,6"/>
+    </Style>
+    <Style TargetType="ComboBox">
+        <Setter Property="Foreground" Value="#1C1A16"/>
+        <Setter Property="MinHeight" Value="30"/>
+        <Setter Property="VerticalContentAlignment" Value="Center"/>
+        <!-- A local Foreground beats the application-wide TextBlock style, which reaches inside templates. -->
+        <Setter Property="ItemTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock Text="{Binding}" Foreground="#1C1A16" TextWrapping="NoWrap"/>
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+    <Style TargetType="ComboBoxItem">
+        <Setter Property="Foreground" Value="#1C1A16"/>
+        <Setter Property="Padding" Value="8,4"/>
     </Style>
     <Style TargetType="ProgressBar">
         <Setter Property="Background" Value="#30372F"/>

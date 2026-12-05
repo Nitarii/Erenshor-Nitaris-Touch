@@ -1,4 +1,8 @@
 {
+  "0.1.8": {
+    "fr": "Texte lisible sur les boutons dorés, la liste déroulante et les infobulles. ENT et le site s’affichent en français sur un système en français, en anglais sinon. Le site a un bouton FR/EN.",
+    "en": "Readable text on gold buttons, the drop-down list and tooltips. ENT and the website show French on a French system and English otherwise. The website has an FR/EN button."
+  },
   "0.1.7": {
     "fr": "Les mods qui ont une nouvelle version sont signalés par une étiquette « Mise à jour » et un bouton pour les mettre à jour un par un. « Tout mettre à jour » indique combien de mises à jour sont disponibles et n’installe que celles-ci.",
     "en": "Mods with a newer version show an “Update” tag and a button to update them one at a time. “Update all” shows how many updates are available and installs only those."

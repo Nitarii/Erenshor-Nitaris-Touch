@@ -88,5 +88,6 @@ public partial class App : Application
 
 // Older settings files still contain the former channel preference.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
+// "auto" follows Windows: French on a French system, English otherwise.
 internal record Settings(string? GamePath = null, string Language = "auto", bool AutoUpdate = false);
 

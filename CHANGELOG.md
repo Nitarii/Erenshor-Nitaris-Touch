@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.8 · Textes lisibles et langue automatique
+
+- Les boutons dorés (**Mettre à jour**, **Tout mettre à jour**), la liste déroulante de langue et les infobulles affichent un texte foncé sur fond clair, ou clair sur fond sombre. Plus de texte clair sur fond blanc.
+- ENT et le site s’affichent en français sur un système ou un navigateur en français, et en anglais dans tous les autres cas. Le choix reste modifiable dans **Paramètres**, et le site a un bouton FR/EN mémorisé.
+
 ## 0.1.7 · Mises à jour des mods visibles
 
 - Un mod installé qui a une nouvelle version affiche une étiquette dorée « Mise à jour X » et un bouton **Mettre à jour** sur sa ligne, pour le mettre à jour seul.
