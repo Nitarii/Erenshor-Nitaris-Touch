@@ -9,6 +9,7 @@ public record Game(string Root, string? Build, string Unity)
 {
     public const string AppId = "2382520";
     public const string SteamUri = "steam://rungameid/" + AppId;
+    public const string DownloadRoot = "ENT";
     public const string PluginRoot = "BepInEx/plugins/ENT";
     public const string DisabledRoot = ".ent/disabled";
 

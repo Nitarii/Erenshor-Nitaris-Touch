@@ -21,7 +21,8 @@
           "sha256": "82f9878551030f54657792c0740d9d51a09500eeae1fba21106b0c441e6732c4",
           "channel": "experimental",
           "builds": [
-            "27121488"
+            "27121488",
+            "27151748"
           ],
           "dependencies": [],
           "conflicts": [],
@@ -69,7 +70,8 @@
           ],
           "version": "1.0.0",
           "builds": [
-            "27121488"
+            "27121488",
+            "27151748"
           ],
           "configs": [
             "nitari.ent.enhancedchat.cfg"
@@ -91,6 +93,35 @@
         "en": "Shows relevant quests and locations in item tooltips."
       },
       "releases": [
+        {
+          "version": "0.1.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.1/quest-item-advisor-0.1.1.zip",
+          "sha256": "598c28c2eae5c678dfb3121be0a974930e2be4c2a7be30e07e2e0b86a1ae9b8a",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.4",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestItemAdvisor"
+          ],
+          "configs": [
+            "nitari.ent.quest-item-advisor.cfg"
+          ],
+          "notes": {
+            "fr": "Index de localisation des PNJ actualisé pour Steam 27151748, avec prise en charge du build précédent.",
+            "en": "Updated NPC locations for Steam build 27151748 while retaining support for the previous build."
+          }
+        },
         {
           "version": "0.1.0",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.0/quest-item-advisor-0.1.0.zip",
@@ -140,7 +171,8 @@
           "sha256": "6f6a1c61e8c384c90dcbaec48db9d275f0ad073e549f15aa507bcfe83227cf73",
           "channel": "experimental",
           "builds": [
-            "27121488"
+            "27121488",
+            "27151748"
           ],
           "dependencies": [
             {
@@ -175,6 +207,33 @@
         "fr": "Mémorise le prochain sort saisi un peu trop tôt. Respecte les temps de recharge et les durées des incantations."
       },
       "releases": [
+        {
+          "version": "1.0.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.1/spell-queue-1.0.1.zip",
+          "sha256": "4c6c148f9ab46733f7a702eabbf4d67db5c8b5882c9c873906de7a345649a731",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "SpellQueue"
+          ],
+          "configs": [],
+          "notes": {
+            "en": "Supports Steam build 27151748. Queued casts respect the game's cooldowns.",
+            "fr": "Support de la version Steam 27151748. La mise en file respecte les temps de recharge du jeu."
+          }
+        },
         {
           "version": "1.0.0",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.0/spell-queue-1.0.0.zip",

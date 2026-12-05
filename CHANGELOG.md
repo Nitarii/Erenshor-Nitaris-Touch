@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.3 · Actions par mod
+
+- Téléchargement et installation par ligne. Le bouton d’état active ou désactive un mod déjà installé.
+- Archives ZIP conservées dans le dossier ENT à la racine du jeu.
+- Compatibilité avec Steam 27151748 et fenêtre centrée dans la zone de travail de l’écran.
+
 ## 0.1.2 · Installation simplifiée
 
 - Le catalogue affiche uniquement les mods disponibles et ceux déjà installés.

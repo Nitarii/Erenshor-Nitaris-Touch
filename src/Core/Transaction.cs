@@ -14,6 +14,9 @@ internal sealed class Transaction(Game game)
     internal static void Authorize(string path)
     {
         if (path == ReceiptPath || Package.AllowedLoaderPath(path)) return;
+        if (path.StartsWith(Game.DownloadRoot + "/", StringComparison.Ordinal) &&
+            path.Count(c => c == '/') == 1 && path.EndsWith(".zip", StringComparison.Ordinal))
+            return;
         if (path.StartsWith(Game.PluginRoot + "/", StringComparison.Ordinal) ||
             path.StartsWith(Game.DisabledRoot + "/", StringComparison.Ordinal))
         {

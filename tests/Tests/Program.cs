@@ -36,6 +36,22 @@ if (args is ["verify-feed", var feed])
     return;
 }
 
+if (args is ["install-bundled-mods", var bundledGameRoot, var loaderArchive])
+{
+    string work = Path.Combine(Path.GetTempPath(), "ent-bundled-mods-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        var catalog = Catalog.Embedded();
+        var loader = catalog.Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
+        using var offline = new Downloads(work, new TestHttp(new()) { Offline = true });
+        Directory.CreateDirectory(offline.Cache);
+        File.Copy(loaderArchive, Path.Combine(offline.Cache, loader.Sha256));
+        await VerifySuite(Game.Open(bundledGameRoot), catalog, offline, uninstall: false);
+    }
+    finally { Transaction.Purge(work); }
+    return;
+}
+
 if (args is ["install-public-mods"])
 {
     string work = Path.Combine(Path.GetTempPath(), "ent-public-mods-" + Guid.NewGuid().ToString("N"));
@@ -103,7 +119,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         setup.Toggle(advisorId, null, CancellationToken.None);
         Check(File.Exists(advisorDll), "advisor can be enabled again");
         await setup.Install([advisorId], true, null, null, CancellationToken.None);
-        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.0",
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.1",
             "advisor update checks preserve the current release");
         setup.Uninstall(advisorId, false, null, CancellationToken.None);
         Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
@@ -340,7 +356,7 @@ try
 }
 finally { Transaction.Purge(scratch); }
 
-static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads)
+static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, bool uninstall = true)
 {
     string[] ids = ["enhanced-chat", "quest-item-advisor", "buff-debuff-tooltips", "spell-queue"];
     var suite = new Installation(game, catalog, downloads, experimental: true);
@@ -349,14 +365,29 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads)
     foreach (string id in ids)
     {
         var entry = packages[id];
-        var selected = catalog.Components.Single(c => c.Id == id).Releases.Single();
+        var selected = catalog.Components.Single(c => c.Id == id).Releases
+            .Where(r => r.Supports(game, experimental: true)).MaxBy(r => Versions.Parse(r.Version))!;
+        string archive = At(game, $"{Game.DownloadRoot}/{id}-{selected.Version}.zip");
+        Check(File.Exists(archive) && Storage.Digest(archive) == selected.Sha256, $"{id} ZIP saved in ENT");
         Check(entry.Enabled && entry.Release.Sha256 == selected.Sha256 &&
             entry.Files.Any(f => f.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && File.Exists(At(game, f.Path))),
             $"{id} {entry.Release.Version} installed");
     }
     Check(game.Loader() is not null, "suite installs BepInEx automatically");
-    suite.Uninstall(null, false, null, CancellationToken.None);
-    Check(suite.Inspect().Packages.Count == 0 && game.Loader() is null, "suite uninstalls cleanly");
+    if (uninstall)
+    {
+        const string id = "spell-queue";
+        suite.Toggle(id, null, CancellationToken.None);
+        Check(!suite.Inspect().Packages[id].Enabled &&
+            File.Exists(At(game, ".ent/disabled/spell-queue/SpellQueue.dll")), "Spell Queue disabled");
+        suite.Toggle(id, null, CancellationToken.None);
+        Check(suite.Inspect().Packages[id].Enabled &&
+            File.Exists(At(game, "BepInEx/plugins/ENT/spell-queue/SpellQueue.dll")), "Spell Queue re-enabled");
+        suite.Uninstall(null, false, null, CancellationToken.None);
+        Check(suite.Inspect().Packages.Count == 0 && game.Loader() is null, "suite uninstalls cleanly");
+        Check(Directory.EnumerateFiles(At(game, Game.DownloadRoot), "*.zip").Count() == ids.Length,
+            "downloaded ZIPs remain after uninstall");
+    }
 }
 
 static Game NewGame(string scratch, string name)

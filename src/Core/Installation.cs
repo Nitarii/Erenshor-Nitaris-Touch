@@ -90,11 +90,22 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             foreach (var (id, release) in selections)
             {
                 var old = receipt.Packages.GetValueOrDefault(id);
-                if (ReferenceEquals(old?.Release, release) && FilesHealthy(old)) continue;
+                string? packagePath = id == Catalog.LoaderId ? null : $"{Game.DownloadRoot}/{id}-{release.Version}.zip";
+                string? archiveHash = packagePath is null ? null : Transaction.HashOrMissing(transaction.FileAt(packagePath));
+                var expectedHash = release.Sha256.ToLowerInvariant();
+                if (archiveHash is not null && archiveHash != expectedHash) throw Transaction.Changed(packagePath!);
+                if (ReferenceEquals(old?.Release, release) && FilesHealthy(old) &&
+                    (packagePath is null || archiveHash == expectedHash)) continue;
+
                 var component = catalog.Components.FirstOrDefault(c => c.Id == id) ?? old!.Component;
                 bool enabled = old?.Enabled ?? true;
-                var archive = await downloads.Verified(release.Url, release.Sha256, component.Name, progress, token)
-                    .ConfigureAwait(false);
+                var archive = archiveHash is not null ? transaction.FileAt(packagePath!) :
+                    await downloads.Verified(release.Url, release.Sha256, component.Name, progress, token).ConfigureAwait(false);
+                if (packagePath is not null)
+                {
+                    verification.Add(new(packagePath, expectedHash));
+                    if (archiveHash is null) changes.Add(new(packagePath, archive, null, expectedHash));
+                }
                 var staged = Package.Extract(archive, Storage.SafePath(stage, id), id, release, enabled, token);
                 var owned = new List<OwnedFile>();
 
@@ -156,6 +167,8 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         if (old.Enabled) RequireUnused(receipt, id);
         else
         {
+            if (!old.Release.Supports(game, experimental))
+                throw new InvalidOperationException($"Build Steam {game.Build ?? "?"} · {old.Component.Name}");
             if (game.Loader() is null) throw new IOException("BepInEx");
             var external = External(receipt).Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
             if (old.Release.Assemblies.Concat(old.Release.Conflicts).Any(external.Contains))

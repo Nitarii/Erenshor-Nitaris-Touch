@@ -1,0 +1,29 @@
+{
+  "version": "0.1.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.1/quest-item-advisor-0.1.1.zip",
+  "sha256": "598c28c2eae5c678dfb3121be0a974930e2be4c2a7be30e07e2e0b86a1ae9b8a",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.4",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestItemAdvisor"
+  ],
+  "configs": [
+    "nitari.ent.quest-item-advisor.cfg"
+  ],
+  "notes": {
+    "fr": "Index de localisation des PNJ actualisé pour Steam 27151748, avec prise en charge du build précédent.",
+    "en": "Updated NPC locations for Steam build 27151748 while retaining support for the previous build."
+  }
+}

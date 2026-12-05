@@ -10,5 +10,9 @@
   "0.1.2": {
     "fr": "ENT affiche les quatre mods disponibles. Cochez les mods souhaités et lancez leur installation dès l’ouverture sur un build compatible.",
     "en": "ENT lists the four available mods. Select the mods you want and install them directly on a compatible build."
+  },
+  "0.1.3": {
+    "en": "One-click download and installation, per-mod toggles, archives in the game's ENT folder, and Steam build 27151748 support.",
+    "fr": "Téléchargement et installation en un clic, activation par mod et archives dans le dossier ENT du jeu. Compatibilité Steam 27151748."
   }
 }

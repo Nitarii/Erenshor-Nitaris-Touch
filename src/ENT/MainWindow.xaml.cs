@@ -8,6 +8,7 @@ using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Interop;
 using Ent.Core;
 using Component = Ent.Core.Component;
 using Microsoft.Win32;
@@ -18,7 +19,11 @@ public record ModRow(Component Component, Release? Available, Installed? Install
     string Description, string Icon, string VersionLine, string Status, bool CanSelect)
 {
     public string Name => Component.Name;
-    public bool Selected { get; set; }
+    public string InstallLabel { get; init; } = "";
+    public string ToggleLabel { get; init; } = "";
+    public string ToggleHint { get; init; } = "";
+    public bool CanManage => Installed is not null || CanSelect;
+    public Visibility ToggleVisibility => Installed is null ? Visibility.Collapsed : Visibility.Visible;
 }
 
 public partial class MainWindow : Window, INotifyPropertyChanged
@@ -56,6 +61,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         try { settings = Storage.Read<Settings>(SettingsFile) ?? new(); }
         catch (Exception ex) { Downloads.Log(App.Data, ex); settings = new(); }
         InitializeComponent();
+        ContentRendered += CenterOnMonitor;
         DataContext = this;
         Loaded += async (_, _) => await LoadAsync();
         Closing += (_, e) =>
@@ -122,7 +128,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         var selectedGame = game;
         var currentCatalog = catalog;
-        var selectedIds = Rows.Where(r => r.Selected).Select(r => r.Component.Id).ToHashSet();
         var result = await Task.Run(() =>
         {
             var inventory = Receipt.Empty();
@@ -160,7 +165,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 var icon = component.Icon switch { "cast" => "ϟ", "quest" => "❖", "guide" => "✧", _ => "◇" };
                 bool selectable = available is not null && issue is null;
                 rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
-                    { Selected = selectable && selectedIds.Contains(component.Id) });
+                    {
+                        InstallLabel = installed is null ? L("Télécharger", "Download") : L("Désinstaller", "Uninstall"),
+                        ToggleLabel = installed?.Enabled == true ? L("Activé", "Enabled") : L("Désactivé", "Disabled"),
+                        ToggleHint = installed?.Enabled == true ? L("Désactiver le mod", "Disable mod") : L("Activer le mod", "Enable mod")
+                    });
             }
             return (inventory, detected, foundLoader, rows);
         });
@@ -181,12 +190,62 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         SyncButtons();
     }
 
+    private void CenterOnMonitor(object? sender, EventArgs e)
+    {
+        ContentRendered -= CenterOnMonitor;
+        var handle = new WindowInteropHelper(this).Handle;
+        var monitor = MonitorFromWindow(handle, 2);
+        var info = new MonitorInfo { Size = Marshal.SizeOf<MonitorInfo>() };
+        if (monitor == IntPtr.Zero || !GetMonitorInfo(monitor, ref info)) return;
+        double scale = GetDpiForWindow(handle) / 96d;
+        if (scale <= 0) return;
+        var area = info.WorkArea;
+        int margin = (int)Math.Round(16 * scale);
+        int width = Math.Min((int)Math.Round(ActualWidth * scale), area.Right - area.Left - 2 * margin);
+        int height = Math.Min((int)Math.Round(ActualHeight * scale), area.Bottom - area.Top - 2 * margin);
+        if (width <= 0 || height <= 0) return;
+        MinWidth = Math.Min(MinWidth, width / scale);
+        MinHeight = Math.Min(MinHeight, height / scale);
+        SetWindowPos(handle, IntPtr.Zero,
+            area.Left + (area.Right - area.Left - width) / 2,
+            area.Top + (area.Bottom - area.Top - height) / 2,
+            width, height, 0x0014);
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorRect
+    {
+        public int Left, Top, Right, Bottom;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct MonitorInfo
+    {
+        public int Size;
+        public MonitorRect MonitorArea, WorkArea;
+        public uint Flags;
+    }
+
+    [DllImport("user32.dll")]
+    private static extern IntPtr MonitorFromWindow(IntPtr window, uint flags);
+
+    [DllImport("user32.dll", EntryPoint = "GetMonitorInfoW")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool GetMonitorInfo(IntPtr monitor, ref MonitorInfo info);
+
+    [DllImport("user32.dll")]
+    private static extern uint GetDpiForWindow(IntPtr window);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+
     private void SyncButtons()
     {
         bool ready = game is not null && operation is null && !initializing;
-        InstallSelection.IsEnabled = ready && Rows.Any(row => row.CanSelect);
         UpdateAll.IsEnabled = ready && receipt.Packages.Count > 0;
         LaunchGame.IsEnabled = ready;
+        ModList.IsEnabled = operation is null && !initializing;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
     }
 
@@ -218,15 +277,23 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         catch (Exception ex) { ShowError(ex); }
     }
 
-    private async void Install(object sender, RoutedEventArgs e)
+    private async void ManageMod(object sender, RoutedEventArgs e)
     {
-        var ids = Rows.Where(row => row.Selected && row.CanSelect).Select(row => row.Component.Id).ToArray();
-        if (ids.Length == 0)
+        if (operation is not null || initializing || game is not { } target ||
+            ((Button)sender).Tag is not ModRow row) return;
+        if (row.Installed is not null) await Uninstall(target, row.Component.Id);
+        else if (row.CanSelect) await InstallIds([row.Component.Id], upgrade: true);
+    }
+
+    private async void ToggleMod(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing || game is not { } target ||
+            ((Button)sender).Tag is not ModRow { Installed: not null } row) return;
+        await Run((progress, token) =>
         {
-            Status.Text = L("Sélectionnez les mods à installer.", "Select the mods to install.");
-            return;
-        }
-        await InstallIds(ids, upgrade: true);
+            Engine(target).Toggle(row.Component.Id, progress, token);
+            return Task.CompletedTask;
+        });
     }
 
     private async void Upgrade(object sender, RoutedEventArgs e) =>
@@ -319,9 +386,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         string? action = null;
         void Choose(string label, string value) =>
             AddButton(buttons, label, () => { action = value; dialog.Close(); });
-        var downloadable = row.Available ?? row.Component.Releases.MaxBy(release => Versions.Parse(release.Version));
-        if (downloadable is not null)
-            Choose(L("Télécharger le ZIP", "Download ZIP"), "download");
         if (row.CanSelect)
             Choose(row.Installed is null ? L("Installer", "Install") : L("Vérifier / mettre à jour", "Verify / update"), "install");
         if (row.Installed is { } current)
@@ -332,11 +396,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         }
         dialog.ShowDialog();
 
-        if (action == "download" && downloadable is not null)
-        {
-            await DownloadArchive(row.Component, downloadable);
-            return;
-        }
         if (game is not { } target) return;
         string id = row.Component.Id;
         switch (action)
@@ -350,25 +409,6 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             case "rollback": await InstallIds([id], upgrade: false, rollback: id); break;
             case "remove": await Uninstall(target, id); break;
         }
-    }
-
-    private async Task DownloadArchive(Component component, Release release)
-    {
-        var picker = new SaveFileDialog
-        {
-            Title = L("Télécharger le ZIP", "Download ZIP"),
-            Filter = L("Archive ZIP (*.zip)|*.zip", "ZIP archive (*.zip)|*.zip"),
-            FileName = $"{component.Id}-{release.Version}.zip",
-            DefaultExt = ".zip"
-        };
-        if (picker.ShowDialog(this) != true) return;
-        string destination = picker.FileName;
-        await Run(async (progress, token) =>
-        {
-            var archive = await downloads.Verified(release.Url, release.Sha256, component.Name, progress, token);
-            token.ThrowIfCancellationRequested();
-            Storage.CopyFile(archive, destination);
-        });
     }
 
     private async void OpenSettings(object sender, RoutedEventArgs e)
@@ -525,13 +565,13 @@ internal static class Labels
     {
         ["settings"] = "Paramètres", ["browse"] = "Parcourir", ["mods"] = "Mods",
         ["details"] = "Détails", ["cancel"] = "Annuler", ["play"] = "Lancer Erenshor",
-        ["installSelection"] = "Installer la sélection", ["updateAll"] = "Tout mettre à jour"
+        ["updateAll"] = "Tout mettre à jour"
     };
     internal static readonly Dictionary<string, string> En = new()
     {
         ["settings"] = "Settings", ["browse"] = "Browse", ["mods"] = "Mods",
         ["details"] = "Details", ["cancel"] = "Cancel", ["play"] = "Launch Erenshor",
-        ["installSelection"] = "Install selection", ["updateAll"] = "Update all"
+        ["updateAll"] = "Update all"
     };
 }
 

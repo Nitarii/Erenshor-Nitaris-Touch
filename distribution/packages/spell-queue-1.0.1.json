@@ -1,0 +1,27 @@
+{
+  "version": "1.0.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.1/spell-queue-1.0.1.zip",
+  "sha256": "4c6c148f9ab46733f7a702eabbf4d67db5c8b5882c9c873906de7a345649a731",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "SpellQueue"
+  ],
+  "configs": [],
+  "notes": {
+    "en": "Supports Steam build 27151748. Queued casts respect the game's cooldowns.",
+    "fr": "Support de la version Steam 27151748. La mise en file respecte les temps de recharge du jeu."
+  }
+}
