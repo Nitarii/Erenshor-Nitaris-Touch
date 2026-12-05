@@ -1,4 +1,8 @@
 {
+  "0.1.9": {
+    "fr": "Le traceur de quêtes et la fenêtre d’Adventure Guide gardent leur position d’un lancement à l’autre. ENT fixe l’échelle d’interface d’Adventure Guide sur celle de votre résolution, sans changer l’affichage.",
+    "en": "Adventure Guide’s quest tracker and window keep their position between launches. ENT sets Adventure Guide’s UI scale to match your resolution, without changing how it looks."
+  },
   "0.1.8": {
     "fr": "Texte lisible sur les boutons dorés, la liste déroulante et les infobulles. ENT et le site s’affichent en français sur un système en français, en anglais sinon. Le site a un bouton FR/EN.",
     "en": "Readable text on gold buttons, the drop-down list and tooltips. ENT and the website show French on a French system and English otherwise. The website has an FR/EN button."

@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.9 · Position du traceur d’Adventure Guide conservée
+
+- Le traceur de quêtes et la fenêtre d’Adventure Guide ne reviennent plus à leur position par défaut à chaque lancement du jeu. Avec l’échelle d’interface automatique, Adventure Guide réinitialisait ses fenêtres au chargement de la première zone, parce qu’Erenshor démarre dans une petite résolution avant de passer à la vôtre.
+- ENT règle donc l’échelle d’Adventure Guide (`UiScale`) sur la valeur que le mode automatique choisirait pour votre résolution : 2 en 2160p, 1,33 en 1440p, 1 en 1080p. L’affichage reste identique. Ce réglage est appliqué à l’installation du mod et, pour les installations existantes, au démarrage d’ENT. Une échelle choisie à la main n’est jamais modifiée.
+- Si vous changez de résolution, ajustez `UiScale` dans `BepInEx/config/wow-much.adventure-guide.cfg`, ou remettez `-1` puis redémarrez ENT.
+
 ## 0.1.8 · Textes lisibles et langue automatique
 
 - Les boutons dorés (**Mettre à jour**, **Tout mettre à jour**), la liste déroulante de langue et les infobulles affichent un texte foncé sur fond clair, ou clair sur fond sombre. Plus de texte clair sur fond blanc.

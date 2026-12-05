@@ -1,5 +1,14 @@
 # Validation d’ENT
 
+## ENT 0.1.9 · position du traceur d’Adventure Guide
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
+
+- **Cause.** Lecture de l’IL d’Adventure Guide 2026.1201.0 : avec `UiScale = -1`, l’échelle calculée au démarrage du plugin (résolution Unity par défaut, 1024×768) diffère de celle recalculée au chargement de la première zone (2160p : 2,00). Ce changement relance la réinitialisation des fenêtres, qui replace le traceur et le guide à leur position par défaut et l’enregistre dans `imgui.ini`. Le journal BepInEx d’une vraie partie contient « UI scale changed to 2,00 ».
+- **Tests d’intégration.** Réécriture de la config (valeur automatique remplacée sur place, section `[General]` ajoutée ou complétée, échelle du joueur conservée), installation qui crée la config, démarrage d’ENT qui corrige une installation existante, désinstallation avec suppression des réglages.
+- **Copie isolée.** Sur Steam 27151748 sans rendu graphique, BepInEx lit la config minimale créée par ENT et la complète en gardant `UiScale = 2`. Adventure Guide n’y démarre pas entièrement, car cette copie contient encore Enhanced Chat 1.0.0.
+- **Non testé.** Le traceur déplacé puis retrouvé à sa place après redémarrage, dans une vraie partie installée par ENT 0.1.9.
+
 ## Mods · Quest Item Advisor 0.1.4
 
 Vérifications effectuées le 5 décembre 2026.

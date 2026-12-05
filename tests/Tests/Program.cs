@@ -393,6 +393,42 @@ try
         "unsatisfiable dependency blocks write");
     Check(game.Loader() is null, "unsatisfied dependency leaves game untouched");
 
+    const string layoutSample = "[General]\r\n\r\n## Scale\r\nUiScale = -1\r\n\r\n[Tracker]\r\nEnabled = true\r\n";
+    Check(AdventureGuideLayout.Scale(2160) == 2f && AdventureGuideLayout.Scale(400) == 0.5f &&
+        AdventureGuideLayout.Scale(9000) == 4f, "Adventure Guide automatic scale formula");
+    Check(AdventureGuideLayout.Fix(layoutSample, 2f) == layoutSample.Replace("UiScale = -1", "UiScale = 2"),
+        "Adventure Guide automatic scale replaced in place");
+    Check(AdventureGuideLayout.Fix(layoutSample.Replace("-1", "1.5"), 2f) is null, "Adventure Guide player scale kept");
+    Check(AdventureGuideLayout.Fix("[Tracker]\nUiScale = -1\n", AdventureGuideLayout.Scale(1440)) ==
+        "[Tracker]\nUiScale = -1\n\n[General]\n\nUiScale = 1.33\n", "Adventure Guide scale added to a new General section");
+    Check(AdventureGuideLayout.Fix("[General]\nToggleKey = L\n", 1f) == "[General]\n\nUiScale = 1\nToggleKey = L\n",
+        "Adventure Guide scale added to an existing General section");
+    Check(AdventureGuideLayout.Fix(null, 2f)!.Contains("UiScale = 2"), "Adventure Guide config created with a fixed scale");
+
+    if (AdventureGuideLayout.ScreenHeight() is int screenHeight)
+    {
+        string fixedScale = "UiScale = " + AdventureGuideLayout.Scale(screenHeight).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        var guideRelease = Publish(AdventureGuideLayout.Id, "1.0.0", "Core", coreDll, [new("bepinex", "5.4.23", "6.0.0")]);
+        var guideGame = NewGame(scratch, "guide");
+        var guideEngine = new Installation(guideGame, catalog with
+            { Components = [runtime, mod with { Id = AdventureGuideLayout.Id, Releases = [guideRelease] }] }, downloads, true);
+        string guideConfig = At(guideGame, AdventureGuideLayout.ConfigPath);
+        await guideEngine.Install([AdventureGuideLayout.Id], false, null, null, token);
+        Check(File.ReadAllText(guideConfig).Contains(fixedScale) &&
+            guideEngine.Inspect().Packages[AdventureGuideLayout.Id].Configs.Contains(AdventureGuideLayout.Config),
+            $"Adventure Guide install sets a fixed scale ({fixedScale})");
+        File.WriteAllText(guideConfig, "[General]\nUiScale = -1\n[Tracker]\nEnabled = true\n");
+        guideEngine.Maintain();
+        Check(File.ReadAllText(guideConfig) == $"[General]\n{fixedScale}\n[Tracker]\nEnabled = true\n",
+            "ENT startup fixes the scale of an existing Adventure Guide install");
+        File.WriteAllText(guideConfig, "[General]\nUiScale = 3\n");
+        guideEngine.Maintain();
+        Check(File.ReadAllText(guideConfig) == "[General]\nUiScale = 3\n", "ENT startup keeps a player's scale");
+        guideEngine.Uninstall(null, true, null, token);
+        Check(!File.Exists(guideConfig) && guideGame.Loader() is null, "Adventure Guide config removed with opt-in cleanup");
+    }
+    else Console.WriteLine("SKIP · no screen height for the Adventure Guide install checks");
+
     Console.WriteLine("All ENT integration checks passed.");
 
     Release Publish(string id, string version, string assembly, byte[] binary, Requirement[] dependencies,
