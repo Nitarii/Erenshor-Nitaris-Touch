@@ -1,0 +1,29 @@
+{
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "configs": [
+    "nitari.ent.enhancedchat.cfg"
+  ],
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ],
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.0.1/enhanced-chat-1.0.1.zip",
+  "sha256": "bc565e06ad70f81d297b673a478be6d836f71f941a26c62403c69d892b229502",
+  "format": "plugin-zip",
+  "channel": "experimental",
+  "dependencies": [
+    {
+      "min": "5.4.23.5",
+      "before": "6.0.0",
+      "id": "bepinex"
+    }
+  ],
+  "notes": {
+    "en": "Works alongside Adventure Guide, which failed to start with 1.0.0. Lighter chat redraws.",
+    "fr": "Compatible avec Adventure Guide, qui ne démarrait pas avec la 1.0.0. Redessin du chat plus léger."
+  },
+  "conflicts": [],
+  "version": "1.0.1"
+}

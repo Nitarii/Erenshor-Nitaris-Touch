@@ -50,6 +50,35 @@
       },
       "releases": [
         {
+          "version": "1.0.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.0.1/enhanced-chat-1.0.1.zip",
+          "sha256": "bc565e06ad70f81d297b673a478be6d836f71f941a26c62403c69d892b229502",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.EnhancedChat"
+          ],
+          "configs": [
+            "nitari.ent.enhancedchat.cfg"
+          ],
+          "notes": {
+            "fr": "Compatible avec Adventure Guide, qui ne démarrait pas avec la 1.0.0. Redessin du chat plus léger.",
+            "en": "Works alongside Adventure Guide, which failed to start with 1.0.0. Lighter chat redraws."
+          }
+        },
+        {
           "assemblies": [
             "ENT.EnhancedChat"
           ],
@@ -93,6 +122,35 @@
         "en": "Shows relevant quests and locations in item tooltips."
       },
       "releases": [
+        {
+          "version": "0.1.2",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.2/quest-item-advisor-0.1.2.zip",
+          "sha256": "37f109e8e1a0468085ea5427ab5033adf403db7b54ac067527dd6705c9417496",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.4",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestItemAdvisor"
+          ],
+          "configs": [
+            "nitari.ent.quest-item-advisor.cfg"
+          ],
+          "notes": {
+            "fr": "Description d’objet reconstruite seulement quand son contenu change, recherches Adventure Guide mises en cache, apparitions de créatures moins coûteuses.",
+            "en": "The item description is rebuilt only when its content changes, Adventure Guide lookups are cached, creature spawns cost less."
+          }
+        },
         {
           "version": "0.1.1",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.1/quest-item-advisor-0.1.1.zip",
@@ -207,6 +265,33 @@
         "fr": "Mémorise le prochain sort saisi un peu trop tôt. Respecte les temps de recharge et les durées des incantations."
       },
       "releases": [
+        {
+          "version": "1.0.2",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.2/spell-queue-1.0.2.zip",
+          "sha256": "d8bffbaa95338c8b8afdf5860933668922988c5c154b35ce7680fc5982b123d9",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "SpellQueue"
+          ],
+          "configs": [],
+          "notes": {
+            "en": "Lighter hotbar check while a press is queued.",
+            "fr": "Vérification de la barre de raccourcis allégée pendant la mise en file."
+          }
+        },
         {
           "version": "1.0.1",
           "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.1/spell-queue-1.0.1.zip",

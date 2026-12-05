@@ -1,0 +1,29 @@
+{
+  "version": "0.1.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.2/quest-item-advisor-0.1.2.zip",
+  "sha256": "37f109e8e1a0468085ea5427ab5033adf403db7b54ac067527dd6705c9417496",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.4",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestItemAdvisor"
+  ],
+  "configs": [
+    "nitari.ent.quest-item-advisor.cfg"
+  ],
+  "notes": {
+    "fr": "Description d’objet reconstruite seulement quand son contenu change, recherches Adventure Guide mises en cache, apparitions de créatures moins coûteuses.",
+    "en": "The item description is rebuilt only when its content changes, Adventure Guide lookups are cached, creature spawns cost less."
+  }
+}

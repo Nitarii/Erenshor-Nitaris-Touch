@@ -1,0 +1,27 @@
+{
+  "version": "1.0.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.2/spell-queue-1.0.2.zip",
+  "sha256": "d8bffbaa95338c8b8afdf5860933668922988c5c154b35ce7680fc5982b123d9",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "SpellQueue"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Vérification de la barre de raccourcis allégée pendant la mise en file.",
+    "en": "Lighter hotbar check while a press is queued."
+  }
+}

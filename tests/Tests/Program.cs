@@ -103,11 +103,11 @@ if (args is ["seed-outdated", var seedRoot])
     {
         await engine.Install(["spell-queue"], true, null, null, CancellationToken.None);
         var after = engine.Inspect().Packages;
-        Check(after["spell-queue"].Release.Version == "1.0.1" && after["quest-item-advisor"].Release.Version == "0.1.0",
+        Check(after["spell-queue"].Release.Version == "1.0.2" && after["quest-item-advisor"].Release.Version == "0.1.0",
             "one mod updates independently");
         await engine.Install(["quest-item-advisor"], true, null, null, CancellationToken.None);
-        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.1", "remaining mod updates");
-        Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, "ENT/spell-queue-1.0.1.zip")),
+        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.2", "remaining mod updates");
+        Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, "ENT/spell-queue-1.0.2.zip")),
             "previous archive kept for Restore");
     }
     return;
@@ -164,7 +164,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         setup.Toggle(advisorId, null, CancellationToken.None);
         Check(File.Exists(advisorDll), "advisor can be enabled again");
         await setup.Install([advisorId], true, null, null, CancellationToken.None);
-        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.1",
+        Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == "0.1.2",
             "advisor update checks preserve the current release");
         setup.Uninstall(advisorId, false, null, CancellationToken.None);
         Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
@@ -172,7 +172,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         const string chatId = "enhanced-chat";
         string chatDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", chatId, "ENT.EnhancedChat.dll");
         await setup.Install([chatId], false, null, null, CancellationToken.None);
-        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.0.0",
+        Check(File.Exists(chatDll) && setup.Inspect().Packages[chatId].Release.Version == "1.0.1",
             "bundled Enhanced Chat installs without network");
         setup.Toggle(chatId, null, CancellationToken.None);
         Check(!File.Exists(chatDll), "Enhanced Chat can be disabled");

@@ -1,5 +1,15 @@
 # Validation d’ENT
 
+## Mods · Enhanced Chat 1.0.1, Quest Item Advisor 0.1.2, Spell Queue 1.0.2
+
+Vérifications effectuées le 5 décembre 2026 sur une copie isolée d’Erenshor Steam 27151748, lancée sans rendu graphique avec BepInEx 5.4.23.5. Les DLL testées sont celles des ZIP publiés.
+
+- **Conflit corrigé.** Avec Enhanced Chat 1.0.0, Adventure Guide 2026.1201.0 ne démarrait pas : les deux mods modifient la touche Échap dans `GameManager.Update`, et Enhanced Chat retirait l’appel qu’Adventure Guide cherche. Avec la 1.0.1, Adventure Guide démarre, et les instructions finales contiennent son hook suivi du filtre d’Enhanced Chat.
+- **Tests en jeu.** Les tests d’Enhanced Chat et de Quest Item Advisor réussissent avec et sans Adventure Guide. Le journal BepInEx ne contient aucune alerte ni erreur. Buff & Debuff Tooltips 1.0.0, inchangé, est chargé dans les mêmes essais.
+- **Mesure.** Une actualisation de la description d’objet sans changement coûte environ 2 µs, contre environ 14 µs pour une reconstruction du texte.
+- **Spell Queue.** Les 9 scénarios isolés de la file d’attente réussissent avec la 1.0.2, qui se charge en jeu.
+- **ENT.** `scripts/build.ps1` passe. Le gestionnaire embarque désormais Enhanced Chat 1.0.1, Quest Item Advisor 0.1.2 et Spell Queue 1.0.2.
+- **Non testé.** Une vraie partie avec rendu graphique, la saisie dans le chat et la touche Échap avec la fenêtre d’Adventure Guide ouverte.
 ## ENT 0.1.8 · lisibilité et langue
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.

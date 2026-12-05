@@ -20,7 +20,7 @@ public sealed class Downloads(string data, HttpMessageHandler? handler = null, b
     internal string Staging => Storage.SafePath(data, "staging");
 
     private static readonly (string Id, string Version)[] Bundles =
-        [("quest-item-advisor", "0.1.1"), ("enhanced-chat", "1.0.0"), ("buff-debuff-tooltips", "1.0.0"), ("spell-queue", "1.0.1")];
+        [("quest-item-advisor", "0.1.2"), ("enhanced-chat", "1.0.1"), ("buff-debuff-tooltips", "1.0.0"), ("spell-queue", "1.0.2")];
     private static readonly Lazy<Catalog> bundledCatalog = new(Core.Catalog.Embedded);
 
     private static Catalog WithBundledMods(Catalog catalog)
