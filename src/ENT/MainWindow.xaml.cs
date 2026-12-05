@@ -64,6 +64,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public string EnvironmentLine => game is null ? L("Choisissez le dossier du jeu", "Choose the game folder") :
         $"{(loader is null ? L("BepInEx à préparer", "BepInEx needs setup") :
             $"BepInEx {loader} ({(receipt.Packages.ContainsKey(Catalog.LoaderId) ? "ENT" : L("externe", "external"))})")}  ·  Steam {game.Build ?? "?"}";
+    public string RefreshHint => L("Relit le dossier du jeu et le catalogue en ligne : nouveaux mods, mises à jour, build Steam.",
+        "Reloads the game folder and the online catalog: new mods, updates, Steam build.");
     public string CatalogLine => $"{L("Catalogue", "Catalog")} · {catalogSource}  |  ENT {App.Version.ToString(3)}";
     public string ExternalLine => external.Length == 0 ? "" : L("Mods externes", "External mods") +
         " · " + string.Join(", ", external.Select(p => p.Name).Distinct().Take(8)) +
@@ -197,6 +199,46 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Status.Text = PendingUpdate is { } update ? L($"ENT {update.Version} est disponible.", $"ENT {update.Version} is available.") :
             result.Source == "GitHub" ? L("ENT est à jour.", "ENT is up to date.") :
             L("GitHub est injoignable pour le moment.", "GitHub cannot be reached right now.");
+    }
+
+    /// <summary>Re-reads the game folder (Steam build, BepInEx, mods changed by hand) and the online catalog.</summary>
+    private async void RefreshAll(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing) return;
+        initializing = true;
+        SyncButtons();
+        Status.Text = L("Actualisation…", "Refreshing…");
+        try
+        {
+            var path = game?.Root ?? settings.GamePath;
+            game = await Task.Run(() =>
+            {
+                if (path is not null)
+                {
+                    try { return Game.Open(path); }
+                    catch (Exception ex) { Downloads.Log(App.Data, ex); }
+                }
+                return Game.Detect();
+            }, lifetime.Token);
+            if (game is not null && game.Root != settings.GamePath)
+            {
+                settings = settings with { GamePath = game.Root };
+                SaveSettings();
+            }
+            var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
+            catalog = result.Catalog;
+            catalogSource = result.Source;
+            updateDismissed = false;
+            await Refresh();
+            var notices = new List<string?> { UpdatesNotice() };
+            if (PendingUpdate is { } update) notices.Add(L($"ENT {update.Version} est disponible.", $"ENT {update.Version} is available."));
+            if (result.Source != "GitHub") notices.Add(L("GitHub est injoignable : catalogue local utilisé.", "GitHub cannot be reached: using the local catalog."));
+            var text = string.Join("  ", notices.Where(s => !string.IsNullOrEmpty(s)));
+            Status.Text = text.Length > 0 ? text : L("Tout est à jour.", "Everything is up to date.");
+        }
+        catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
+        catch (Exception ex) { ShowError(ex); }
+        finally { initializing = false; SyncButtons(); }
     }
 
     private async Task Refresh()
@@ -344,6 +386,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ModList.IsEnabled = operation is null && !initializing;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
         UpdateNow.IsEnabled = operation is null && !initializing;
+        RefreshButton.IsEnabled = operation is null && !initializing;
     }
 
     private void SaveSettings() => Storage.Write(SettingsFile, settings);
@@ -740,13 +783,13 @@ internal static class Labels
 {
     internal static readonly Dictionary<string, string> Fr = new()
     {
-        ["settings"] = "Paramètres", ["browse"] = "Parcourir", ["mods"] = "Mods",
+        ["settings"] = "Paramètres", ["refresh"] = "Actualiser", ["browse"] = "Parcourir", ["mods"] = "Mods",
         ["details"] = "Détails", ["cancel"] = "Annuler", ["play"] = "Lancer Erenshor",
         ["updateAll"] = "Tout mettre à jour"
     };
     internal static readonly Dictionary<string, string> En = new()
     {
-        ["settings"] = "Settings", ["browse"] = "Browse", ["mods"] = "Mods",
+        ["settings"] = "Settings", ["refresh"] = "Refresh", ["browse"] = "Browse", ["mods"] = "Mods",
         ["details"] = "Details", ["cancel"] = "Cancel", ["play"] = "Launch Erenshor",
         ["updateAll"] = "Update all"
     };

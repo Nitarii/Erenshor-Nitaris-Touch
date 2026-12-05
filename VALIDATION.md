@@ -1,5 +1,11 @@
 # Validation d’ENT
 
+## ENT 0.1.12 · bouton Actualiser
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
+
+- Sur le jeu de test `seed-outdated`, le bouton **↻ Actualiser** apparaît entre le dossier du jeu et **Paramètres** (capture PrintWindow). Un plugin copié à la main dans `BepInEx/plugins` apparaît dans « Mods externes » après un clic, sans redémarrer, et disparaît au clic suivant une fois retiré (automatisation d’interface Windows). La barre d’état affiche ensuite « 3 mises à jour de mods disponibles ».
+
 ## ENT 0.1.11 et Better Map 1.1.0
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent avec le catalogue contenant Better Map.

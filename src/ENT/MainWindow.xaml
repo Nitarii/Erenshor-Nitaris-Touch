@@ -39,6 +39,13 @@
             </Border>
             <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                 <Button Name="ManagerUpdate" Visibility="Collapsed" Click="UpdateManager" Margin="0,0,8,0"/>
+                <Button Name="RefreshButton" Click="RefreshAll" Margin="0,0,8,0" ToolTip="{Binding RefreshHint}"
+                    AutomationProperties.Name="{Binding Text[refresh]}" AutomationProperties.HelpText="{Binding RefreshHint}">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="↻" FontFamily="Segoe UI Symbol" FontSize="15" Margin="0,-2,6,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Text[refresh]}" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
                 <Button Content="{Binding Text[settings]}" Click="OpenSettings"/>
             </StackPanel>
         </Grid>

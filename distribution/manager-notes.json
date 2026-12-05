@@ -1,4 +1,8 @@
 {
+  "0.1.12": {
+    "fr": "Nouveau bouton Actualiser : ENT relit le dossier du jeu et le catalogue en ligne sans redémarrer, puis indique les mises à jour disponibles.",
+    "en": "New Refresh button: ENT reloads the game folder and the online catalog without restarting, then shows the available updates."
+  },
   "0.1.11": {
     "fr": "Better Map rejoint le catalogue avec son logo : carte interactive des zones et du monde, et minicarte enrichie (marchands, quêtes, sorties, groupe).",
     "en": "Better Map joins the catalog with its logo: interactive zone and world map, and a richer minimap (vendors, quests, exits, group)."
