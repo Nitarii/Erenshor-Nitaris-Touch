@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.6** · Nitari · Windows x64, français et anglais.
+**ENT Mod Manager 0.1.7** · Nitari · Windows x64, français et anglais.
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -10,6 +10,10 @@ ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `E
 2. Fermer Erenshor.
 3. Cliquer sur **Télécharger** en face du mod pour le télécharger et l’installer. ENT installe BepInEx si nécessaire. Le bouton devient **Désinstaller**, et le bouton **Activer** ou **Désactiver** permet de changer son état.
 4. Lancer Erenshor depuis Steam ou depuis le bouton d’ENT. ENT peut être fermé quand le jeu tourne.
+
+## Mettre à jour les mods
+
+Quand un mod installé a une nouvelle version compatible, sa ligne affiche `1.0.0 → 1.0.1`, une étiquette dorée « Mise à jour 1.0.1 » et un bouton **Mettre à jour** pour ce mod seul. **Tout mettre à jour (N)**, en bas de la fenêtre, installe en une fois les N mises à jour disponibles, BepInEx compris s’il est géré par ENT. Ce bouton est grisé quand tout est à jour. L’état activé ou désactivé de chaque mod est conservé, et **Restaurer** dans **Détails** revient à la version précédente.
 
 ## Mettre à jour ENT
 

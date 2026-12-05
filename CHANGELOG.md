@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.7 · Mises à jour des mods visibles
+
+- Un mod installé qui a une nouvelle version affiche une étiquette dorée « Mise à jour X » et un bouton **Mettre à jour** sur sa ligne, pour le mettre à jour seul.
+- **Tout mettre à jour (N)** indique le nombre de mises à jour disponibles et n’installe que celles-ci. Le bouton est grisé quand tout est à jour, et son infobulle liste les mods concernés.
+- À l’ouverture, la barre d’état annonce les mises à jour de mods disponibles. Dans **Détails**, le bouton devient « Mettre à jour vers X » ou « Vérifier / réparer ».
+
 ## 0.1.6 · Mise à jour facile et moins de fichiers
 
 - Un bandeau annonce chaque nouvelle version d’ENT avec ses notes. **Mettre à jour maintenant** télécharge, vérifie le SHA-256, remplace ENT.exe sur place et redémarre. Option **Installer automatiquement les nouvelles versions au démarrage** et bouton **Rechercher une mise à jour** dans Paramètres.

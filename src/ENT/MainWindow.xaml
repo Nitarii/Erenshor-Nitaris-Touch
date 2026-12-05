@@ -76,11 +76,18 @@
                                         <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding Description}" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="102" Margin="4,0,10,0">
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="122" Margin="4,0,10,0">
                                         <TextBlock Text="{Binding VersionLine}" FontWeight="SemiBold"/>
                                         <TextBlock Text="{Binding Status}" Foreground="{StaticResource Gold}" FontSize="12" Margin="0,2,0,0"/>
+                                        <Border Visibility="{Binding UpdateVisibility}" Background="{StaticResource Gold}" CornerRadius="3"
+                                            Padding="6,1" Margin="0,4,0,0" HorizontalAlignment="Left">
+                                            <TextBlock Text="{Binding UpdateBadge}" Foreground="#201A10" FontSize="11" FontWeight="SemiBold" TextWrapping="NoWrap"/>
+                                        </Border>
                                     </StackPanel>
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button MinWidth="110" Margin="0,0,6,0" Content="{Binding UpdateLabel}" Style="{StaticResource Primary}"
+                                            Visibility="{Binding UpdateVisibility}" ToolTip="{Binding UpdateBadge}"
+                                            AutomationProperties.HelpText="{Binding UpdateBadge}" Tag="{Binding}" Click="UpdateMod"/>
                                         <Button MinWidth="96" Margin="0,0,6,0" Content="{Binding ToggleLabel}"
                                             Visibility="{Binding ToggleVisibility}" ToolTip="{Binding ToggleHint}"
                                             AutomationProperties.HelpText="{Binding ToggleHint}" Tag="{Binding}" Click="ToggleMod"/>

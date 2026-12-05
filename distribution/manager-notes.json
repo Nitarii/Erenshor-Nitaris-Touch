@@ -1,4 +1,8 @@
 {
+  "0.1.7": {
+    "fr": "Les mods qui ont une nouvelle version sont signalés par une étiquette « Mise à jour » et un bouton pour les mettre à jour un par un. « Tout mettre à jour » indique combien de mises à jour sont disponibles et n’installe que celles-ci.",
+    "en": "Mods with a newer version show an “Update” tag and a button to update them one at a time. “Update all” shows how many updates are available and installs only those."
+  },
   "0.1.6": {
     "fr": "Mise à jour d’ENT en un clic depuis un bandeau, ou automatique au démarrage si vous l’activez dans Paramètres. ENT remplace son exécutable sur place et nettoie ses fichiers : plus de copie de l’exécutable ni de cache inutile, une seule archive précédente par mod, aucune archive après désinstallation.",
     "en": "One-click ENT updates from a banner, or automatic updates at startup if you turn them on in Settings. ENT replaces its executable in place and cleans up its files: no extra executable copy or stale cache, one previous archive per mod, no archive left after uninstalling."

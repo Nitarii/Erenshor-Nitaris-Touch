@@ -1,5 +1,12 @@
 # Validation d’ENT
 
+## ENT 0.1.7 · mises à jour des mods
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
+
+- **Jeu de test.** `Ent.Tests seed-outdated` crée un jeu factice en build 27121488 et y installe les versions publiques Spell Queue 1.0.0, Quest Item Advisor 0.1.0 et Enhanced Chat 1.0.0. Mettre à jour Spell Queue seul laisse Quest Item Advisor en 0.1.0. La mise à jour suivante l’amène en 0.1.1. Les archives `1.0.0` et `1.0.1` restent toutes les deux pour **Restaurer**.
+- **Interface sur ce jeu, pilotée par l’automatisation d’interface Windows.** Les lignes affichent `0.1.0 → 0.1.1` et `1.0.0 → 1.0.1`, l’étiquette « Mise à jour X » et le bouton **Mettre à jour**. La barre d’état indique « 2 mises à jour de mods disponibles » et le bouton du bas « Tout mettre à jour (2) ». **Mettre à jour** sur Spell Queue n’a changé que ce mod, et le compteur est passé à 1. **Tout mettre à jour** a terminé la dernière mise à jour puis s’est grisé. Sur un second jeu de test, **Tout mettre à jour (2)** a installé les deux mises à jour en un clic.
+
 ## ENT 0.1.6 · mise à jour sur place et nettoyage des fichiers
 
 Vérifications effectuées le 5 décembre 2026 sur Windows x64 avec le SDK .NET 10.0.404.

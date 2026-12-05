@@ -29,6 +29,11 @@ public record ModRow(Component Component, Release? Available, Installed? Install
         or "spell-queue" or "adventure-guide" ? $"pack://application:,,,/logos/{Component.Id}.png" : null;
     public Visibility GlyphVisibility => Logo is null ? Visibility.Visible : Visibility.Collapsed;
     public Visibility ToggleVisibility => Installed is null ? Visibility.Collapsed : Visibility.Visible;
+    /// <summary>Newer compatible release of an installed mod, or null.</summary>
+    public Release? Update { get; init; }
+    public string UpdateLabel { get; init; } = "";
+    public string UpdateBadge { get; init; } = "";
+    public Visibility UpdateVisibility => Update is null ? Visibility.Collapsed : Visibility.Visible;
 }
 
 public partial class MainWindow : Window, INotifyPropertyChanged
@@ -46,6 +51,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string? loader;
     private bool initializing;
     private bool updateDismissed;
+    private List<(string Id, string Name)> updates = [];
     private string? updatedNotice;
 
     public event PropertyChangedEventHandler? PropertyChanged;
@@ -127,6 +133,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             catalog = result.Catalog;
             catalogSource = result.Source;
             await Refresh();
+            if (string.IsNullOrEmpty(Status.Text) || Status.Text == updatedNotice)
+                Status.Text = string.Join("  ", new[] { updatedNotice, UpdatesNotice() }.Where(s => !string.IsNullOrEmpty(s)));
             if (PendingUpdate is not null && settings.AutoUpdate) await StartManagerUpdate();
         }
         catch (OperationCanceledException) when (lifetime.IsCancellationRequested) { }
@@ -229,24 +237,43 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     L("Build Steam non pris en charge", "Unsupported Steam build");
                 var icon = component.Icon switch { "cast" => "ϟ", "quest" => "❖", "guide" => "✧", _ => "◇" };
                 bool selectable = available is not null && issue is null;
+                var update = installed is not null && selectable &&
+                    Versions.Parse(available!.Version) > Versions.Parse(installed.Release.Version) ? available : null;
                 rows.Add(new(component, available, installed, component.Description.In(Fr), icon, version, status, selectable)
                     {
                         DisplayName = component.SourcePage is null ? component.Name :
                             $"{component.Name} · {L("par", "by")} {component.Author}",
                         InstallLabel = installed is null ? L("Télécharger", "Download") : L("Désinstaller", "Uninstall"),
                         ToggleLabel = installed?.Enabled == true ? L("Désactiver", "Disable") : L("Activer", "Enable"),
-                        ToggleHint = installed?.Enabled == true ? L("Désactiver le mod", "Disable mod") : L("Activer le mod", "Enable mod")
+                        ToggleHint = installed?.Enabled == true ? L("Désactiver le mod", "Disable mod") : L("Activer le mod", "Enable mod"),
+                        Update = update,
+                        UpdateLabel = L("Mettre à jour", "Update"),
+                        UpdateBadge = update is null ? "" : L($"Mise à jour {update.Version}", $"Update {update.Version}")
                     });
             }
-            return (inventory, detected, foundLoader, rows);
+
+            // The loader is not listed, but "Update all" also brings an ENT-managed BepInEx up to date.
+            var updates = rows.Where(r => r.Update is not null).Select(r => (r.Component.Id, r.Name)).ToList();
+            if (selectedGame is not null && inventory.Packages.TryGetValue(Catalog.LoaderId, out var managedLoader) &&
+                currentCatalog.Components.FirstOrDefault(c => c.Id == Catalog.LoaderId)?.Releases
+                    .Where(r => r.Supports(selectedGame, experimental: true))
+                    .MaxBy(r => Versions.Parse(r.Version)) is { } newestLoader &&
+                Versions.Parse(newestLoader.Version) > Versions.Parse(managedLoader.Release.Version))
+                updates.Add((Catalog.LoaderId, $"BepInEx {newestLoader.Version}"));
+            return (inventory, detected, foundLoader, rows, updates);
         });
 
         if (!ReferenceEquals(game, selectedGame) || !ReferenceEquals(catalog, currentCatalog)) return;
         receipt = result.inventory;
         external = result.detected;
         loader = result.foundLoader;
+        updates = result.updates;
         Rows.Clear();
         foreach (var row in result.rows) Rows.Add(row);
+        UpdateAll.Content = updates.Count == 0 ? Text["updateAll"] : $"{Text["updateAll"]} ({updates.Count})";
+        UpdateAll.Style = updates.Count == 0 ? null : (Style)FindResource("Primary");
+        UpdateAll.ToolTip = updates.Count == 0 ? L("Tous les mods installés sont à jour.", "All installed mods are up to date.") :
+            string.Join(Environment.NewLine, updates.Select(u => u.Name));
         Changed(nameof(GamePath));
         Changed(nameof(EnvironmentLine));
         Changed(nameof(CatalogLine));
@@ -308,7 +335,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private void SyncButtons()
     {
         bool ready = game is not null && operation is null && !initializing;
-        UpdateAll.IsEnabled = ready && receipt.Packages.Count > 0;
+        UpdateAll.IsEnabled = ready && updates.Count > 0;
         LaunchGame.IsEnabled = ready;
         ModList.IsEnabled = operation is null && !initializing;
         ManagerUpdate.IsEnabled = operation is null && !initializing;
@@ -362,8 +389,31 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         });
     }
 
-    private async void Upgrade(object sender, RoutedEventArgs e) =>
-        await InstallIds(receipt.Packages.Keys.ToArray(), upgrade: true);
+    private async void Upgrade(object sender, RoutedEventArgs e)
+    {
+        var pending = updates.ToArray();
+        if (pending.Length == 0) return;
+        await InstallIds(pending.Select(u => u.Id).ToArray(), upgrade: true);
+        if (updates.Count == 0)
+            Status.Text = pending.Length == 1 ? L($"{pending[0].Name} est à jour.", $"{pending[0].Name} is up to date.") :
+                L($"{pending.Length} mises à jour installées.", $"{pending.Length} updates installed.");
+    }
+
+    private async void UpdateMod(object sender, RoutedEventArgs e)
+    {
+        if (operation is not null || initializing || ((Button)sender).Tag is not ModRow { Update: { } update } row) return;
+        await InstallIds([row.Component.Id], upgrade: true);
+        if (!updates.Any(u => u.Id == row.Component.Id) && receipt.Packages.TryGetValue(row.Component.Id, out var now) &&
+            now.Release.Version == update.Version)
+            Status.Text = L($"{row.Name} mis à jour en {update.Version}.", $"{row.Name} updated to {update.Version}.");
+    }
+
+    private string UpdatesNotice() => updates.Count switch
+    {
+        0 => "",
+        1 => L($"Mise à jour disponible : {updates[0].Name}.", $"Update available: {updates[0].Name}."),
+        _ => L($"{updates.Count} mises à jour de mods disponibles.", $"{updates.Count} mod updates available.")
+    };
 
     private Task InstallIds(string[] ids, bool upgrade, string? rollback = null) =>
         game is { } selected ? Run((progress, token) => Engine(selected).Install(ids, upgrade, rollback, progress, token)) :
@@ -488,7 +538,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         void Choose(string label, string value) =>
             AddButton(buttons, label, () => { action = value; dialog.Close(); });
         if (row.CanSelect)
-            Choose(row.Installed is null ? L("Installer", "Install") : L("Vérifier / mettre à jour", "Verify / update"), "install");
+            Choose(row.Installed is null ? L("Installer", "Install") :
+                row.Update is { } update ? L($"Mettre à jour vers {update.Version}", $"Update to {update.Version}") :
+                L("Vérifier / réparer", "Verify / repair"), "install");
         if (row.Installed is { } current)
         {
             Choose(current.Enabled ? L("Désactiver", "Disable") : L("Activer", "Enable"), "toggle");

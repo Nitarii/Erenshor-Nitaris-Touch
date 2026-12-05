@@ -81,6 +81,38 @@ if (args is ["install-public-mods"] or ["install-public-mods", _, _])
     return;
 }
 
+// Prepares a fixture game with older public releases installed, to exercise mod updates in the UI.
+if (args is ["seed-outdated", var seedRoot])
+{
+    var catalog = Catalog.Embedded();
+    var outdated = catalog with
+    {
+        Components = catalog.Components.Select(c => c.Id is "spell-queue" or "quest-item-advisor"
+            ? c with { Releases = c.Releases.OrderBy(r => Versions.Parse(r.Version)).Take(1).ToArray() } : c).ToArray()
+    };
+    var fixture = NewGame(Path.GetFullPath(seedRoot), "outdated");
+    using var network = new Downloads(Path.Combine(Path.GetFullPath(seedRoot), "seed-data"), bundledPackages: false);
+    await new Installation(fixture, outdated, network, experimental: true)
+        .Install(["spell-queue", "quest-item-advisor", "enhanced-chat"], true, null, null, CancellationToken.None);
+    var installed = new Installation(fixture, catalog, network, true).Inspect().Packages;
+    Console.WriteLine(fixture.Root);
+    Console.WriteLine(string.Join(", ", installed.Values.Select(p => $"{p.Component.Id} {p.Release.Version}")));
+
+    var engine = new Installation(fixture, catalog, network, experimental: true);
+    if (seedRoot.EndsWith("-verify", StringComparison.Ordinal))
+    {
+        await engine.Install(["spell-queue"], true, null, null, CancellationToken.None);
+        var after = engine.Inspect().Packages;
+        Check(after["spell-queue"].Release.Version == "1.0.1" && after["quest-item-advisor"].Release.Version == "0.1.0",
+            "one mod updates independently");
+        await engine.Install(["quest-item-advisor"], true, null, null, CancellationToken.None);
+        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == "0.1.1", "remaining mod updates");
+        Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, "ENT/spell-queue-1.0.1.zip")),
+            "previous archive kept for Restore");
+    }
+    return;
+}
+
 if (args is ["detect", var expected])
 {
     var selected = Game.Detect() ?? throw new Exception("Steam installation not detected");
