@@ -1,4 +1,8 @@
 {
+  "0.1.10": {
+    "fr": "Fenêtre réorganisée pour afficher plus de mods sans défiler : dossier du jeu dans l’en-tête, lignes de mods compactes et une seule barre d’actions en bas.",
+    "en": "Rearranged window that shows more mods without scrolling: game folder in the header, compact mod rows and a single action bar at the bottom."
+  },
   "0.1.9": {
     "fr": "Le traceur de quêtes et la fenêtre d’Adventure Guide gardent leur position d’un lancement à l’autre. ENT fixe l’échelle d’interface d’Adventure Guide sur celle de votre résolution, sans changer l’affichage.",
     "en": "Adventure Guide’s quest tracker and window keep their position between launches. ENT sets Adventure Guide’s UI scale to match your resolution, without changing how it looks."

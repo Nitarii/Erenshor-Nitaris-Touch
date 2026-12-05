@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.10 · Plus de place pour la liste des mods
+
+- Le dossier du jeu, le build Steam et **Parcourir** passent dans l’en-tête, sur la même ligne que le titre et **Paramètres**. Dans une fenêtre étroite, le titre s’efface pour laisser la place au dossier.
+- Les lignes de mods sont plus compactes : logo plus petit, description sur une ligne (texte complet en infobulle), boutons moins hauts. L’étiquette « Mise à jour X » disparaît : la ligne affiche déjà `0.1.0 → 0.1.1` et le bouton doré **Mettre à jour**.
+- L’état, la barre de progression, **Tout mettre à jour** et **Lancer Erenshor** tiennent sur une seule barre en bas. La fenêtre s’ouvre un peu plus haute, dans la limite de l’écran.
+
 ## 0.1.9 · Position du traceur d’Adventure Guide conservée
 
 - Le traceur de quêtes et la fenêtre d’Adventure Guide ne reviennent plus à leur position par défaut à chaque lancement du jeu. Avec l’échelle d’interface automatique, Adventure Guide réinitialisait ses fenêtres au chargement de la première zone, parce qu’Erenshor démarre dans une petite résolution avant de passer à la vôtre.

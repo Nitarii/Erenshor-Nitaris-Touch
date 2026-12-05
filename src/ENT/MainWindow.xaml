@@ -1,33 +1,50 @@
 <Window x:Class="Ent.Desktop.MainWindow"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-    Title="ENT Mod Manager" Width="1120" Height="690" MinWidth="620" MinHeight="440"
+    Title="ENT Mod Manager" Width="1120" Height="780" MinWidth="860" MinHeight="440"
     FontFamily="Segoe UI" FontSize="13" Foreground="{StaticResource Ink}" Background="{StaticResource Background}"
     WindowStartupLocation="CenterScreen">
-    <Grid Margin="28,22">
+    <Grid Margin="22,14,22,14">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/><RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <DockPanel LastChildFill="True" Margin="0,0,0,20">
-            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <!-- One header line: brand, game folder and settings, so the mod list gets the rest of the window. -->
+        <Grid Margin="0,0,0,12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto" MaxWidth="290"/>
+                <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Viewbox Width="36" Height="40" Margin="0,0,11,0" VerticalAlignment="Center">
+                <Grid Width="47" Height="52">
+                    <Path Fill="#29342A" Stroke="{StaticResource Gold}" StrokeThickness="1.2"
+                        Data="M 23.5,1 L 44,9 L 44,29 Q 44,42 23.5,51 Q 3,42 3,29 L 3,9 Z"/>
+                    <Path Stroke="{StaticResource Gold}" StrokeThickness="1.5"
+                        Data="M 15,33 L 23.5,16 L 32,33 M 18,28 L 29,28 M 23.5,11 L 23.5,16 M 23.5,34 L 23.5,41 M 19.5,37 L 27.5,37"/>
+                </Grid>
+            </Viewbox>
+            <StackPanel x:Name="Brand" Grid.Column="1" VerticalAlignment="Center" Margin="0,0,16,0">
+                <TextBlock Text="Erenshor – Nitari’s Touch" FontFamily="Georgia" FontSize="21" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                <TextBlock Text="ENT Mod Manager" Foreground="{StaticResource Gold}" FontWeight="SemiBold" FontSize="12" Margin="0,1,0,0"/>
+            </StackPanel>
+            <Border Grid.Column="2" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                CornerRadius="6" Padding="12,5,6,5" VerticalAlignment="Center">
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{Binding Text[browse]}" Click="ChooseGame" Margin="10,0,0,0" MinHeight="30" Padding="11,4"/>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding GamePath}" ToolTip="{Binding GamePath}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding EnvironmentLine}" Foreground="{StaticResource Muted}" FontSize="12" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+            <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                 <Button Name="ManagerUpdate" Visibility="Collapsed" Click="UpdateManager" Margin="0,0,8,0"/>
                 <Button Content="{Binding Text[settings]}" Click="OpenSettings"/>
             </StackPanel>
-            <Grid Width="47" Height="52" DockPanel.Dock="Left" Margin="0,0,14,0">
-                <Path Fill="#29342A" Stroke="{StaticResource Gold}" StrokeThickness="1.2"
-                    Data="M 23.5,1 L 44,9 L 44,29 Q 44,42 23.5,51 Q 3,42 3,29 L 3,9 Z"/>
-                <Path Stroke="{StaticResource Gold}" StrokeThickness="1.5"
-                    Data="M 15,33 L 23.5,16 L 32,33 M 18,28 L 29,28 M 23.5,11 L 23.5,16 M 23.5,34 L 23.5,41 M 19.5,37 L 27.5,37"/>
-            </Grid>
-            <StackPanel VerticalAlignment="Center">
-                <TextBlock Text="Erenshor – Nitari’s Touch" FontFamily="Georgia" FontSize="28" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                <TextBlock Text="ENT Mod Manager" Foreground="{StaticResource Gold}" FontWeight="SemiBold" Margin="0,3,0,0"/>
-            </StackPanel>
-        </DockPanel>
+        </Grid>
         <StackPanel Grid.Row="1">
             <Border Name="UpdateBanner" Visibility="Collapsed" Background="#2E3A2B" BorderBrush="{StaticResource Gold}"
-                BorderThickness="1" CornerRadius="6" Padding="14,10" Margin="0,0,0,12">
+                BorderThickness="1" CornerRadius="6" Padding="12,7" Margin="0,0,0,10">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Name="UpdateNow" Click="UpdateManager" Margin="12,0,6,0"/>
@@ -35,65 +52,54 @@
                     </StackPanel>
                     <StackPanel VerticalAlignment="Center">
                         <TextBlock Name="UpdateTitle" FontWeight="SemiBold" Foreground="{StaticResource Gold}"/>
-                        <TextBlock Name="UpdateNotes" Foreground="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,0"/>
-                    </StackPanel>
-                </DockPanel>
-            </Border>
-            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="14,11">
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{Binding Text[browse]}" Click="ChooseGame" Margin="15,0,0,0"/>
-                    <StackPanel>
-                        <TextBlock Text="{Binding GamePath}" ToolTip="{Binding GamePath}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
-                        <TextBlock Text="{Binding EnvironmentLine}" Foreground="{StaticResource Muted}" Margin="0,4,0,0"/>
+                        <TextBlock Name="UpdateNotes" Foreground="{StaticResource Muted}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"
+                            ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Margin="0,2,0,0"/>
                     </StackPanel>
                 </DockPanel>
             </Border>
         </StackPanel>
-        <DockPanel Grid.Row="2" Margin="0,20,0,9">
-            <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogLine}" Foreground="{StaticResource Muted}" VerticalAlignment="Center"/>
-            <TextBlock Text="{Binding Text[mods]}" FontFamily="Georgia" FontSize="21"/>
+        <DockPanel Grid.Row="2" Margin="0,0,0,6">
+            <TextBlock DockPanel.Dock="Right" Text="{Binding CatalogLine}" Foreground="{StaticResource Muted}" FontSize="12" VerticalAlignment="Bottom"/>
+            <TextBlock Text="{Binding Text[mods]}" FontFamily="Georgia" FontSize="17"/>
         </DockPanel>
         <ScrollViewer Grid.Row="3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
                 <ItemsControl x:Name="ModList" ItemsSource="{Binding Rows}">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,8" Padding="12,10">
+                            <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Margin="0,0,0,6" Padding="10,6">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="47"/><ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="44"/><ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Width="40" Height="40" HorizontalAlignment="Left" VerticalAlignment="Center"
+                                    <Border Width="34" Height="34" HorizontalAlignment="Left" VerticalAlignment="Center"
                                         CornerRadius="6" Background="#28362D" BorderBrush="#404E3F" BorderThickness="1"
                                         Visibility="{Binding GlyphVisibility}">
-                                        <TextBlock Text="{Binding Icon}" Foreground="{StaticResource Gold}" FontSize="20" FontFamily="Segoe UI Symbol"
+                                        <TextBlock Text="{Binding Icon}" Foreground="{StaticResource Gold}" FontSize="17" FontFamily="Segoe UI Symbol"
                                             TextAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
-                                    <Image Source="{Binding Logo, TargetNullValue={x:Null}}" Width="40" Height="40"
+                                    <Image Source="{Binding Logo, TargetNullValue={x:Null}}" Width="34" Height="34"
                                         HorizontalAlignment="Left" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
                                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                        <TextBlock Text="{Binding DisplayName}" FontSize="15" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Description}" Foreground="{StaticResource Muted}" Margin="0,3,0,0"/>
+                                        <TextBlock Text="{Binding DisplayName}" FontSize="14" FontWeight="SemiBold" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding Description}" ToolTip="{Binding Description}" Foreground="{StaticResource Muted}" Margin="0,1,0,0"
+                                            TextWrapping="NoWrap" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
-                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="122" Margin="4,0,10,0">
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center" Width="112" Margin="4,0,8,0" ToolTip="{Binding UpdateBadge}" ToolTipService.IsEnabled="{Binding Update}">
                                         <TextBlock Text="{Binding VersionLine}" FontWeight="SemiBold"/>
-                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource Gold}" FontSize="12" Margin="0,2,0,0"/>
-                                        <Border Visibility="{Binding UpdateVisibility}" Background="{StaticResource Gold}" CornerRadius="3"
-                                            Padding="6,1" Margin="0,4,0,0" HorizontalAlignment="Left">
-                                            <TextBlock Text="{Binding UpdateBadge}" Foreground="#201A10" FontSize="11" FontWeight="SemiBold" TextWrapping="NoWrap"/>
-                                        </Border>
+                                        <TextBlock Text="{Binding Status}" Foreground="{StaticResource Gold}" FontSize="12" Margin="0,1,0,0"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
-                                        <Button MinWidth="110" Margin="0,0,6,0" Content="{Binding UpdateLabel}" Style="{StaticResource Primary}"
+                                        <Button MinWidth="104" MinHeight="30" Padding="11,4" Margin="0,0,6,0" Content="{Binding UpdateLabel}" Style="{StaticResource Primary}"
                                             Visibility="{Binding UpdateVisibility}" ToolTip="{Binding UpdateBadge}"
                                             AutomationProperties.HelpText="{Binding UpdateBadge}" Tag="{Binding}" Click="UpdateMod"/>
-                                        <Button MinWidth="96" Margin="0,0,6,0" Content="{Binding ToggleLabel}"
+                                        <Button MinWidth="92" MinHeight="30" Padding="11,4" Margin="0,0,6,0" Content="{Binding ToggleLabel}"
                                             Visibility="{Binding ToggleVisibility}" ToolTip="{Binding ToggleHint}"
                                             AutomationProperties.HelpText="{Binding ToggleHint}" Tag="{Binding}" Click="ToggleMod"/>
-                                        <Button MinWidth="110" Margin="0,0,6,0" Content="{Binding InstallLabel}"
+                                        <Button MinWidth="104" MinHeight="30" Padding="11,4" Margin="0,0,6,0" Content="{Binding InstallLabel}"
                                             IsEnabled="{Binding CanManage}" Tag="{Binding}" Click="ManageMod"/>
-                                        <Button Content="{Binding DataContext.Text[details], RelativeSource={RelativeSource AncestorType=Window}}"
+                                        <Button MinHeight="30" Padding="11,4" Content="{Binding DataContext.Text[details], RelativeSource={RelativeSource AncestorType=Window}}"
                                             Tag="{Binding}" Click="OpenDetails"/>
                                     </StackPanel>
                                 </Grid>
@@ -104,18 +110,16 @@
                 <TextBlock Text="{Binding ExternalLine}" Foreground="{StaticResource Muted}" Margin="2,6,2,2"/>
             </StackPanel>
         </ScrollViewer>
-        <StackPanel Grid.Row="4" Margin="0,12,0,0">
-            <DockPanel Margin="0,0,0,6">
-                <Button Name="CancelAction" DockPanel.Dock="Right" Content="{Binding Text[cancel]}" Click="Cancel" Visibility="Collapsed" MinHeight="24" Padding="9,2"/>
-                <TextBlock Name="Status" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center"/>
-            </DockPanel>
-            <ProgressBar Name="Progress" Height="4" Margin="0,0,0,13"/>
-            <DockPanel>
-                <Button Name="LaunchGame" DockPanel.Dock="Right" Content="{Binding Text[play]}" Click="Play"/>
-                <StackPanel Orientation="Horizontal">
-                    <Button Name="UpdateAll" Content="{Binding Text[updateAll]}" Click="Upgrade" Margin="8,0,0,0"/>
-                </StackPanel>
-            </DockPanel>
-        </StackPanel>
+        <!-- Status, progress and the main actions share one bar under the list. -->
+        <DockPanel Grid.Row="4" Margin="0,8,0,0">
+            <Button Name="UpdateAll" DockPanel.Dock="Left" Content="{Binding Text[updateAll]}" Click="Upgrade" VerticalAlignment="Center"/>
+            <Button Name="LaunchGame" DockPanel.Dock="Right" Content="{Binding Text[play]}" Click="Play" VerticalAlignment="Center"/>
+            <Button Name="CancelAction" DockPanel.Dock="Right" Content="{Binding Text[cancel]}" Click="Cancel" Visibility="Collapsed"
+                MinHeight="28" Padding="9,2" Margin="0,0,10,0" VerticalAlignment="Center"/>
+            <StackPanel VerticalAlignment="Center" Margin="14,0,14,0">
+                <TextBlock Name="Status" Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                <ProgressBar Name="Progress" Height="4" Margin="0,5,0,0"/>
+            </StackPanel>
+        </DockPanel>
     </Grid>
 </Window>

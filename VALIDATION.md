@@ -1,5 +1,13 @@
 # Validation d’ENT
 
+## ENT 0.1.10 · disposition compacte
+
+Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.
+
+- **Captures (PrintWindow, écran à 175 %) sur le jeu de test `seed-outdated`.** À la taille d’ouverture, l’en-tête tient sur une ligne : titre, dossier du jeu avec build Steam et **Parcourir**, puis **Paramètres**. Les cinq mods s’affichent sans défilement, avec une grande marge libre. La barre du bas réunit **Tout mettre à jour (3)**, l’état, la progression et **Lancer Erenshor**.
+- **Largeur minimale (860).** Le titre s’efface, le dossier du jeu garde la largeur. Les quatre boutons des lignes restent entiers, et seules les descriptions sont tronquées, avec le texte complet en infobulle.
+- La copie de test a été compilée avec `-p:DefineConstants=ENT_SIDE_BY_SIDE` pour tourner à côté d’un ENT déjà ouvert. Les builds publiés n’utilisent pas cette option.
+
 ## ENT 0.1.9 · position du traceur d’Adventure Guide
 
 Vérifications effectuées le 5 décembre 2026. Les tests d’intégration de `scripts/build.ps1` passent.

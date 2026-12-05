@@ -19,7 +19,12 @@ public partial class App : Application
     protected override void OnStartup(StartupEventArgs e)
     {
         base.OnStartup(e);
+#if ENT_SIDE_BY_SIDE
+        // Local UI test builds (-p:DefineConstants=ENT_SIDE_BY_SIDE) can run next to the user's own ENT.
+        instance = new Mutex(false, @"Local\Nitari.ENT.ModManager.Test");
+#else
         instance = new Mutex(false, @"Local\Nitari.ENT.ModManager");
+#endif
         // A freshly updated copy may start while the previous one is finishing its shutdown.
         ReacquireInstance(e.Args is ["--updated", _] ? 10000 : 0);
         if (!ownsInstance) { Shutdown(); return; }

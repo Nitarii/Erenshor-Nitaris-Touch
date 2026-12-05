@@ -75,6 +75,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         catch (Exception ex) { Downloads.Log(App.Data, ex); settings = new(); }
         InitializeComponent();
         ContentRendered += CenterOnMonitor;
+        // In a narrow window the game folder needs the header space more than the title does.
+        SizeChanged += (_, _) => Brand.Visibility = ActualWidth < 1000 ? Visibility.Collapsed : Visibility.Visible;
         DataContext = this;
         Loaded += async (_, _) => await LoadAsync();
         Closing += (_, e) =>
