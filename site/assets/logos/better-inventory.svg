@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <path d="M 40,6 L 216,6 Q 250,6 250,40 L 250,216 Q 250,250 216,250 L 40,250 Q 6,250 6,216 L 6,40 Q 6,6 40,6 Z" fill="#2A2230" stroke="#C9A566" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 92,58 L 164,58 L 150,92 L 106,92 Z" fill="#A0703F" stroke="#5A3A1C" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 70,92 L 186,92 Q 214,150 206,196 Q 200,224 170,224 L 86,224 Q 56,224 50,196 Q 42,150 70,92 Z" fill="#B9844F" stroke="#5A3A1C" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 98,92 L 158,92" fill="none" stroke="#FFD36B" stroke-width="10" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 96,130 L 124,130 L 124,158 L 96,158 Z M 132,130 L 160,130 L 160,158 L 132,158 Z M 96,166 L 124,166 L 124,194 L 96,194 Z M 132,166 L 160,166 L 160,194 L 132,194 Z" fill="#E9C38F" stroke="#5A3A1C" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 214,96 L 232,116" fill="none" stroke="#F0D49A" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>
+  <path d="M 170,76 C 170,61.6 181.6,50 196,50 C 210.4,50 222,61.6 222,76 C 222,90.4 210.4,102 196,102 C 181.6,102 170,90.4 170,76 Z" fill="#9BD4F0" stroke="#F0D49A" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

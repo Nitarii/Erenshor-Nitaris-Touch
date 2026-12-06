@@ -1,0 +1,26 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.0.0/better-inventory-1.0.0.zip",
+  "sha256": "0cb5109aeec1e5e2c310b6743b0058abe24c19cc88431fa107d2741fb0fd0012",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterInventory"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Première version. Les cases ajoutées au sac sont enregistrées à part : la sauvegarde du jeu reste compatible si le mod est retiré.",
+    "en": "First release. The added bag slots are saved separately, so the game's save stays compatible if the mod is removed."
+  }
+}
