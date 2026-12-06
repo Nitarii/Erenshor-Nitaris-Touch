@@ -679,6 +679,32 @@
             "fr": "Première version. Mode édition de l'interface du jeu (ou Ctrl+Maj+L) pour déplacer et redimensionner les cadres, Ctrl+Maj+D pour le compteur de dégâts.",
             "en": "First release. The game's UI edit mode (or Ctrl+Shift+L) moves and resizes the frames, Ctrl+Shift+D toggles the damage meter."
           }
+        },
+        {
+          "version": "1.0.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.0.1/better-ui-1.0.1.zip",
+          "sha256": "34cc5f2a91dccbade5d147a284b94a767fafc662dc196a653b06348fbb49bc8e",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Barres de groupe façon WoW (couleur de classe, vie dans la barre, mana, cible en blanc), alliés hors de portée de vos soins estompés, barres de chaque membre déplaçables et redimensionnables séparément (réglage UnlockMembers, le désactiver les regroupe), Échap quitte le mode d’édition, boutons ↺ éloignés de l’angle de redimensionnement, commandes de groupe presque invisibles sans la souris.",
+            "en": "WoW-style group bars (class colours, health inside the bar, mana, white border on the target), allies out of your healing range faded, each member's bar can be moved and resized on its own (UnlockMembers setting; turning it off regroups them), Escape leaves the edit mode, reset buttons moved away from the resize corner, group commands almost invisible without the mouse."
+          }
         }
       ]
     }
