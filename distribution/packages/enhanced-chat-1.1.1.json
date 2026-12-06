@@ -1,0 +1,27 @@
+{
+  "version": "1.1.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.1.1/enhanced-chat-1.1.1.zip",
+  "sha256": "15426af479c41b27ae9dee69261ca2846e8a419f95121ccb4fe7d0c60cbcade5",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "La barre sombre du chat et de la fenêtre de combat devient presque transparente quand la souris n'est pas dessus.",
+    "en": "The dark bar of the chat and combat windows turns nearly transparent while the pointer is away."
+  }
+}

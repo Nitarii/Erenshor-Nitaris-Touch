@@ -1,0 +1,26 @@
+{
+  "version": "1.0.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.0.2/better-ui-1.0.2.zip",
+  "sha256": "d1243f9df568ad38c3c841f69e76f344e079b53690546fe740067d3f81ffdc33",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "La minimap et les boutons de menu restent à l'écran en 4K et quand la taille de l'interface change.",
+    "en": "The minimap and menu buttons stay on screen at 4K and when the UI scale changes."
+  }
+}
