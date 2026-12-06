@@ -1,0 +1,31 @@
+{
+  "version": "1.0.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.1/quest-helper-1.0.1.zip",
+  "sha256": "af230e4de82b81fc36492322c72ec4b1b64264272056169c8a03f2c2d2480640",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Corrige l’arrêt de tous les mods à la connexion depuis le retrait d’Adventure Guide : Quest Helper, Better UI, Better Map, Better Inventory et les autres restaient chargés mais ne faisaient plus rien en jeu. Adventure Guide protégeait sans le dire l’objet qui fait tourner les mods ; Quest Helper le fait maintenant.",
+    "en": "Fixes every mod stopping at login since Adventure Guide was removed: Quest Helper, Better UI, Better Map, Better Inventory and the others stayed loaded but did nothing in game. Adventure Guide silently protected the object that runs the mods; Quest Helper does it now."
+  }
+}
