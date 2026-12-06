@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.16 · Passage à Quest Helper en un clic
+
+- Un mod retiré du catalogue n’affiche plus « Incompatibilité ». ENT indique **Remplacé par Quest Helper** pour Adventure Guide et Quest Item Advisor, ou « Retiré du catalogue » pour un autre mod. Il reste utilisable, désactivable et désinstallable.
+- **Télécharger** Quest Helper n’est plus bloqué quand ces anciens mods sont installés. Après confirmation, ENT les désinstalle et installe Quest Helper dans la même opération, en gardant leurs réglages. Si le téléchargement échoue, rien n’est retiré.
+
 ## 0.1.15 · Quest Helper remplace Adventure Guide et Quest Item Advisor
 
 - **ENT – Quest Helper 1.0.0** rejoint le catalogue :

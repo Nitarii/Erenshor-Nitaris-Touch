@@ -66,11 +66,35 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         {
             var loader = game.Loader();
             if (receipt.Packages.ContainsKey(Catalog.LoaderId)) loader = null;
-            new Plan(catalog, game, receipt, loader, external, experimental).Resolve([component.Id], upgrade: true);
+            var planned = Without(receipt, Replaced([component.Id], receipt));
+            new Plan(catalog, game, planned, loader, external, experimental).Resolve([component.Id], upgrade: true);
             return null;
         }
         catch (InvalidOperationException ex) { return ex.Message; }
     }
+
+    /// <summary>An installed mod that is no longer in the catalog (ENT keeps showing it from the receipt).</summary>
+    public bool Retired(string id) => id != Catalog.LoaderId && !catalog.Components.Any(c => c.Id == id);
+
+    /// <summary>The catalog mod whose releases list a retired mod in their conflicts: it takes that mod's place.</summary>
+    public Component? Replacement(string id) => catalog.Components.FirstOrDefault(c => c.Kind == "mod" &&
+        c.Releases.Any(r => r.Conflicts.Contains(id, StringComparer.OrdinalIgnoreCase)));
+
+    /// <summary>
+    /// Installed retired mods that the given catalog mods replace. Installing them removes these in the same
+    /// transaction, so nothing is lost if the download fails; their settings files are kept.
+    /// </summary>
+    public string[] Replaced(IEnumerable<string> ids, Receipt receipt)
+    {
+        var wanted = ids.ToHashSet(StringComparer.Ordinal);
+        var conflicts = catalog.Components.Where(c => wanted.Contains(c.Id)).SelectMany(c => c.Releases)
+            .SelectMany(r => r.Conflicts).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return receipt.Packages.Keys.Where(id => Retired(id) && conflicts.Contains(id)).ToArray();
+    }
+
+    private static Receipt Without(Receipt receipt, string[] ids) => ids.Length == 0 ? receipt :
+        new(receipt.Packages.Where(p => !ids.Contains(p.Key, StringComparer.Ordinal))
+            .ToDictionary(p => p.Key, p => p.Value, StringComparer.Ordinal));
 
     public async Task Install(IEnumerable<string> ids, bool upgrade, string? rollback,
         IProgress<ProgressInfo>? progress, CancellationToken token)
@@ -81,12 +105,22 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         var external = External(receipt);
         var loader = game.Loader();
         string? borrowed = receipt.Packages.ContainsKey(Catalog.LoaderId) ? null : loader;
-        var selections = new Plan(catalog, game, receipt, borrowed, external, experimental).Resolve(ids, upgrade, rollback);
+        var requested = ids.ToArray();
+        var retiring = Replaced(requested, receipt);
+        var selections = new Plan(catalog, game, Without(receipt, retiring), borrowed, external, experimental)
+            .Resolve(requested, upgrade, rollback);
         var changes = new List<Mutation>();
         var verification = new List<OwnedFile>();
         string stage = CreateStage();
         try
         {
+            foreach (var id in retiring)
+            {
+                var gone = receipt.Packages[id];
+                foreach (var file in gone.Files) RemoveOwned(file, changes);
+                RemoveArchives(id, [], Known(id, gone), changes);
+                receipt.Packages.Remove(id);
+            }
             foreach (var (id, release) in selections)
             {
                 var old = receipt.Packages.GetValueOrDefault(id);

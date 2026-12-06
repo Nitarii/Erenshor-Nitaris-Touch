@@ -1,4 +1,8 @@
 {
+  "0.1.16": {
+    "fr": "Adventure Guide et Quest Item Advisor affichent « Remplacé par Quest Helper » au lieu d’une incompatibilité. Télécharger Quest Helper les désinstalle et l’installe en une seule opération, en gardant leurs réglages.",
+    "en": "Adventure Guide and Quest Item Advisor show “Replaced by Quest Helper” instead of an incompatibility. Downloading Quest Helper uninstalls them and installs it in one operation, keeping their settings."
+  },
   "0.1.15": {
     "fr": "Quest Helper rejoint le catalogue et remplace Adventure Guide et Quest Item Advisor : guide des quêtes, sources des objets dans leur infobulle, flèche de navigation, marqueurs et traceur. Les mods déjà installés restent affichés et se désinstallent comme avant.",
     "en": "Quest Helper joins the catalog and replaces Adventure Guide and Quest Item Advisor: quest guide, item sources in tooltips, navigation arrow, markers and tracker. Mods already installed stay listed and uninstall as before."

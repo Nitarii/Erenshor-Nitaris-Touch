@@ -1,5 +1,17 @@
 # Validation d’ENT
 
+## ENT 0.1.16 · remplacement des mods retirés
+
+Vérifications effectuées le 6 décembre 2026.
+
+- **Tests d’intégration.** Les tests ENT passent. Nouveaux tests :
+  - un mod installé puis retiré du catalogue est reconnu comme remplacé par le mod du catalogue qui le cite dans ses conflits ;
+  - ce mod de remplacement n’est plus signalé incompatible ;
+  - un téléchargement corrompu laisse l’ancien mod en place ;
+  - l’installation réussie retire l’ancien mod (fichiers et reçu) et installe le nouveau dans la même transaction.
+- **Origine.** Capture d’ENT 0.1.15 envoyée par Nitari : Quest Item Advisor et Adventure Guide étaient affichés « Incompatibilité », car le résolveur refuse un composant absent du catalogue. Quest Helper était bloqué par son conflit avec eux.
+- **Non testé.** L’affichage de la fenêtre avec ces mods installés n’a pas été capturé dans une copie de test.
+
 ## ENT 0.1.15 · Quest Helper 1.0.0 · retrait d’Adventure Guide et de Quest Item Advisor
 
 Vérifications effectuées le 6 décembre 2026.

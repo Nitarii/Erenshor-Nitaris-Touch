@@ -293,14 +293,21 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 var versions = component.Releases.OrderByDescending(r => Versions.Parse(r.Version)).ToArray();
                 var available = versions.FirstOrDefault(r => selectedGame is not null && r.Supports(selectedGame, experimental: true));
                 var installed = inventory.Packages.GetValueOrDefault(component.Id);
+                // A mod that left the catalog stays listed while installed; it can only be disabled or removed.
+                bool retired = installed is not null && !currentCatalog.Components.Any(c => c.Id == component.Id);
+                if (retired) available = null;
                 var issue = selectedGame is not null && available is not null ?
                     Engine(selectedGame).Incompatibility(component, available, inventory, detected) : null;
+                var replacement = retired ? currentCatalog.Components.FirstOrDefault(c => c.Kind == "mod" &&
+                    c.Releases.Any(r => r.Conflicts.Contains(component.Id, StringComparer.OrdinalIgnoreCase))) : null;
 
                 string version = installed is not null ?
                     installed.Release.Version + (available is not null &&
                         Versions.Parse(available.Version) > Versions.Parse(installed.Release.Version) ? $" → {available.Version}" : "") :
                     (available ?? versions.FirstOrDefault())?.Version ?? "—";
-                string status = issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
+                string status = replacement is not null ? L($"Remplacé par {ShortName(replacement)}", $"Replaced by {ShortName(replacement)}") :
+                    retired ? L("Retiré du catalogue", "No longer in the catalog") :
+                    issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
                     installed is not null ? (installed.Enabled ? L("Activé", "Enabled") : L("Désactivé", "Disabled")) :
                     available is not null ? L("Disponible", "Available") :
                     selectedGame is null ? L("Choisir le jeu", "Select game") :
@@ -448,7 +455,24 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (operation is not null || initializing || game is not { } target ||
             ((Button)sender).Tag is not ModRow row) return;
         if (row.Installed is not null) await Uninstall(target, row.Component.Id);
-        else if (row.CanSelect) await InstallIds([row.Component.Id], upgrade: true);
+        else if (row.CanSelect && ConfirmReplacing(row)) await InstallIds([row.Component.Id], upgrade: true);
+    }
+
+    private static string ShortName(Component component) =>
+        component.Name.StartsWith("ENT – ", StringComparison.Ordinal) ? component.Name["ENT – ".Length..] : component.Name;
+
+    /// <summary>Installed mods that left the catalog and that this mod takes the place of.</summary>
+    private string[] ReplacedNames(ModRow row) => game is { } selected ?
+        Engine(selected).Replaced([row.Component.Id], receipt)
+            .Select(id => receipt.Packages.TryGetValue(id, out var p) ? p.Component.Name : id).ToArray() : [];
+
+    private bool ConfirmReplacing(ModRow row)
+    {
+        var names = ReplacedNames(row);
+        if (names.Length == 0) return true;
+        string list = string.Join(", ", names);
+        return Confirm(L($"{row.Name} remplace {list}, qui ne sont plus au catalogue. Ils seront désinstallés pendant l’installation, et leurs réglages seront conservés. Continuer ?",
+            $"{row.Name} replaces {list}, which are no longer in the catalog. They will be uninstalled during the installation; their settings are kept. Continue?")) == MessageBoxResult.Yes;
     }
 
     private async void ToggleMod(object sender, RoutedEventArgs e)
@@ -595,6 +619,19 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             string? issue = Engine(selected).Incompatibility(row.Component, available, receipt, external);
             if (issue is not null) AddText(body, issue, "Error");
         }
+        if (row.Installed is not null && !catalog.Components.Any(c => c.Id == row.Component.Id))
+        {
+            var replacement = catalog.Components.FirstOrDefault(c => c.Kind == "mod" &&
+                c.Releases.Any(r => r.Conflicts.Contains(row.Component.Id, StringComparer.OrdinalIgnoreCase)));
+            AddText(body, replacement is null
+                ? L("Ce mod n’est plus au catalogue. Il reste utilisable et peut être désinstallé.",
+                    "This mod is no longer in the catalog. It still works and can be uninstalled.")
+                : L($"Ce mod n’est plus au catalogue : {replacement.Name} le remplace. Installer {ShortName(replacement)} le désinstalle automatiquement, en conservant ses réglages.",
+                    $"This mod is no longer in the catalog: {replacement.Name} replaces it. Installing {ShortName(replacement)} uninstalls it automatically and keeps its settings."));
+        }
+        if (row.Installed is null && ReplacedNames(row) is { Length: > 0 } replacedNames)
+            AddText(body, L($"Remplace {string.Join(", ", replacedNames)}, qui seront désinstallés pendant l’installation (réglages conservés).",
+                $"Replaces {string.Join(", ", replacedNames)}, which will be uninstalled during the installation (settings kept)."));
         if (game is { } owner && row.Installed is { } settingsOwner && AddSettings(body, owner, settingsOwner))
         {
             dialog.Width = 640;
@@ -631,7 +668,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         string id = row.Component.Id;
         switch (action)
         {
-            case "install": await InstallIds([id], upgrade: true); break;
+            case "install": if (ConfirmReplacing(row)) await InstallIds([id], upgrade: true); break;
             case "toggle": await Run((progress, token) =>
             {
                 Engine(target).Toggle(id, progress, token);

@@ -377,6 +377,31 @@ try
     Check(Storage.IsEntConfig(Storage.LegacyAdventureGuideConfig) && !Storage.IsEntConfig("other.cfg"),
         "settings of a former Adventure Guide install stay removable");
 
+    // A mod that left the catalog is replaced by the catalog mod that lists it in its conflicts, in one transaction.
+    var loaderRange = new Requirement[] { new("bepinex", "5.4.23", "6.0.0") };
+    var oldGuide = mod with { Id = "old-guide", Releases = [Publish("old-guide", "1.0.0", "Core", coreDll, loaderRange)] };
+    var newRelease = Publish("new-guide", "1.0.0", "Core", coreDll, loaderRange) with { Conflicts = ["old-guide"] };
+    var newGuide = mod with { Id = "new-guide", Releases = [newRelease] };
+    var replaceGame = NewGame(scratch, "replace");
+    await new Installation(replaceGame, catalog with { Components = [runtime, oldGuide] }, downloads, true)
+        .Install(["old-guide"], false, null, null, token);
+    string oldDll = At(replaceGame, $"{Game.PluginRoot}/old-guide/Core.dll");
+    var successor = new Installation(replaceGame, catalog with { Components = [runtime, newGuide] }, downloads, true);
+    var installedNow = successor.Inspect();
+    Check(File.Exists(oldDll) && successor.Retired("old-guide") && successor.Replacement("old-guide")?.Id == "new-guide" &&
+        successor.Replaced(["new-guide"], installedNow).SequenceEqual(["old-guide"]) &&
+        successor.Incompatibility(newGuide, newRelease, installedNow, []) is null,
+        "a retired mod is replaced by the catalog mod that conflicts with it");
+    var corrupt = newRelease with { Version = "1.0.1", Sha256 = new string('0', 64) };
+    await Expect<Exception>(() => new Installation(replaceGame, catalog with
+        { Components = [runtime, newGuide with { Releases = [corrupt] }] }, downloads, true).Install(["new-guide"], false, null, null, token),
+        "failed replacement download");
+    Check(File.Exists(oldDll) && successor.Inspect().Packages.ContainsKey("old-guide"), "a failed replacement keeps the retired mod");
+    await successor.Install(["new-guide"], false, null, null, token);
+    var replacedNow = successor.Inspect().Packages;
+    Check(!replacedNow.ContainsKey("old-guide") && !File.Exists(oldDll) && replacedNow.ContainsKey("new-guide") &&
+        File.Exists(At(replaceGame, $"{Game.PluginRoot}/new-guide/Core.dll")), "installing the replacement removes the retired mod");
+
     Console.WriteLine("All ENT integration checks passed.");
 
     Release Publish(string id, string version, string assembly, byte[] binary, Requirement[] dependencies,
