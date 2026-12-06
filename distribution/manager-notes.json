@@ -1,4 +1,8 @@
 {
+  "0.1.17": {
+    "fr": "Corrige l’arrêt de tous les mods après la connexion : ENT active le réglage BepInEx qui garde les mods actifs, à l’installation et à chaque démarrage. Seule cette ligne de BepInEx.cfg est modifiée.",
+    "en": "Fixes every mod stopping after login: ENT turns on the BepInEx setting that keeps mods running, on install and at every start. Only that line of BepInEx.cfg changes."
+  },
   "0.1.16": {
     "fr": "Adventure Guide et Quest Item Advisor affichent « Remplacé par Quest Helper » au lieu d’une incompatibilité. Télécharger Quest Helper les désinstalle et l’installe en une seule opération, en gardant leurs réglages.",
     "en": "Adventure Guide and Quest Item Advisor show “Replaced by Quest Helper” instead of an incompatibility. Downloading Quest Helper uninstalls them and installs it in one operation, keeping their settings."

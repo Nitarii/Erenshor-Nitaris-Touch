@@ -181,6 +181,8 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             foreach (var id in selections.Keys)
                 if (id != Catalog.LoaderId && receipt.Packages.TryGetValue(id, out var current))
                     RemoveArchives(id, KeptVersions(current), Known(id, current), changes);
+            if (receipt.Packages.Values.Any(p => p.Component.Kind == "mod" && p.Enabled))
+                ProtectLoader(changes, stage);
             if (changes.Count != 0 || verification.Count != 0)
                 Save(receipt, changes, stage, () =>
                 {
@@ -199,16 +201,41 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
     }
 
     /// <summary>
-    /// Startup housekeeping: finishes an interrupted transaction, removes empty ENT folders and drops
-    /// cached downloads that are no longer needed.
+    /// Startup housekeeping: finishes an interrupted transaction, turns on the BepInEx setting the mods need,
+    /// removes empty ENT folders and drops cached downloads that are no longer needed.
     /// </summary>
     public void Maintain()
     {
         using var gate = transaction.Lock();
         transaction.Recover();
         var receipt = Inspect();
+        if (receipt.Packages.Values.Any(p => p.Component.Kind == "mod" && p.Enabled) && game.Loader() is not null)
+        {
+            var changes = new List<Mutation>();
+            string stage = CreateStage();
+            try
+            {
+                ProtectLoader(changes, stage);
+                transaction.Commit(changes, () => { }, null, CancellationToken.None);
+            }
+            finally { DropStage(stage); }
+        }
         Tidy();
         downloads.Prune(Needed(receipt));
+    }
+
+    /// <summary>
+    /// Queues <c>[Chainloader] HideManagerGameObject = true</c> in BepInEx.cfg (see <see cref="LoaderSettings"/>),
+    /// changing only that line, or creating the file BepInEx then completes on its first start.
+    /// </summary>
+    private void ProtectLoader(List<Mutation> changes, string stage)
+    {
+        string path = transaction.FileAt(Game.LoaderConfig);
+        var before = File.Exists(path) ? File.ReadAllBytes(path) : null;
+        if (LoaderSettings.Protected(before) is not { } updated) return;
+        string staged = Storage.SafePath(stage, "BepInEx.cfg");
+        File.WriteAllBytes(staged, updated);
+        changes.Add(new(Game.LoaderConfig, staged, before is null ? null : Storage.Digest(path), Storage.Digest(staged)));
     }
 
     private static IEnumerable<string> Needed(Receipt receipt) =>
@@ -309,6 +336,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                 files.Add(new(relative, file.Sha256));
             }
             receipt.Packages[id] = old with { Enabled = !old.Enabled, Files = files.ToArray() };
+            if (!old.Enabled) ProtectLoader(changes, stage);
             Save(receipt, changes, stage, () => { }, progress, token);
             Tidy();
         }

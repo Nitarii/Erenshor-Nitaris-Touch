@@ -12,6 +12,7 @@ public record Game(string Root, string? Build, string Unity)
     public const string DownloadRoot = "ENT";
     public const string PluginRoot = "BepInEx/plugins/ENT";
     public const string DisabledRoot = ".ent/disabled";
+    public const string LoaderConfig = "BepInEx/config/BepInEx.cfg";
 
     public static Game Open(string path)
     {

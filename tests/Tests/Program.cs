@@ -243,8 +243,34 @@ try
     Check(game.Loader() == bep.Version && engine.Inspect().Packages.Count == 2, "clean install + Harmony, ownership");
     Check(File.Exists(At(game, "BepInEx/core/0Harmony.dll")), "HarmonyX supplied by BepInEx");
     Check(http.Requests == 2, "only required packages downloaded");
+    string loaderConfig = At(game, Game.LoaderConfig);
+    Check(File.Exists(loaderConfig) && LoaderSettings.Protected(File.ReadAllText(loaderConfig)) is null,
+        "install keeps the mods alive after the first scene (HideManagerGameObject)");
     await engine.Install(["mod"], true, null, null, token);
     Check(http.Requests == 2, "idempotent install");
+
+    // The setting is the only line ENT touches in BepInEx.cfg.
+    const string bepCfg = "[Caching]\r\n\r\nEnableAssemblyCache = true\r\n\r\n[Chainloader]\r\n\r\n## Hide\r\n# Setting type: Boolean\r\n" +
+        "HideManagerGameObject = false\r\n\r\n[Logging]\r\n\r\nHideManagerGameObject = false\r\n";
+    Check(LoaderSettings.Protected(bepCfg) == bepCfg.Replace("HideManagerGameObject = false\r\n\r\n[Logging]",
+        "HideManagerGameObject = true\r\n\r\n[Logging]"), "BepInEx.cfg: only the Chainloader line changes");
+    Check(LoaderSettings.Protected(LoaderSettings.Protected(bepCfg)) is null, "BepInEx.cfg: already on is left alone");
+    var noKey = LoaderSettings.Protected("[Chainloader]\n\nLogConsoleToUnityLog = false\n[Logging]\nX = 1\n")!;
+    Check(noKey.Contains("[Chainloader]\n\n## Set by ENT") && noKey.Contains("HideManagerGameObject = true\n\nLogConsoleToUnityLog = false") &&
+        !noKey.Contains('\r'), "BepInEx.cfg: missing setting added under its section, line endings kept");
+    var noSection = LoaderSettings.Protected("[Logging]\r\nX = 1")!;
+    Check(noSection.StartsWith("[Logging]\r\nX = 1\r\n\r\n[Chainloader]\r\n") && noSection.EndsWith("HideManagerGameObject = true\r\n"),
+        "BepInEx.cfg: missing section appended");
+    byte[] withBom = [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes("[Chainloader]\r\nHideManagerGameObject = False\r\n")];
+    var bomResult = LoaderSettings.Protected(withBom);
+    Check(bomResult is [0xEF, 0xBB, 0xBF, ..] && System.Text.Encoding.UTF8.GetString(bomResult[3..]) ==
+        "[Chainloader]\r\nHideManagerGameObject = true\r\n", "BepInEx.cfg: encoding kept");
+
+    // Existing installs are repaired when ENT starts.
+    File.WriteAllText(loaderConfig, bepCfg);
+    engine.Maintain();
+    Check(File.ReadAllText(loaderConfig) == LoaderSettings.Protected(bepCfg) && !Directory.Exists(At(game, ".ent/pending")),
+        "ENT start turns the setting on in an existing install");
     string config = At(game, "BepInEx/config/nitari.ent.test.cfg");
     Directory.CreateDirectory(Path.GetDirectoryName(config)!);
     File.WriteAllText(config, "player setting");
@@ -311,6 +337,8 @@ try
     var borrowed = new Installation(preexisting, catalog, downloads, false);
     await borrowed.Install(["mod"], false, null, null, token);
     Check(!borrowed.Inspect().Packages.ContainsKey(Catalog.LoaderId), "complete external loader reused");
+    Check(LoaderSettings.Protected(File.ReadAllText(At(preexisting, Game.LoaderConfig))) is null,
+        "the setting is also turned on with an external BepInEx");
     borrowed.Uninstall(null, false, null, token);
     Check(preexisting.Loader() == bep.Version, "full uninstall preserves external loader");
 

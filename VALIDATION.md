@@ -1,5 +1,25 @@
 # Validation d’ENT
 
+## ENT 0.1.17 · mods actifs après la connexion · tests isolés des sauvegardes
+
+Vérifications effectuées le 6 décembre 2026.
+
+- **Origine.** Signalé par Nitari : après relance du jeu, les mods ne faisaient plus rien. Le point d’entrée par défaut de BepInEx 5.4.23 (`UnityEngine.CoreModule.dll / Application / .cctor`) crée les mods avant la première scène. Leur objet commun n’appartient à aucune scène, et Unity le libère avec les ressources inutilisées au chargement de l’écran de connexion. Les patchs Harmony continuent de fonctionner, mais pas les Update. Adventure Guide (`hideFlags = HideAndDontSave`) protégeait cet objet pour tous les mods. Les anciens tests en jeu utilisaient un autre point d’entrée (`MainMenu.Start`), qui cachait le problème.
+- **Tests d’intégration.** Les tests ENT passent. Nouveaux tests :
+  - le réglage est actif après une installation propre ;
+  - il est aussi actif avec un BepInEx externe ;
+  - un `BepInEx.cfg` existant réglé à `false` est corrigé au démarrage d’ENT (`Maintain`) ;
+  - seule la ligne de la section `[Chainloader]` change ; le même nom de clé dans une autre section n’est pas touché ;
+  - une section ou une clé manquante est ajoutée ;
+  - le BOM et les fins de ligne CRLF ou LF sont conservés ;
+  - un fichier déjà correct n’est pas réécrit.
+- **Preuve en jeu.** Copie isolée sur Steam 27151748, sans rendu graphique, app id 480, succès bloqués, avec le point d’entrée par défaut, Quest Helper compilé **sans** sa propre protection et les 7 autres mods du catalogue :
+  - avec le réglage d’ENT, les 9 plugins tournent encore après le chargement des zones, `RESULT: PASS` ;
+  - sans le réglage, les 9 plugins sont arrêtés, `RESULT: FAIL (10)` : c’est le problème signalé.
+
+  Quest Helper 1.0.1 normal : `RESULT: PASS` seul (104 µs par image) et avec la suite (102 µs).
+- **Sauvegardes.** Les anciennes copies de test partageaient `AppData\LocalLow\Burgee Media\Erenshor` avec le jeu du joueur, et un test a réécrit un personnage. `scripts/new-test-game.ps1` donne maintenant à chaque copie son propre `globalgamemanagers`, avec l’éditeur renommé `ENTSmokeTest`. Ses sauvegardes vont dans `LocalLow\ENTSmokeTest` et ses PlayerPrefs dans `HKCU\Software\ENTSmokeTest`. Le plugin de test s’arrête si le chemin des sauvegardes contient encore « Burgee Media ». Pendant les quatre lancements de vérification : 0 fichier modifié dans les sauvegardes du joueur, registre du jeu inchangé.
+
 ## ENT 0.1.16 · remplacement des mods retirés
 
 Vérifications effectuées le 6 décembre 2026.

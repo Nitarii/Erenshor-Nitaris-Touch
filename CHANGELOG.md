@@ -1,5 +1,15 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.17 · Les mods restent actifs après la connexion
+
+- ENT active le réglage BepInEx `[Chainloader] HideManagerGameObject = true` dans `BepInEx/config/BepInEx.cfg` :
+  - à chaque installation ou activation d’un mod ;
+  - au démarrage d’ENT, pour les installations existantes ;
+  - y compris quand BepInEx a été installé sans ENT.
+
+  Sans ce réglage, BepInEx crée les mods avant la première scène du jeu. L’objet qui les fait tourner était alors effacé au chargement de l’écran de connexion : tous les mods restaient chargés mais ne faisaient plus rien. Adventure Guide masquait ce problème, qui est apparu à son retrait. Seule cette ligne du fichier est modifiée ; le reste, l’encodage et les fins de ligne sont conservés.
+- Les tests en jeu utilisent une copie du jeu avec son propre dossier de sauvegardes. Ils ne peuvent plus modifier les personnages du joueur.
+
 ## 0.1.16 · Passage à Quest Helper en un clic
 
 - Un mod retiré du catalogue n’affiche plus « Incompatibilité ». ENT indique **Remplacé par Quest Helper** pour Adventure Guide et Quest Item Advisor, ou « Retiré du catalogue » pour un autre mod. Il reste utilisable, désactivable et désinstallable.
