@@ -135,7 +135,9 @@ $catalog | ConvertTo-Json -Depth 20 | Set-Content -LiteralPath $catalogPath -Enc
 if ($Logo) {
     $bytes = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $Logo).Path)
     if ($bytes.Length -lt 24 -or [Convert]::ToHexString($bytes[0..7]) -ne '89504E470D0A1A0A') { throw 'Le logo doit être un PNG / The logo must be a PNG.' }
-    Copy-Item -LiteralPath $Logo -Destination (Join-Path $root "site/assets/logos/$Id.png") -Force
+    $target = Join-Path $root "site/assets/logos/$Id.png"
+    # The logo may already be in place (built by scripts/build-logos.ps1).
+    if ((Resolve-Path -LiteralPath $Logo).Path -ne [IO.Path]::GetFullPath($target)) { Copy-Item -LiteralPath $Logo -Destination $target -Force }
 }
 
 # 5. Same validation as ENT, then a package check.

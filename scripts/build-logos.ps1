@@ -1,5 +1,7 @@
 # Source des logos de mods : écrit un SVG (site) et un PNG 256 px (ENT.exe) par mod.
 # Les tracés n'utilisent que la syntaxe commune à SVG et WPF (M, L, Q, C, Z).
+# -Only better-ui : ne régénère que ces logos.
+param([string[]] $Only)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName PresentationCore, WindowsBase
 $output = Join-Path (Split-Path $PSScriptRoot) 'site/assets/logos'
@@ -32,6 +34,14 @@ $logos = @{
         (New-Layer 'M 176,170 C 152,138 144,122 144,100 C 144,80 158,64 176,64 C 194,64 208,80 208,100 C 208,122 200,138 176,170 Z' '#E0574A' '#1D3340' 7)
         (New-Layer 'M 164,100 C 164,93.4 169.4,88 176,88 C 182.6,88 188,93.4 188,100 C 188,106.6 182.6,112 176,112 C 169.4,112 164,106.6 164,100 Z' '#FFE7B0')
     ) }
+    'better-ui' = @{ back = '#1C2433'; layers = @(
+        (New-Layer 'M 42,46 L 214,46 Q 226,46 226,58 L 226,122 Q 226,134 214,134 L 42,134 Q 30,134 30,122 L 30,58 Q 30,46 42,46 Z' '#2C3A4E' '#C9A566' 6)
+        (New-Layer 'M 50,66 L 206,66 L 206,94 L 50,94 Z' '#4CC864')
+        (New-Layer 'M 50,104 L 168,104 L 168,116 L 50,116 Z' '#3A7BFF')
+        (New-Layer 'M 40,160 L 84,160 L 84,204 L 40,204 Z M 106,160 L 150,160 L 150,204 L 106,204 Z M 172,160 L 216,160 L 216,204 L 172,204 Z' '#E9C38F' '#6B4A26' 6)
+        (New-Layer 'M 70,170 L 76,170 M 136,170 L 142,170' 'none' '#FFFFFF' 8)
+        (New-Layer 'M 202,170 L 208,170' 'none' '#FF5A4A' 8)
+    ) }
     'community-patch' = @{ back = '#2B2238'; layers = @(
         (New-Layer 'M 44.2,172.2 L 172.2,44.2 Q 211.8,44.2 211.8,83.8 L 83.8,211.8 Q 44.2,211.8 44.2,172.2 Z' '#E9C38F' '#6B4A26' 6)
         (New-Layer 'M 160.5,123.7 L 132.3,95.5 L 95.5,132.3 L 123.7,160.5 Z' '#F7E6C4' '#B58C55' 4)
@@ -48,6 +58,7 @@ $brush = { param($color) if ($color -eq 'none') { $null } else { [Windows.Media.
 $frame = 'M 40,6 L 216,6 Q 250,6 250,40 L 250,216 Q 250,250 216,250 L 40,250 Q 6,250 6,216 L 6,40 Q 6,6 40,6 Z'
 
 foreach ($id in $logos.Keys) {
+    if ($Only -and $id -notin $Only) { continue }
     $layers = @((New-Layer $frame $logos[$id].back '#C9A566' 8)) + $logos[$id].layers
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">' + "`n"
     $visual = [Windows.Media.DrawingVisual]::new()

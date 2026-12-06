@@ -640,6 +640,47 @@
           }
         }
       ]
+    },
+    {
+      "id": "better-ui",
+      "name": "ENT – Better UI",
+      "author": "Nitari",
+      "icon": "puzzle",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Interface moderne façon WoW : horloge, cadre du joueur, barre d'incantation, touches et portée sur la barre, compteur de dégâts, minicarte et menus rangés, tout déplaçable et redimensionnable.",
+        "en": "Modern WoW-style interface: clock, player frame, cast bar, keys and range on the hotbar, damage meter, tidier minimap and menus, everything movable and resizable."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.0.0/better-ui-1.0.0.zip",
+          "sha256": "85716c78b9136846788f53b6902f9538e36c189b7c86433bc0327851c041a979",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Première version. Mode édition de l'interface du jeu (ou Ctrl+Maj+L) pour déplacer et redimensionner les cadres, Ctrl+Maj+D pour le compteur de dégâts.",
+            "en": "First release. The game's UI edit mode (or Ctrl+Shift+L) moves and resizes the frames, Ctrl+Shift+D toggles the damage meter."
+          }
+        }
+      ]
     }
   ]
 }
