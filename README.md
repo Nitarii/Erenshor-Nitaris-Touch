@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.13** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
+**ENT Mod Manager 0.1.14** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -14,6 +14,8 @@ ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `E
 ## Mettre à jour les mods
 
 Quand un mod installé a une nouvelle version compatible, sa ligne affiche `1.0.0 → 1.0.1` et un bouton doré **Mettre à jour** pour ce mod seul. **Tout mettre à jour (N)**, en bas de la fenêtre, installe en une fois les N mises à jour disponibles, BepInEx compris s’il est géré par ENT. Ce bouton est grisé quand tout est à jour. L’état activé ou désactivé de chaque mod est conservé, et **Restaurer** dans **Détails** revient à la version précédente.
+
+**Réglages des mods.** Dans **Détails**, la section **Réglages** affiche les réglages BepInEx du mod : une case à cocher par option activable (par exemple chaque correctif du Community Patch), une liste pour les valeurs imposées, un champ sinon, avec la description et la valeur par défaut. **Enregistrer les réglages** ne réécrit que les valeurs modifiées dans `BepInEx/config`, et refuse une valeur hors limites. Les changements s’appliquent au prochain lancement du jeu. Un mod crée son fichier de réglages au premier lancement du jeu avec lui.
 
 ## Mettre à jour ENT
 

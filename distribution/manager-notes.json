@@ -1,4 +1,8 @@
 {
+  "0.1.14": {
+    "fr": "Les réglages de chaque mod se modifient dans Détails : une case à cocher par option, par exemple pour activer ou désactiver chaque correctif du Community Patch. Les changements s’appliquent au prochain lancement du jeu.",
+    "en": "Each mod’s settings can be changed in Details: a check box per option, for example to turn each Community Patch fix on or off. Changes apply the next time the game starts."
+  },
   "0.1.13": {
     "fr": "Les nouveaux mods et leurs logos s’affichent depuis le catalogue en ligne, sans attendre une nouvelle version d’ENT. Chaque mod se télécharge depuis sa release GitHub, avec vérification du SHA-256.",
     "en": "New mods and their logos appear from the online catalog without waiting for a new ENT version. Each mod downloads from its GitHub release, with SHA-256 verification."

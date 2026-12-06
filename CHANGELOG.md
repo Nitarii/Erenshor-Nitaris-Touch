@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.14 · Réglages des mods dans ENT
+
+- **Détails** affiche une section **Réglages** pour chaque mod installé qui a un fichier de réglages BepInEx : case à cocher pour les options activables, liste pour les valeurs imposées, champ texte sinon, avec la description, les limites et la valeur par défaut. ENT trouve le fichier par l’identifiant `[BepInPlugin]` lu dans les DLL du mod, sans charger le mod.
+- **Enregistrer les réglages** ne réécrit que les lignes modifiées et conserve l’encodage, les fins de ligne et les valeurs que le jeu a pu enregistrer entre-temps. Une valeur hors limites ou inconnue est refusée. **Valeurs par défaut** et **Ouvrir le fichier** complètent la section.
+- **Community Patch 1.0.1** rejoint le catalogue : correctifs du jeu de base, chacun activable dans **Détails**. Premier correctif : un personnage ne sort plus de la guilde qu’il a créée au lancement du jeu.
+
 ## 0.1.13 · Nouveaux mods sans nouvelle version d’ENT
 
 - ENT ne contient plus de liste de mods : il affiche tout mod ajouté au catalogue en ligne, avec son logo téléchargé depuis le site (`assets/logos/<id>.png`). Ajouter un mod ou une version ne demande plus de recompiler ENT.

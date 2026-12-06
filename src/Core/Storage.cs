@@ -95,6 +95,15 @@ public static partial class Storage
     public static void Write<T>(string path, T data) =>
         Atomic(path, stream => JsonSerializer.Serialize(stream, data, Json));
 
+    /// <summary>Replaces a UTF-8 text file atomically, with or without a byte order mark.</summary>
+    public static void WriteText(string path, string text, bool byteOrderMark = false) =>
+        Atomic(path, stream =>
+        {
+            var encoding = new System.Text.UTF8Encoding(byteOrderMark);
+            stream.Write(encoding.GetPreamble());
+            stream.Write(encoding.GetBytes(text));
+        });
+
     public static void CopyFile(string from, string to) =>
         Atomic(to, output =>
         {

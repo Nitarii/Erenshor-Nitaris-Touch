@@ -595,6 +595,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             string? issue = Engine(selected).Incompatibility(row.Component, available, receipt, external);
             if (issue is not null) AddText(body, issue, "Error");
         }
+        if (game is { } owner && row.Installed is { } settingsOwner && AddSettings(body, owner, settingsOwner))
+        {
+            dialog.Width = 640;
+            dialog.Height = 660;
+        }
         if (row.Component.License is { } license) AddText(body, $"{L("Licence", "License")} · {license}", "Muted");
         if (row.Component.Homepage is { } homepage)
             AddButton(body, L("Site officiel du mod", "Official mod website"), () => OpenUrl(homepage));
@@ -636,6 +641,158 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             case "remove": await Uninstall(target, id); break;
         }
     }
+
+    /// <summary>
+    /// The mod's BepInEx settings, editable in the details window: a check box per on/off setting, a list for
+    /// settings with fixed values, a text field otherwise. Returns true when the mod has settings to show.
+    /// </summary>
+    private bool AddSettings(StackPanel body, Game selected, Installed installed)
+    {
+        var files = new List<ModSettingsFile>();
+        var problems = new List<string>();
+        foreach (var path in ModSettings.Files(selected, installed))
+        {
+            try { files.Add(ModSettingsFile.Load(path)); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { problems.Add($"{Path.GetFileName(path)} · {ex.Message}"); }
+        }
+        files.RemoveAll(f => f.Settings.Count == 0);
+
+        AddText(body, L("Réglages", "Settings"), "Gold");
+        foreach (var problem in problems) AddWrapped(body, problem, "Error");
+        if (files.Count == 0)
+        {
+            AddWrapped(body, L("Aucun réglage trouvé. Si ce mod en a, BepInEx crée son fichier au premier lancement du jeu avec le mod.",
+                "No settings found. If this mod has any, BepInEx creates its file the first time the game runs with it."), "Muted");
+            return false;
+        }
+        AddWrapped(body, Game.Running() ?
+            L("Erenshor est lancé : les changements s’appliqueront au prochain lancement du jeu.",
+                "Erenshor is running: changes apply the next time the game starts.") :
+            L("Les changements s’appliquent au prochain lancement du jeu.", "Changes apply the next time the game starts."),
+            Game.Running() ? "Gold" : "Muted");
+
+        var fields = new List<(ModSettingsFile File, ModSetting Setting, Func<string> Read, Action<string> Write)>();
+        foreach (var file in files)
+        {
+            if (files.Count > 1) AddText(body, file.Plugin ?? Path.GetFileName(file.Path), "Muted");
+            string? section = null;
+            foreach (var setting in file.Settings)
+            {
+                if (setting.Section != section)
+                {
+                    section = setting.Section;
+                    body.Children.Add(new TextBlock { Text = section, FontWeight = FontWeights.SemiBold, Margin = new(0, 6, 0, 6) });
+                }
+                var label = Words(setting.Key);
+                var panel = new StackPanel { Margin = new(10, 0, 0, 10) };
+                if (setting.IsBoolean)
+                {
+                    var box = new CheckBox
+                    {
+                        Content = label, IsChecked = setting.Value.Equals("true", StringComparison.OrdinalIgnoreCase),
+                        Foreground = (Brush)FindResource("Ink")
+                    };
+                    panel.Children.Add(box);
+                    fields.Add((file, setting, () => box.IsChecked == true ? "true" : "false",
+                        value => box.IsChecked = value.Equals("true", StringComparison.OrdinalIgnoreCase)));
+                }
+                else
+                {
+                    panel.Children.Add(new TextBlock { Text = label, Margin = new(0, 0, 0, 3) });
+                    if (setting.Choices.Length > 0)
+                    {
+                        var list = new ComboBox { ItemsSource = setting.Choices, MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left };
+                        list.SelectedItem = setting.Choices.FirstOrDefault(c => c.Equals(setting.Value, StringComparison.OrdinalIgnoreCase));
+                        panel.Children.Add(list);
+                        fields.Add((file, setting, () => list.SelectedItem as string ?? setting.Value,
+                            value => list.SelectedItem = setting.Choices.FirstOrDefault(c => c.Equals(value, StringComparison.OrdinalIgnoreCase))));
+                    }
+                    else
+                    {
+                        var text = new TextBox
+                        {
+                            Text = setting.Value, MinWidth = 220, HorizontalAlignment = HorizontalAlignment.Left, Padding = new(4, 3, 4, 3),
+                            Background = (Brush)FindResource("Panel"), Foreground = (Brush)FindResource("Ink"),
+                            BorderBrush = (Brush)FindResource("Line"), CaretBrush = (Brush)FindResource("Gold")
+                        };
+                        panel.Children.Add(text);
+                        fields.Add((file, setting, () => text.Text, value => text.Text = value));
+                    }
+                }
+                var help = setting.Description;
+                if (setting.Min is { } min && setting.Max is { } max)
+                    help += $"{Environment.NewLine}{L("Valeurs", "Range")} · {min.ToString(CultureInfo.CurrentCulture)} – {max.ToString(CultureInfo.CurrentCulture)}";
+                if (setting.Default is { Length: > 0 } fallback)
+                    help += $"{Environment.NewLine}{L("Par défaut", "Default")} · " + (!setting.IsBoolean ? fallback :
+                        fallback.Equals("true", StringComparison.OrdinalIgnoreCase) ? L("activé", "on") : L("désactivé", "off"));
+                if (help.Trim().Length > 0) AddWrapped(panel, help.Trim(), "Muted", new(setting.IsBoolean ? 22 : 0, 3, 0, 0));
+                body.Children.Add(panel);
+            }
+        }
+
+        var result = new TextBlock { TextWrapping = TextWrapping.Wrap, Margin = new(0, 0, 0, 9) };
+        var actions = new WrapPanel();
+        AddButton(actions, L("Enregistrer les réglages", "Save settings"), () =>
+        {
+            var errors = new List<string>();
+            int changed = 0;
+            foreach (var group in fields.GroupBy(f => f.File))
+            {
+                var values = new Dictionary<(string, string), string>();
+                foreach (var (_, setting, read, _) in group)
+                {
+                    string value = read();
+                    if (setting.Normalize(value) is null) errors.Add($"{Words(setting.Key)} : « {value} »");
+                    else values[(setting.Section, setting.Key)] = value;
+                }
+                if (errors.Count > 0) continue;
+                try { changed += group.Key.Save(values).Count; }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidDataException)
+                {
+                    errors.Add($"{Path.GetFileName(group.Key.Path)} · {ex.Message}");
+                }
+            }
+            result.Foreground = (Brush)FindResource(errors.Count > 0 ? "Error" : "Gold");
+            result.Text = errors.Count > 0 ? L("Valeur refusée · ", "Invalid value · ") + string.Join(", ", errors) :
+                changed == 0 ? L("Aucun changement.", "No changes.") :
+                L($"{changed} réglage(s) enregistré(s). Ils s’appliquent au prochain lancement du jeu.",
+                    $"{changed} setting(s) saved. They apply the next time the game starts.");
+            if (errors.Count == 0 && changed > 0) Status.Text = result.Text;
+        });
+        AddButton(actions, L("Valeurs par défaut", "Defaults"), () =>
+        {
+            foreach (var (_, setting, _, write) in fields)
+                if (setting.Default is { } fallback) write(fallback);
+            result.Foreground = (Brush)FindResource("Muted");
+            result.Text = L("Valeurs par défaut affichées : enregistrez pour les appliquer.", "Defaults shown: save to apply them.");
+        });
+        AddButton(actions, L("Ouvrir le fichier", "Open file"), () => Try(() =>
+        {
+            foreach (var file in files)
+            {
+                using var open = Process.Start(new ProcessStartInfo("notepad.exe") { ArgumentList = { file.Path } });
+            }
+        }));
+        body.Children.Add(actions);
+        body.Children.Add(result);
+        return true;
+    }
+
+    /// <summary>"KeepPlayerGuildOnLoad" → "Keep player guild on load"; keys with spaces are kept as they are.</summary>
+    private static string Words(string key)
+    {
+        if (key.Contains(' ') || key.Length == 0) return key;
+        var text = System.Text.RegularExpressions.Regex.Replace(key, "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ");
+        var words = text.Split(' ');
+        return string.Join(' ', words.Select((w, i) => i == 0 || w.Length > 1 && w.All(char.IsUpper) ? w : w.ToLowerInvariant()));
+    }
+
+    private void AddWrapped(Panel panel, string text, string brush, Thickness? margin = null) =>
+        panel.Children.Add(new TextBlock
+        {
+            Text = text, Foreground = (Brush)FindResource(brush), TextWrapping = TextWrapping.Wrap,
+            Margin = margin ?? new(0, 0, 0, 9)
+        });
 
     private async void OpenSettings(object sender, RoutedEventArgs e)
     {

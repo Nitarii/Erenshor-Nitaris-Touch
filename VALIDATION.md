@@ -1,5 +1,14 @@
 # Validation d’ENT
 
+## ENT 0.1.14 · réglages des mods · Community Patch 1.0.1
+
+Vérifications effectuées le 6 décembre 2026.
+
+- **Tests d’intégration.** `scripts/build.ps1` passe. Nouveaux tests : lecture d’un fichier BepInEx (booléen, nombre avec limites et virgule française, valeurs imposées, valeurs multiples traitées en texte, clé avec espace, valeur contenant `=`), enregistrement qui ne réécrit que la ligne modifiée en gardant BOM, CRLF et une valeur changée par le jeu entre-temps, refus d’une valeur hors limites sans rien écrire. Pour chaque mod installé par la suite, le GUID `[BepInPlugin]` est lu dans sa DLL et son fichier de réglages est trouvé, ainsi que les fichiers déclarés par sa release (Enhanced Chat, Quest Item Advisor).
+- **Vrais fichiers.** Les sept fichiers de réglages de l’installation de Nitari (Better Map, Buff & Debuff Tooltips, Community Patch, Enhanced Chat, Spell Queue, Adventure Guide, BepInEx) sont lus sans erreur, en lecture seule.
+- **Interface.** Copie de test `ENT_SIDE_BY_SIDE` pilotée par automatisation d’interface Windows, captures PrintWindow : **Détails** de Community Patch affiche la case « Keep player guild on load » cochée avec sa description ; Better Map et Buff & Debuff Tooltips affichent leurs champs aux couleurs du thème avec limites et valeurs par défaut. Aucun enregistrement n’a été fait sur l’installation réelle.
+- **Community Patch.** Au lancement réel du 5 décembre (22:35), le personnage est resté dans sa guilde, mais le jeu avait chargé les guildes avant le personnage : le correctif n’a pas eu à agir et a écrit un avertissement inutile, supprimé en 1.0.1. Le cas où le personnage arrive avant les guildes n’a pas encore été observé avec le correctif.
+
 ## ENT 0.1.13 · mods pilotés par le catalogue
 
 Vérifications effectuées le 5 décembre 2026.

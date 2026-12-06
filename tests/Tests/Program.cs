@@ -188,6 +188,12 @@ if (args is ["download", var destination])
     return;
 }
 
+if (args is ["mod-settings"])
+{
+    VerifyModSettings();
+    return;
+}
+
 if (args is not [var bepZip])
     throw new ArgumentException("Supply the official BepInEx ZIP path.");
 
@@ -195,6 +201,7 @@ string scratch = Path.Combine(Path.GetTempPath(), "ent-tests-" + Guid.NewGuid().
 Directory.CreateDirectory(scratch);
 try
 {
+    VerifyModSettings();
     var embedded = Catalog.Embedded();
     var runtime = embedded.Components.Single(c => c.Id == Catalog.LoaderId);
     var bep = runtime.Releases.Single();
@@ -454,6 +461,34 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
             $"{id} {entry.Release.Version} installed");
     }
     Check(game.Loader() is not null, "suite installs BepInEx automatically");
+    // Settings: each mod's BepInEx file is found from the [BepInPlugin] GUIDs of its own assemblies.
+    foreach (string id in ids)
+    {
+        var guids = packages[id].Files.Where(f => f.Path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+            .SelectMany(f => { try { return ModSettings.PluginIds(At(game, f.Path)); } catch (BadImageFormatException) { return []; } })
+            .ToArray();
+        Check(guids.Length > 0, $"{id} plug-in GUID read from its DLL: {string.Join(", ", guids)}");
+        string cfg = At(game, $"BepInEx/config/{guids[0]}.cfg");
+        bool existed = File.Exists(cfg);
+        if (!existed)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(cfg)!);
+            File.WriteAllText(cfg, "[Test]\n\n# Setting type: Boolean\n# Default value: true\nEnabled = true\n");
+        }
+        var found = ModSettings.Files(game, packages[id]).Select(Path.GetFullPath).ToArray();
+        Check(found.Contains(Path.GetFullPath(cfg), StringComparer.OrdinalIgnoreCase), $"{id} settings file found");
+        // A settings file the release declares under another name (Enhanced Chat: nitari.ent.enhancedchat.cfg) is found too.
+        foreach (var declared in packages[id].Release.Configs)
+        {
+            string other = Path.GetFullPath(At(game, "BepInEx/config/" + declared));
+            bool had = File.Exists(other);
+            if (!had) File.WriteAllText(other, "[Test]\nEnabled = true\n");
+            Check(ModSettings.Files(game, packages[id]).Select(Path.GetFullPath).Contains(other, StringComparer.OrdinalIgnoreCase),
+                $"{id} declared settings file {declared} found");
+            if (!had) File.Delete(other);
+        }
+        if (!existed) File.Delete(cfg);
+    }
     if (ids.Contains("better-map"))
     {
         string maps = At(game, $"{Game.PluginRoot}/better-map/maps");
@@ -490,6 +525,92 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
         Check(!Directory.Exists(At(game, Game.DownloadRoot)) && !Directory.Exists(At(game, ".ent")) &&
             !Directory.Exists(At(game, Game.PluginRoot)), "uninstall leaves no ENT archive or folder behind");
     }
+}
+
+// Reading and editing a BepInEx 5 configuration file as ENT's details window does.
+static void VerifyModSettings()
+{
+    string folder = Path.Combine(Path.GetTempPath(), "ent-settings-" + Guid.NewGuid().ToString("N"));
+    Directory.CreateDirectory(folder);
+    try
+    {
+        string path = Path.Combine(folder, "ENT.Test.cfg");
+        string original = string.Join("\r\n",
+            "## Settings file was created by plugin ENT – Test v1.0.0",
+            "## Plugin GUID: ENT.Test",
+            "",
+            "[Guilds]",
+            "",
+            "## Keeps your character in the guild.",
+            "## Second line.",
+            "# Setting type: Boolean",
+            "# Default value: true",
+            "KeepPlayerGuildOnLoad = true",
+            "",
+            "[Display]",
+            "",
+            "## Tooltip scale.",
+            "# Setting type: Single",
+            "# Default value: 1",
+            "# Acceptable value range: From 0.5 to 2",
+            "Scale = 1",
+            "",
+            "## Language.",
+            "# Setting type: String",
+            "# Default value: Auto",
+            "# Acceptable values: Auto, English, French",
+            "Language = Auto",
+            "",
+            "## Free text with = sign.",
+            "# Setting type: String",
+            "# Default value: ",
+            "Note Text = a = b",
+            "",
+            "## Log channels.",
+            "# Setting type: LogChannel",
+            "# Default value: Warn, Error",
+            "# Acceptable values: None, Info, Warn, Error, All",
+            "# Multiple values can be set at the same time by separating them with , (e.g. Debug, Warning)",
+            "LogChannels = Warn, Error",
+            "");
+        File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes(original)]);
+
+        var file = ModSettingsFile.Load(path);
+        Check(file.Plugin == "ENT – Test v1.0.0" && file.Settings.Count == 5, "settings: plug-in and five settings read");
+        Check(file.Settings[4] is { Key: "LogChannels", Value: "Warn, Error", Choices.Length: 0 }, "settings: several-value setting edited as text");
+        var keep = file.Settings[0];
+        Check(keep is { Section: "Guilds", Key: "KeepPlayerGuildOnLoad", Value: "true", IsBoolean: true, Default: "true" } &&
+            keep.Description == "Keeps your character in the guild." + Environment.NewLine + "Second line.", "settings: boolean with description");
+        var scale = file.Settings[1];
+        Check(scale is { Type: "Single", Min: 0.5, Max: 2 } && scale.Normalize("1,5") == "1.5" &&
+            scale.Normalize("3") is null && scale.Normalize("x") is null, "settings: number range and French comma");
+        var language = file.Settings[2];
+        Check(language.Choices.SequenceEqual(["Auto", "English", "French"]) && language.Normalize("french") == "French" &&
+            language.Normalize("German") is null, "settings: fixed values");
+        Check(file.Settings[3] is { Key: "Note Text", Value: "a = b" }, "settings: key with a space and value with =");
+        Check(keep.Normalize("yes") is null && keep.Normalize("False") == "false", "settings: boolean values");
+
+        // The game may rewrite the file between reading and saving: its other values are kept.
+        File.WriteAllBytes(path, [0xEF, 0xBB, 0xBF, .. System.Text.Encoding.UTF8.GetBytes(original.Replace("Language = Auto", "Language = English"))]);
+        var written = file.Save(new Dictionary<(string, string), string>
+        {
+            [("Guilds", "KeepPlayerGuildOnLoad")] = "false",
+            [("Display", "Scale")] = "1",
+            [("Display", "Language")] = "English"
+        });
+        var bytes = File.ReadAllBytes(path);
+        string saved = System.Text.Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+        Check(written.Count == 1 && bytes is [0xEF, 0xBB, 0xBF, ..] &&
+            saved == original.Replace("KeepPlayerGuildOnLoad = true", "KeepPlayerGuildOnLoad = false").Replace("Language = Auto", "Language = English"),
+            "settings: only the changed line is rewritten, BOM, CRLF and the game's own change kept");
+        Check(file.Settings[0].Value == "false", "settings: file re-read after saving");
+
+        bool refused = false;
+        try { file.Save(new Dictionary<(string, string), string> { [("Display", "Scale")] = "9" }); }
+        catch (InvalidDataException) { refused = true; }
+        Check(refused && File.ReadAllText(path).Contains("Scale = 1"), "settings: an out-of-range value is refused and nothing is written");
+    }
+    finally { Directory.Delete(folder, true); }
 }
 
 /// <summary>Release URL → bytes for each catalog release whose archive is in distribution/packages.</summary>
