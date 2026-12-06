@@ -139,165 +139,6 @@
       ]
     },
     {
-      "id": "quest-item-advisor",
-      "name": "ENT – Quest Item Advisor",
-      "author": "Nitari",
-      "icon": "quest",
-      "kind": "mod",
-      "homepage": null,
-      "license": "MIT",
-      "description": {
-        "fr": "Indique dans l’infobulle d’un objet à quelles quêtes il sert et où les trouver.",
-        "en": "Shows relevant quests and locations in item tooltips."
-      },
-      "releases": [
-        {
-          "version": "0.1.4",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.4/quest-item-advisor-0.1.4.zip",
-          "sha256": "d3a8627bea883d30d630f1b9b5e26a87df146ee93706a4a1e2e340be6614e033",
-          "channel": "experimental",
-          "builds": [
-            "27121488",
-            "27151748"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "ENT.QuestItemAdvisor"
-          ],
-          "configs": [
-            "nitari.ent.quest-item-advisor.cfg"
-          ],
-          "notes": {
-            "fr": "Les quêtes terminées ne sont plus affichées : seules les quêtes pas encore faites et les quêtes répétables restent. Sans quête restante, l’encadré disparaît.",
-            "en": "Completed quests are no longer listed: only quests not yet done and repeatable quests remain. The section is hidden when none is left."
-          }
-        },
-        {
-          "version": "0.1.3",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.3/quest-item-advisor-0.1.3.zip",
-          "sha256": "3cf45555730127240bdc784e2f8d6a295617d5ce6b9190fada8b69c9d3a2e759",
-          "channel": "experimental",
-          "builds": [
-            "27121488",
-            "27151748"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "ENT.QuestItemAdvisor"
-          ],
-          "configs": [
-            "nitari.ent.quest-item-advisor.cfg"
-          ],
-          "notes": {
-            "fr": "La langue automatique suit le jeu (anglais) et non plus Windows. Language = French pour les libellés en français.",
-            "en": "Automatic language follows the game (English) instead of Windows. Set Language = French for French labels."
-          }
-        },
-        {
-          "version": "0.1.2",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.2/quest-item-advisor-0.1.2.zip",
-          "sha256": "37f109e8e1a0468085ea5427ab5033adf403db7b54ac067527dd6705c9417496",
-          "channel": "experimental",
-          "builds": [
-            "27121488",
-            "27151748"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "ENT.QuestItemAdvisor"
-          ],
-          "configs": [
-            "nitari.ent.quest-item-advisor.cfg"
-          ],
-          "notes": {
-            "fr": "Description d’objet reconstruite seulement quand son contenu change, recherches Adventure Guide mises en cache, apparitions de créatures moins coûteuses.",
-            "en": "The item description is rebuilt only when its content changes, Adventure Guide lookups are cached, creature spawns cost less."
-          }
-        },
-        {
-          "version": "0.1.1",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.1/quest-item-advisor-0.1.1.zip",
-          "sha256": "598c28c2eae5c678dfb3121be0a974930e2be4c2a7be30e07e2e0b86a1ae9b8a",
-          "channel": "experimental",
-          "builds": [
-            "27121488",
-            "27151748"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "ENT.QuestItemAdvisor"
-          ],
-          "configs": [
-            "nitari.ent.quest-item-advisor.cfg"
-          ],
-          "notes": {
-            "fr": "Index de localisation des PNJ actualisé pour Steam 27151748, avec prise en charge du build précédent.",
-            "en": "Updated NPC locations for Steam build 27151748 while retaining support for the previous build."
-          }
-        },
-        {
-          "version": "0.1.0",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-item-advisor-v0.1.0/quest-item-advisor-0.1.0.zip",
-          "sha256": "3d2db0079bad5dd296f511caa8817a875601442b357a012e799c21ad4f2104a2",
-          "channel": "experimental",
-          "builds": [
-            "27121488"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "ENT.QuestItemAdvisor"
-          ],
-          "configs": [
-            "nitari.ent.quest-item-advisor.cfg"
-          ],
-          "notes": {
-            "fr": "Version de validation pour Unity Mono. Inclus dans cet installateur.",
-            "en": "Unity Mono validation release. Bundled with this installer."
-          }
-        }
-      ]
-    },
-    {
       "id": "buff-debuff-tooltips",
       "name": "ENT – Buff & Debuff Tooltips",
       "author": "Nitari",
@@ -529,52 +370,6 @@
       ]
     },
     {
-      "id": "adventure-guide",
-      "name": "Adventure Guide",
-      "author": "WoW_Much",
-      "icon": "guide",
-      "kind": "mod",
-      "homepage": "https://erenshor.compendiums.org/adventure-guide",
-      "sourcePage": "https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/",
-      "license": "MIT",
-      "description": {
-        "fr": "Guide de quêtes, sources des objets et navigation en jeu.",
-        "en": "Quest walkthroughs, item sources and in-game navigation."
-      },
-      "releases": [
-        {
-          "version": "2026.1201.0",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-adventure-guide-v2026.1201.0/adventure-guide-2026.1201.0.zip",
-          "sha256": "b4724376a9e87e2e630bc5ef2fdcd0a53af0b2d7412e60eb6292669bbbf510c7",
-          "channel": "stable",
-          "builds": [
-            "27151748"
-          ],
-          "dependencies": [
-            {
-              "id": "bepinex",
-              "min": "5.4.23.4",
-              "before": "6.0.0"
-            }
-          ],
-          "conflicts": [],
-          "format": "plugin-zip",
-          "assemblies": [
-            "AdventureGuide",
-            "ImGui.NET",
-            "Newtonsoft.Json",
-            "System.Numerics.Vectors",
-            "System.Runtime.CompilerServices.Unsafe"
-          ],
-          "configs": [],
-          "notes": {
-            "fr": "Paquet BepInEx officiel de WoW_Much pour Erenshor 0.8. L ouvre le guide en jeu.",
-            "en": "Official BepInEx package by WoW_Much for Erenshor 0.8. Press L to open the guide in game."
-          }
-        }
-      ]
-    },
-    {
       "id": "community-patch",
       "name": "ENT – Community Patch",
       "author": "Nitari",
@@ -745,6 +540,54 @@
           "notes": {
             "fr": "Première version. Les cases ajoutées au sac sont enregistrées à part : la sauvegarde du jeu reste compatible si le mod est retiré.",
             "en": "First release. The added bag slots are saved separately, so the game's save stays compatible if the mod is removed."
+          }
+        }
+      ]
+    },
+    {
+      "id": "quest-helper",
+      "name": "ENT – Quest Helper",
+      "author": "Nitari",
+      "icon": "quest",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Guide des quêtes, sources des objets dans leur infobulle, flèche de navigation, marqueurs ! et ? avec temps de réapparition, et traceur de quêtes. Remplace Quest Item Advisor et Adventure Guide.",
+        "en": "Quest guide, item sources in tooltips, navigation arrow, ! and ? markers with respawn timers, and a quest tracker. Replaces Quest Item Advisor and Adventure Guide."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.0/quest-helper-1.0.0.zip",
+          "sha256": "c98019d6041a239de1cccb9910a2de1014e8fa72d67776533090a404e1281b37",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [
+            "nitari.ent.quest-helper.cfg"
+          ],
+          "notes": {
+            "fr": "Première version. L ouvre le guide : étapes de chaque quête, d’où vient chaque objet, et un lien NAV qui guide la flèche jusqu’au bon personnage, même dans une autre zone. Le traceur suit vos quêtes, les marqueurs montrent qui donne ou reprend une quête, et l’infobulle d’un objet dit à quoi il sert. Les quêtes sont lues dans le jeu : elles restent à jour après une mise à jour d’Erenshor.",
+            "en": "First release. L opens the guide: each quest's steps, where every item comes from, and a NAV link that points the arrow to the right character, even in another zone. The tracker follows your quests, markers show who gives or takes a quest, and an item's tooltip says what it is for. Quests are read from the game, so they stay current after an Erenshor update."
           }
         }
       ]

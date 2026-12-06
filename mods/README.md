@@ -13,15 +13,14 @@ Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référenc�
 | Mod | Version | Canal | Builds Steam |
 | --- | --- | --- | --- |
 | Enhanced Chat | 1.1.0 | expérimental | 27121488, 27151748 |
-| Quest Item Advisor | 0.1.4 | expérimental | 27121488, 27151748 |
 | Buff & Debuff Tooltips | 1.0.1 | expérimental | 27121488, 27151748 |
 | Spell Queue | 1.0.2 | expérimental | 27121488, 27151748 |
 | Better Map | 1.1.1 | expérimental | 27151748 |
 | Community Patch | 1.0.1 | expérimental | 27151748 |
 | Better UI | 1.0.1 | expérimental | 27151748 |
-| Adventure Guide (WoW_Much) | 2026.1201.0 | stable | 27151748 |
+| Quest Helper | 1.0.0 | expérimental | 27151748 |
 
-Adventure Guide reste attribué à WoW_Much. ENT redistribue le paquet BepInEx d’origine publié sur [Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/), accompagné de la licence MIT du [dépôt source](https://github.com/glockyco/erenshor-data-mining).
+Depuis ENT 0.1.15, Quest Item Advisor et Adventure Guide (WoW_Much) ne sont plus au catalogue : ENT – Quest Helper les remplace. Leurs releases GitHub restent en ligne. S’ils sont installés, ENT continue de les afficher et peut les désinstaller.
 
 No Post-Cast Delay n’est pas publié. Le délai identifié sur le build 27121488 correspond à la recharge globale du jeu, ce qui sort du périmètre prévu pour ce mod.
 

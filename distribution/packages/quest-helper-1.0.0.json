@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.0/quest-helper-1.0.0.zip",
+  "sha256": "c98019d6041a239de1cccb9910a2de1014e8fa72d67776533090a404e1281b37",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [
+    "nitari.ent.quest-helper.cfg"
+  ],
+  "notes": {
+    "fr": "Première version. L ouvre le guide : étapes de chaque quête, d’où vient chaque objet, et un lien NAV qui guide la flèche jusqu’au bon personnage, même dans une autre zone. Le traceur suit vos quêtes, les marqueurs montrent qui donne ou reprend une quête, et l’infobulle d’un objet dit à quoi il sert. Les quêtes sont lues dans le jeu : elles restent à jour après une mise à jour d’Erenshor.",
+    "en": "First release. L opens the guide: each quest's steps, where every item comes from, and a NAV link that points the arrow to the right character, even in another zone. The tracker follows your quests, markers show who gives or takes a quest, and an item's tooltip says what it is for. Quests are read from the game, so they stay current after an Erenshor update."
+  }
+}

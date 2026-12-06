@@ -59,13 +59,13 @@ if (args is ["seed-outdated", var seedRoot])
     var catalog = Catalog.Embedded();
     var outdated = catalog with
     {
-        Components = catalog.Components.Select(c => c.Id is "spell-queue" or "quest-item-advisor"
+        Components = catalog.Components.Select(c => c.Id is "spell-queue" or "buff-debuff-tooltips"
             ? c with { Releases = c.Releases.OrderBy(r => Versions.Parse(r.Version)).Take(1).ToArray() } : c).ToArray()
     };
     var fixture = NewGame(Path.GetFullPath(seedRoot), "outdated");
     using var network = new Downloads(Path.Combine(Path.GetFullPath(seedRoot), "seed-data"));
     await new Installation(fixture, outdated, network, experimental: true)
-        .Install(["spell-queue", "quest-item-advisor", "enhanced-chat"], true, null, null, CancellationToken.None);
+        .Install(["spell-queue", "buff-debuff-tooltips", "enhanced-chat"], true, null, null, CancellationToken.None);
     var installed = new Installation(fixture, catalog, network, true).Inspect().Packages;
     Console.WriteLine(fixture.Root);
     Console.WriteLine(string.Join(", ", installed.Values.Select(p => $"{p.Component.Id} {p.Release.Version}")));
@@ -75,10 +75,10 @@ if (args is ["seed-outdated", var seedRoot])
     {
         await engine.Install(["spell-queue"], true, null, null, CancellationToken.None);
         var after = engine.Inspect().Packages;
-        Check(after["spell-queue"].Release.Version == Latest(catalog, "spell-queue", fixture) && after["quest-item-advisor"].Release.Version == "0.1.0",
+        Check(after["spell-queue"].Release.Version == Latest(catalog, "spell-queue", fixture) && after["buff-debuff-tooltips"].Release.Version == "1.0.0",
             "one mod updates independently");
-        await engine.Install(["quest-item-advisor"], true, null, null, CancellationToken.None);
-        Check(engine.Inspect().Packages["quest-item-advisor"].Release.Version == Latest(catalog, "quest-item-advisor", fixture), "remaining mod updates");
+        await engine.Install(["buff-debuff-tooltips"], true, null, null, CancellationToken.None);
+        Check(engine.Inspect().Packages["buff-debuff-tooltips"].Release.Version == Latest(catalog, "buff-debuff-tooltips", fixture), "remaining mod updates");
         Check(File.Exists(At(fixture, "ENT/spell-queue-1.0.0.zip")) && File.Exists(At(fixture, $"ENT/spell-queue-{Latest(catalog, "spell-queue", fixture)}.zip")),
             "previous archive kept for Restore");
     }
@@ -126,20 +126,20 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
         Check(copy.Loader() == release.Version, "real files: install with the existing Doorstop shim");
         Check(setup.Inspect().Packages[Catalog.LoaderId].Files.All(f => f.Path.StartsWith("BepInEx/core/")),
             "real files: original Doorstop files are borrowed");
-        const string advisorId = "quest-item-advisor";
-        string advisorDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", advisorId, "ENT.QuestItemAdvisor.dll");
+        const string advisorId = "community-patch";
+        string advisorDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", advisorId, "ENT.CommunityPatch.dll");
         await setup.Install([advisorId], false, null, null, CancellationToken.None);
         Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Enabled,
-            "Quest Item Advisor installs from its release archive");
+            "Community Patch installs from its release archive");
         setup.Toggle(advisorId, null, CancellationToken.None);
-        Check(!File.Exists(advisorDll) && !setup.Inspect().Packages[advisorId].Enabled, "advisor can be disabled");
+        Check(!File.Exists(advisorDll) && !setup.Inspect().Packages[advisorId].Enabled, "Community Patch can be disabled");
         setup.Toggle(advisorId, null, CancellationToken.None);
-        Check(File.Exists(advisorDll), "advisor can be enabled again");
+        Check(File.Exists(advisorDll), "Community Patch can be enabled again");
         await setup.Install([advisorId], true, null, null, CancellationToken.None);
         Check(File.Exists(advisorDll) && setup.Inspect().Packages[advisorId].Release.Version == Latest(runtimeCatalog, advisorId, copy),
-            "advisor update checks preserve the current release");
+            "Community Patch update checks preserve the current release");
         setup.Uninstall(advisorId, false, null, CancellationToken.None);
-        Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "advisor uninstalls independently");
+        Check(!File.Exists(advisorDll) && copy.Loader() == release.Version, "Community Patch uninstalls independently");
 
         const string chatId = "enhanced-chat";
         string chatDll = Path.Combine(gameRoot, "BepInEx", "plugins", "ENT", chatId, "ENT.EnhancedChat.dll");
@@ -374,41 +374,8 @@ try
         "unsatisfiable dependency blocks write");
     Check(game.Loader() is null, "unsatisfied dependency leaves game untouched");
 
-    const string layoutSample = "[General]\r\n\r\n## Scale\r\nUiScale = -1\r\n\r\n[Tracker]\r\nEnabled = true\r\n";
-    Check(AdventureGuideLayout.Scale(2160) == 2f && AdventureGuideLayout.Scale(400) == 0.5f &&
-        AdventureGuideLayout.Scale(9000) == 4f, "Adventure Guide automatic scale formula");
-    Check(AdventureGuideLayout.Fix(layoutSample, 2f) == layoutSample.Replace("UiScale = -1", "UiScale = 2"),
-        "Adventure Guide automatic scale replaced in place");
-    Check(AdventureGuideLayout.Fix(layoutSample.Replace("-1", "1.5"), 2f) is null, "Adventure Guide player scale kept");
-    Check(AdventureGuideLayout.Fix("[Tracker]\nUiScale = -1\n", AdventureGuideLayout.Scale(1440)) ==
-        "[Tracker]\nUiScale = -1\n\n[General]\n\nUiScale = 1.33\n", "Adventure Guide scale added to a new General section");
-    Check(AdventureGuideLayout.Fix("[General]\nToggleKey = L\n", 1f) == "[General]\n\nUiScale = 1\nToggleKey = L\n",
-        "Adventure Guide scale added to an existing General section");
-    Check(AdventureGuideLayout.Fix(null, 2f)!.Contains("UiScale = 2"), "Adventure Guide config created with a fixed scale");
-
-    if (AdventureGuideLayout.ScreenHeight() is int screenHeight)
-    {
-        string fixedScale = "UiScale = " + AdventureGuideLayout.Scale(screenHeight).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
-        var guideRelease = Publish(AdventureGuideLayout.Id, "1.0.0", "Core", coreDll, [new("bepinex", "5.4.23", "6.0.0")]);
-        var guideGame = NewGame(scratch, "guide");
-        var guideEngine = new Installation(guideGame, catalog with
-            { Components = [runtime, mod with { Id = AdventureGuideLayout.Id, Releases = [guideRelease] }] }, downloads, true);
-        string guideConfig = At(guideGame, AdventureGuideLayout.ConfigPath);
-        await guideEngine.Install([AdventureGuideLayout.Id], false, null, null, token);
-        Check(File.ReadAllText(guideConfig).Contains(fixedScale) &&
-            guideEngine.Inspect().Packages[AdventureGuideLayout.Id].Configs.Contains(AdventureGuideLayout.Config),
-            $"Adventure Guide install sets a fixed scale ({fixedScale})");
-        File.WriteAllText(guideConfig, "[General]\nUiScale = -1\n[Tracker]\nEnabled = true\n");
-        guideEngine.Maintain();
-        Check(File.ReadAllText(guideConfig) == $"[General]\n{fixedScale}\n[Tracker]\nEnabled = true\n",
-            "ENT startup fixes the scale of an existing Adventure Guide install");
-        File.WriteAllText(guideConfig, "[General]\nUiScale = 3\n");
-        guideEngine.Maintain();
-        Check(File.ReadAllText(guideConfig) == "[General]\nUiScale = 3\n", "ENT startup keeps a player's scale");
-        guideEngine.Uninstall(null, true, null, token);
-        Check(!File.Exists(guideConfig) && guideGame.Loader() is null, "Adventure Guide config removed with opt-in cleanup");
-    }
-    else Console.WriteLine("SKIP · no screen height for the Adventure Guide install checks");
+    Check(Storage.IsEntConfig(Storage.LegacyAdventureGuideConfig) && !Storage.IsEntConfig("other.cfg"),
+        "settings of a former Adventure Guide install stay removable");
 
     Console.WriteLine("All ENT integration checks passed.");
 
@@ -445,7 +412,6 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
         .Where(m => m.Best is not null && (available is null || available.Contains(m.Best.Url)))
         .Select(m => m.Id).ToArray();
     Check(ids.Contains("spell-queue"), $"catalog mods for build {game.Build}: {string.Join(", ", ids)}");
-    bool includeAdventureGuide = ids.Contains("adventure-guide");
     var suite = new Installation(game, catalog, downloads, experimental: true);
     await suite.Install(ids, upgrade: true, rollback: null, progress: null, CancellationToken.None);
     var packages = suite.Inspect().Packages;
@@ -494,22 +460,6 @@ static async Task VerifySuite(Game game, Catalog catalog, Downloads downloads, b
         string maps = At(game, $"{Game.PluginRoot}/better-map/maps");
         Check(Directory.Exists(maps) && Directory.GetFiles(maps, "*.jpg").Length >= 40 &&
             Directory.GetFiles(maps, "*.jpg").Length == Directory.GetFiles(maps, "*.json").Length, "Better Map zone maps installed");
-    }
-    if (includeAdventureGuide)
-    {
-        const string guide = "adventure-guide";
-        const string folder = "plugins/AdventureGuide";
-        string[] files = ["AdventureGuide.dll", "ImGui.NET.dll", "Newtonsoft.Json.dll",
-            "System.Numerics.Vectors.dll", "System.Runtime.CompilerServices.Unsafe.dll", "cimgui.dll"];
-        const string active = "BepInEx/plugins/ENT/";
-        Check(files.All(file => File.Exists(At(game, $"{active}{guide}/{folder}/{file}"))),
-            "Adventure Guide and its runtime files are installed together");
-        suite.Toggle(guide, null, CancellationToken.None);
-        Check(files.All(file => File.Exists(At(game, $".ent/disabled/{guide}/{folder}/{file}"))),
-            "Adventure Guide and its runtime files move together when disabled");
-        suite.Toggle(guide, null, CancellationToken.None);
-        Check(files.All(file => File.Exists(At(game, $"{active}{guide}/{folder}/{file}"))),
-            "Adventure Guide and its runtime files return when enabled");
     }
     if (uninstall)
     {

@@ -142,12 +142,6 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                 var previousRelease = old?.Release.Version == release.Version ? old.Previous : old?.Release;
                 receipt.Packages[id] = new(component, release, previousRelease, enabled, owned.ToArray(), configs);
             }
-            if (receipt.Packages.TryGetValue(AdventureGuideLayout.Id, out var guide) &&
-                FixAdventureGuideLayout(stage, changes, create: true))
-                receipt.Packages[AdventureGuideLayout.Id] = guide with
-                {
-                    Configs = [.. guide.Configs.Append(AdventureGuideLayout.Config).Distinct(StringComparer.OrdinalIgnoreCase)]
-                };
             // Each mod keeps at most two archives in the game's ENT folder: the installed one and the
             // version that "Restore" goes back to. Older archives are replaced, not accumulated.
             foreach (var id in selections.Keys)
@@ -171,44 +165,16 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
     }
 
     /// <summary>
-    /// Startup housekeeping: finishes an interrupted transaction, keeps Adventure Guide's window
-    /// positions, removes empty ENT folders and drops cached downloads that are no longer needed.
+    /// Startup housekeeping: finishes an interrupted transaction, removes empty ENT folders and drops
+    /// cached downloads that are no longer needed.
     /// </summary>
     public void Maintain()
     {
         using var gate = transaction.Lock();
         transaction.Recover();
         var receipt = Inspect();
-        if (receipt.Packages.ContainsKey(AdventureGuideLayout.Id))
-        {
-            string stage = CreateStage();
-            try
-            {
-                var changes = new List<Mutation>();
-                FixAdventureGuideLayout(stage, changes, create: false);
-                transaction.Commit(changes, () => { }, null, CancellationToken.None);
-            }
-            finally { DropStage(stage); }
-        }
         Tidy();
         downloads.Prune(Needed(receipt));
-    }
-
-    /// <summary>
-    /// Queues a fixed UI scale for Adventure Guide (see <see cref="AdventureGuideLayout"/>).
-    /// Returns true when ENT creates the config file.
-    /// </summary>
-    private bool FixAdventureGuideLayout(string stage, List<Mutation> changes, bool create)
-    {
-        if (AdventureGuideLayout.ScreenHeight() is not int height) return false;
-        string path = transaction.FileAt(AdventureGuideLayout.ConfigPath);
-        string? current = File.Exists(path) ? File.ReadAllText(path) : null;
-        if (current is null && !create) return false;
-        if (AdventureGuideLayout.Fix(current, AdventureGuideLayout.Scale(height)) is not { } text) return false;
-        string staged = Storage.SafePath(stage, "adventure-guide-config");
-        File.WriteAllText(staged, text);
-        changes.Add(new(AdventureGuideLayout.ConfigPath, staged, Transaction.HashOrMissing(path), Storage.Digest(staged)));
-        return current is null;
     }
 
     private static IEnumerable<string> Needed(Receipt receipt) =>

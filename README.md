@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.14** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
+**ENT Mod Manager 0.1.15** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -25,11 +25,11 @@ Dans **Paramètres**, l’option **Installer automatiquement les nouvelles versi
 
 Les versions 0.1.0 à 0.1.5 passent à la 0.1.6 avec leur bouton de mise à jour habituel. La 0.1.6 supprime ensuite ce que l’ancien mécanisme laissait derrière lui.
 
-Le catalogue propose **Enhanced Chat 1.0.0**, **Quest Item Advisor 0.1.1**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu : seulement la version installée et la précédente. La désinstallation d’un mod supprime ses archives. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
+Le catalogue propose **Enhanced Chat 1.0.0**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu : seulement la version installée et la précédente. La désinstallation d’un mod supprime ses archives. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
 
 **Better Map 1.1.0** (build Steam 27151748) remplace l’agrandissement de la minicarte par une carte interactive : votre zone en direct, les autres zones, la carte du monde cliquable, la recherche et le nombre de joueurs par zone. La minicarte affiche aussi marchands, banque, quêtes, sorties et groupe. Les images de zones fournies sont celles du jeu et appartiennent aux auteurs d’Erenshor.
 
-**Adventure Guide 2026.1201.0**, créé par **WoW_Much**, ajoute un guide de quêtes, des sources d’objets et la navigation en jeu. ENT installe le paquet BepInEx d’origine pour le build Steam 27151748. Appuyez sur **L** en jeu pour ouvrir le guide. Pour que le traceur garde sa position d’un lancement à l’autre, ENT remplace l’échelle d’interface automatique (`UiScale = -1`) par la valeur équivalente pour votre résolution ; une échelle choisie à la main est conservée. [Site officiel](https://erenshor.compendiums.org/adventure-guide) · [Paquet Thunderstore](https://thunderstore.io/c/erenshor/p/WoW_Much/AdventureGuide/) · [Code source et licence MIT](https://github.com/glockyco/erenshor-data-mining)
+**ENT – Quest Helper 1.0.0** (build Steam 27151748) remplace Quest Item Advisor et Adventure Guide de WoW_Much, retirés du catalogue en 0.1.15. Il apporte le guide des quêtes, les sources des objets dans leur infobulle, une flèche de navigation, des marqueurs avec les temps de réapparition, et le traceur. Appuyez sur **L** en jeu pour ouvrir le guide.
 
 ## Compiler et tester
 

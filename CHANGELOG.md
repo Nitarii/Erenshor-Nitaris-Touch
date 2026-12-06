@@ -1,5 +1,19 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.15 · Quest Helper remplace Adventure Guide et Quest Item Advisor
+
+- **ENT – Quest Helper 1.0.0** rejoint le catalogue :
+  - guide des quêtes (touche **L**) avec étapes, recherche et filtres ;
+  - sources de chaque objet, y compris dans son infobulle ;
+  - flèche de navigation, avec un tracé au sol en option ;
+  - marqueurs ! et ? au-dessus des personnages, et temps de réapparition des créatures ;
+  - traceur de quêtes ;
+  - état enregistré pour chaque personnage.
+
+  Les quêtes et les objets sont lus directement dans le jeu : une mise à jour d’Erenshor ne les rend pas obsolètes.
+- **Adventure Guide** (WoW_Much) et **Quest Item Advisor** quittent le catalogue : Quest Helper reprend leurs fonctions. S’ils sont déjà installés, ENT les affiche toujours et peut les désinstaller, réglages compris. Quest Helper ne s’installe pas en même temps que l’un d’eux.
+- ENT ne modifie plus l’échelle d’interface d’Adventure Guide au démarrage.
+
 ## 0.1.14 · Réglages des mods dans ENT
 
 - **Détails** affiche une section **Réglages** pour chaque mod installé qui a un fichier de réglages BepInEx : case à cocher pour les options activables, liste pour les valeurs imposées, champ texte sinon, avec la description, les limites et la valeur par défaut. ENT trouve le fichier par l’identifiant `[BepInPlugin]` lu dans les DLL du mod, sans charger le mod.

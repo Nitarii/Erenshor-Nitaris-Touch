@@ -39,8 +39,12 @@ public static partial class Storage
 
     internal const string BuffTooltipConfig = "ENT.BuffDebuffTooltips.cfg";
 
+    /// <summary>Settings file that ENT 0.1.9–0.1.14 recorded for Adventure Guide installs; still removable on uninstall.</summary>
+    internal const string LegacyAdventureGuideConfig = "wow-much.adventure-guide.cfg";
+
     internal static bool IsEntConfig(string name) =>
         name.Equals(BuffTooltipConfig, StringComparison.OrdinalIgnoreCase) ||
+        name.Equals(LegacyAdventureGuideConfig, StringComparison.OrdinalIgnoreCase) ||
         name.StartsWith("nitari.ent.", StringComparison.OrdinalIgnoreCase) &&
         name.EndsWith(".cfg", StringComparison.OrdinalIgnoreCase);
 

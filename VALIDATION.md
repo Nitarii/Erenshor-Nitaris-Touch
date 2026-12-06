@@ -1,5 +1,18 @@
 # Validation d’ENT
 
+## ENT 0.1.15 · Quest Helper 1.0.0 · retrait d’Adventure Guide et de Quest Item Advisor
+
+Vérifications effectuées le 6 décembre 2026.
+
+- **Tests d’intégration.** Les tests ENT passent avec le BepInEx de test. Le catalogue est valide avec 9 composants. Le code propre à Adventure Guide (échelle d’interface) est retiré. Le fichier `wow-much.adventure-guide.cfg` reste supprimable, pour qu’une installation existante se désinstalle avec ses réglages. Les tests qui utilisaient Quest Item Advisor utilisent maintenant Buff & Debuff Tooltips et Community Patch.
+- **Mods retirés.** ENT affiche les mods installés à partir de son reçu, même absents du catalogue, et le résolveur reprend leur version installée. Quest Helper déclare un conflit avec `quest-item-advisor`, `adventure-guide` et leurs DLL (`ENT.QuestItemAdvisor`, `AdventureGuide`), installées par ENT ou à la main.
+- **Quest Helper, test en jeu.** Copie isolée sur Steam 27151748, sans rendu graphique, app id 480, succès bloqués :
+  - seul, `RESULT: PASS` en 64 µs par image ;
+  - avec Enhanced Chat 1.1.0, Buff & Debuff Tooltips 1.0.1, Spell Queue 1.0.2, Better Map 1.1.1, Community Patch 1.0.1, Better UI 1.0.1 et Better Inventory 1.0.0, `RESULT: PASS` en 64 µs par image.
+
+  Couverture : 203 quêtes, 969 personnages, 48 zones, 225 objets demandés sur 244 avec une source. Testés : marqueurs, suivi automatique, flèche et tracé au sol, navigation entre zones, guide, recherche, français, infobulle d’objet, sortie du traceur à la fin d’une quête, état par personnage, corrections de `overrides.txt`.
+- **Non testé.** Une vraie partie avec rendu graphique.
+
 ## ENT 0.1.14 · réglages des mods · Community Patch 1.0.1
 
 Vérifications effectuées le 6 décembre 2026.

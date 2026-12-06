@@ -1,4 +1,8 @@
 {
+  "0.1.15": {
+    "fr": "Quest Helper rejoint le catalogue et remplace Adventure Guide et Quest Item Advisor : guide des quêtes, sources des objets dans leur infobulle, flèche de navigation, marqueurs et traceur. Les mods déjà installés restent affichés et se désinstallent comme avant.",
+    "en": "Quest Helper joins the catalog and replaces Adventure Guide and Quest Item Advisor: quest guide, item sources in tooltips, navigation arrow, markers and tracker. Mods already installed stay listed and uninstall as before."
+  },
   "0.1.14": {
     "fr": "Les réglages de chaque mod se modifient dans Détails : une case à cocher par option, par exemple pour activer ou désactiver chaque correctif du Community Patch. Les changements s’appliquent au prochain lancement du jeu.",
     "en": "Each mod’s settings can be changed in Details: a check box per option, for example to turn each Community Patch fix on or off. Changes apply the next time the game starts."
