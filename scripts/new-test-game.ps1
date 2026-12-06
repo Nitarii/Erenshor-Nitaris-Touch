@@ -19,7 +19,8 @@
 #>
 param(
     [Parameter(Mandatory)][string]$Name,
-    [string]$GameDir = "F:\Stock Jeux\Steam\steamapps\common\Erenshor"
+    [string]$GameDir = "F:\Stock Jeux\Steam\steamapps\common\Erenshor",
+    [switch]$CopyPlayerPrefs
 )
 $ErrorActionPreference = 'Stop'
 $Company = "Burgee Media"
@@ -58,4 +59,20 @@ foreach ($file in "Erenshor.exe", "UnityPlayer.dll", "UnityCrashHandler64.exe", 
 }
 # Never Erenshor's Steam app id: it would unlock the player's achievements.
 Set-Content (Join-Path $work "steam_appid.txt") "480" -NoNewline
+
+# The copy's own PlayerPrefs start empty, or as a copy of the player's (read only) to reproduce their interface.
+$testKey = "HKCU\Software\$TestCompany\Erenshor"
+& reg.exe delete $testKey /f 2>$null | Out-Null
+if ($CopyPlayerPrefs) {
+    $export = Join-Path ([IO.Path]::GetTempPath()) "ent-test-prefs-$Name.reg"
+    & reg.exe export "HKCU\Software\$Company\Erenshor" $export /y | Out-Null
+    if ($LASTEXITCODE) { throw "Could not read the player's PlayerPrefs" }
+    $text = [IO.File]::ReadAllText($export)
+    $text = $text.Replace("[HKEY_CURRENT_USER\Software\$Company\Erenshor]", "[HKEY_CURRENT_USER\Software\$TestCompany\Erenshor]")
+    if ($text.Contains("\$Company\")) { throw "Unexpected PlayerPrefs export" }
+    [IO.File]::WriteAllText($export, $text, [Text.Encoding]::Unicode)
+    & reg.exe import $export 2>$null | Out-Null
+    Remove-Item $export
+    if ($LASTEXITCODE) { throw "Could not copy the PlayerPrefs" }
+}
 $work
