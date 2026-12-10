@@ -33,6 +33,25 @@
             "fr": "Version officielle avec Doorstop 4.5.0. Vérification du paquet et du profil Unity Mono x64.",
             "en": "Official release with Doorstop 4.5.0. Package and Unity Mono x64 profile verified."
           }
+        },
+        {
+          "version": "5.4.23.6",
+          "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
+          "sha256": "6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [],
+          "conflicts": [],
+          "format": "bepinex5-win-x64",
+          "assemblies": [],
+          "configs": [],
+          "notes": {
+            "fr": "Version officielle avec Doorstop 4.6.0. Fichiers, version, démarrage Doorstop et réglages utilisés par ENT vérifiés.",
+            "en": "Official release with Doorstop 4.6.0. Files, version, Doorstop start-up and the settings ENT uses verified."
+          }
         }
       ]
     },
@@ -578,6 +597,32 @@
           "notes": {
             "fr": "Boutons de menu redessinés (carrés sombres arrondis, symboles blancs, survol doré ; désactivable) et leur nom affiché à côté de la souris, balayage circulaire du temps de recharge global et des recharges sur la barre de sorts comme dans WoW, clic droit sur les barres de groupe (inspecter, grouper ou dégrouper, réinitialiser), compteur avec menu au clic droit : dégâts, soins ou dégâts subis, opacité du fond et de l’en-tête, fenêtres supplémentaires.",
             "en": "Redrawn menu buttons (rounded dark squares, white symbols, golden hover; can be turned off) with their name shown next to the mouse, WoW-style circular sweep for the global cooldown and cooldowns on the hotbar, right-click menu on the group bars (inspect, group or ungroup, reset), meter right-click menu: damage, healing or damage taken, background and title bar opacity, extra windows."
+          }
+        },
+        {
+          "version": "1.2.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.2.0/better-ui-1.2.0.zip",
+          "sha256": "911b31d0e4bd775e8dd086eb4896951d100ee06a0386061cb0bbb935e5bbb771",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Toutes les fenêtres et tous les menus du jeu (inventaire, sorts, compétences, journal, carte, aide, menu Échap, artisanat, marchand, échange, discussion, barre de raccourcis…) se déplacent, se redimensionnent en gardant leurs proportions et se réinitialisent dans le mode d’édition de l’interface ; une fenêtre ouverte pendant l’édition reçoit sa poignée aussitôt.",
+            "en": "Every game window and menu (inventory, spells, skills, journal, map, help, escape menu, crafting, vendor, trade, chat, hotbar…) can be moved, resized with the same proportions and reset in the UI edit mode; a window opened while editing gets its handle right away."
           }
         }
       ]

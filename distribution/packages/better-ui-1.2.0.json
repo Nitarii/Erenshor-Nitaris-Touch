@@ -1,0 +1,26 @@
+{
+  "version": "1.2.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.2.0/better-ui-1.2.0.zip",
+  "sha256": "911b31d0e4bd775e8dd086eb4896951d100ee06a0386061cb0bbb935e5bbb771",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Toutes les fenêtres et tous les menus du jeu (inventaire, sorts, compétences, journal, carte, aide, menu Échap, artisanat, marchand, échange, discussion, barre de raccourcis…) se déplacent, se redimensionnent en gardant leurs proportions et se réinitialisent dans le mode d’édition de l’interface ; une fenêtre ouverte pendant l’édition reçoit sa poignée aussitôt.",
+    "en": "Every game window and menu (inventory, spells, skills, journal, map, help, escape menu, crafting, vendor, trade, chat, hotbar…) can be moved, resized with the same proportions and reset in the UI edit mode; a window opened while editing gets its handle right away."
+  }
+}
