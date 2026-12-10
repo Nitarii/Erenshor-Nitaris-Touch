@@ -704,6 +704,37 @@
             "fr": "Le suivi de quêtes n'a plus de fond, la flèche de navigation est plus petite (réglable), et le suivi, la flèche et les marqueurs passent derrière les fenêtres du jeu.",
             "en": "The quest tracker has no background, the navigation arrow is smaller (adjustable), and the tracker, arrow and markers sit behind the game's windows."
           }
+        },
+        {
+          "version": "1.0.3",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.3/quest-helper-1.0.3.zip",
+          "sha256": "b403ca77e62b30baff8544750a53c0bf19495e7951552216f6c8dc159778e84f",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Dans le mode édition de l'interface du jeu, le suivi des quêtes et la flèche de navigation se déplacent en les glissant et se redimensionnent par leur coin en gardant leurs proportions ; clic droit pour les remettre à leur place.",
+            "en": "In the game's UI edit mode, the quest tracker and the navigation arrow can be dragged to move them and resized from their corner with their proportions kept; right-click puts them back."
+          }
         }
       ]
     }
