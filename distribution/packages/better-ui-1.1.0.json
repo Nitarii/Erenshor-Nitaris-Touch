@@ -1,0 +1,26 @@
+{
+  "version": "1.1.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.1.0/better-ui-1.1.0.zip",
+  "sha256": "6f399d28ec9d806aadd2b351f73d2f333c648796fdf09d1088a1c746e1823841",
+  "channel": "experimental",
+  "builds": [
+    "27151748"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Boutons de menu redessinés (carrés sombres arrondis, symboles blancs, survol doré ; désactivable) et leur nom affiché à côté de la souris, balayage circulaire du temps de recharge global et des recharges sur la barre de sorts comme dans WoW, clic droit sur les barres de groupe (inspecter, grouper ou dégrouper, réinitialiser), compteur avec menu au clic droit : dégâts, soins ou dégâts subis, opacité du fond et de l’en-tête, fenêtres supplémentaires.",
+    "en": "Redrawn menu buttons (rounded dark squares, white symbols, golden hover; can be turned off) with their name shown next to the mouse, WoW-style circular sweep for the global cooldown and cooldowns on the hotbar, right-click menu on the group bars (inspect, group or ungroup, reset), meter right-click menu: damage, healing or damage taken, background and title bar opacity, extra windows."
+  }
+}
