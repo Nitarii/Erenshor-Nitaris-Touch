@@ -735,6 +735,37 @@
             "fr": "Dans le mode édition de l'interface du jeu, le suivi des quêtes et la flèche de navigation se déplacent en les glissant et se redimensionnent par leur coin en gardant leurs proportions ; clic droit pour les remettre à leur place.",
             "en": "In the game's UI edit mode, the quest tracker and the navigation arrow can be dragged to move them and resized from their corner with their proportions kept; right-click puts them back."
           }
+        },
+        {
+          "version": "1.0.4",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.4/quest-helper-1.0.4.zip",
+          "sha256": "d60aab5f681090aeca94ce5f828c7565335d8910a92e2ad7d3306b2088fcc777",
+          "channel": "experimental",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "La flèche en haut de l'écran est remplacée par un point doré sur l'endroit où aller (objectif, personnage ou sortie vers la zone suivante), avec son nom et sa distance ; hors champ, il reste au bord de l'écran avec un chevron qui indique la direction. De plus petits points montrent les autres endroits de l'objectif dans la zone. La flèche peut être remise avec Navigation › ShowTopArrow.",
+            "en": "The arrow at the top of the screen is replaced by a gold point on the place to go (objective, character or exit to the next zone), with its name and distance; out of view it stays on the screen edge with a chevron showing the way. Smaller points show the objective's other places in the zone. The arrow can be brought back with Navigation › ShowTopArrow."
+          }
         }
       ]
     }
