@@ -4,6 +4,7 @@
 
 - **Tout mettre à jour** s’arrêtait sur « Fichier externe préservé : .doorstop_version » quand Doorstop était déjà là avant ENT. ENT met maintenant ces fichiers à jour avec BepInEx (Doorstop 4.5.0 → 4.6.0). Les anciens sont restaurés si la mise à jour échoue.
 - Un mod n’est plus signalé « Non validé pour ce build » quand le catalogue a validé le build depuis son installation. Le menu Mods en jeu en tient compte aussi.
+- Le **menu Mods en jeu** fait partie d’ENT et ne figure plus dans la liste des mods. Il est installé et mis à jour avec les mods (y compris par **Tout mettre à jour**) et retiré avec le dernier mod.
 
 ## 0.1.19 · Mettre à jour les mods après une mise à jour d’Erenshor
 

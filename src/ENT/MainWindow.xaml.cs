@@ -300,7 +300,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             var components = currentCatalog.Components.Concat(inventory.Packages.Values.Select(p => p.Component))
                 .DistinctBy(c => c.Id)
-                .Where(c => c.Kind == "mod" && (c.Releases.Length > 0 || inventory.Packages.ContainsKey(c.Id)));
+                .Where(c => c.Kind == "mod" && c.Id != MenuId && (c.Releases.Length > 0 || inventory.Packages.ContainsKey(c.Id)));
             var rows = new List<ModRow>();
             var pending = new List<string>();
             foreach (var component in components)
@@ -368,14 +368,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     .MaxBy(r => Versions.Parse(r.Version)) is { } newestLoader &&
                 Versions.Parse(newestLoader.Version) > Versions.Parse(managedLoader.Release.Version))
                 updates.Add((Catalog.LoaderId, $"BepInEx {newestLoader.Version}"));
-            // Installs made before the in-game menu existed get it with "Update all".
-            if (!inventory.Packages.ContainsKey(MenuId) && inventory.Packages.Values.Any(p => p.Component.Kind == "mod") &&
-                rows.Any(r => r.Component.Id == MenuId && r.CanSelect))
-                updates.Add((MenuId, L("Menu Mods en jeu (nouveau)", "In-game Mods menu (new)")));
+            // The in-game Mods menu is part of ENT, not a listed mod: it comes with the mods (installs made before it
+            // existed get it with "Update all") and is updated with them.
+            var menuNewest = selectedGame is null ? null : currentCatalog.Components.FirstOrDefault(c => c.Id == MenuId)?
+                .Eligible(selectedGame, experimental: true, unvalidated: true).MaxBy(r => Versions.Parse(r.Version));
+            bool hasMods = inventory.Packages.Values.Any(p => p.Component.Kind == "mod" && p.Component.Id != MenuId);
+            if (menuNewest is not null && hasMods)
+            {
+                if (!inventory.Packages.TryGetValue(MenuId, out var menu))
+                    updates.Add((MenuId, L("Menu Mods en jeu (nouveau)", "In-game Mods menu (new)")));
+                else if (Versions.Parse(menuNewest.Version) > Versions.Parse(menu.Release.Version))
+                    updates.Add((MenuId, L($"Menu Mods en jeu {menuNewest.Version}", $"In-game Mods menu {menuNewest.Version}")));
+            }
 
             // Mods installed for another Steam build, and a build no catalog entry knows yet.
             var stale = selectedGame is null ? [] : inventory.Packages.Values
-                .Where(p => p.Component.Kind == "mod" && !Validated(p, selectedGame, currentCatalog))
+                .Where(p => p.Component.Kind == "mod" && p.Component.Id != MenuId && !Validated(p, selectedGame, currentCatalog))
                 .Select(p => ShortName(p.Component)).ToList();
             bool unknownBuild = selectedGame?.Build is { } build &&
                 !currentCatalog.Components.Any(c => c.Releases.Any(r => r.Builds.Contains(build)));
@@ -615,8 +623,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         !receipt.Packages.ContainsKey(MenuId) &&
         catalog.Components.FirstOrDefault(c => c.Id == MenuId)?.Eligible(selected, experimental: true, unvalidated: true).Length > 0;
 
+    /// <summary>
+    /// Installing or updating mods brings the menu along: installed if missing, and (with upgrade) updated, since
+    /// the resolver only upgrades the ids it is given.
+    /// </summary>
     private string[] WithMenu(Game selected, string[] ids) =>
-        ids.Any(id => id != MenuId && id != Catalog.LoaderId) && !ids.Contains(MenuId) && MenuMissing(selected) ? [.. ids, MenuId] : ids;
+        ids.Any(id => id != MenuId && id != Catalog.LoaderId) && !ids.Contains(MenuId) &&
+        (MenuMissing(selected) || receipt.Packages.ContainsKey(MenuId)) ? [.. ids, MenuId] : ids;
 
     private async Task Run(Func<IProgress<ProgressInfo>, CancellationToken, Task> work, bool closing = false)
     {
@@ -1021,7 +1034,13 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         string[] preserved = [];
         await Run((progress, token) =>
         {
-            preserved = Engine(target).Uninstall(id, choice == MessageBoxResult.Yes, progress, token);
+            var engine = Engine(target);
+            preserved = engine.Uninstall(id, choice == MessageBoxResult.Yes, progress, token);
+            // The in-game Mods menu goes with the last mod.
+            var left = engine.Inspect().Packages;
+            if (id is not null && id != MenuId && left.ContainsKey(MenuId) &&
+                !left.Values.Any(p => p.Component.Kind == "mod" && p.Component.Id != MenuId))
+                preserved = [.. preserved, .. engine.Uninstall(MenuId, choice == MessageBoxResult.Yes, progress, token)];
             return Task.CompletedTask;
         });
         if (preserved.Length > 0)
