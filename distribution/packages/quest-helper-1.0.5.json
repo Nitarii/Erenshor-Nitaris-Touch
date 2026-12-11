@@ -1,0 +1,32 @@
+{
+  "version": "1.0.5",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.5/quest-helper-1.0.5.zip",
+  "sha256": "b596167a750c96ec35f6bbc1a08cc8288269dd789ac03edd1a45d6f2aa470211",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Le point doré de navigation et son texte sont deux fois plus petits ; leur taille se règle avec Navigation › PointSize.",
+    "en": "The gold navigation point and its text are half the size; set their size with Navigation › PointSize."
+  }
+}

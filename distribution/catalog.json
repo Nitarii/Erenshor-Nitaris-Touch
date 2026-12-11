@@ -846,6 +846,38 @@
             "fr": "La flèche en haut de l'écran est remplacée par un point doré sur l'endroit où aller (objectif, personnage ou sortie vers la zone suivante), avec son nom et sa distance ; hors champ, il reste au bord de l'écran avec un chevron qui indique la direction. De plus petits points montrent les autres endroits de l'objectif dans la zone. La flèche peut être remise avec Navigation › ShowTopArrow.",
             "en": "The arrow at the top of the screen is replaced by a gold point on the place to go (objective, character or exit to the next zone), with its name and distance; out of view it stays on the screen edge with a chevron showing the way. Smaller points show the objective's other places in the zone. The arrow can be brought back with Navigation › ShowTopArrow."
           }
+        },
+        {
+          "version": "1.0.5",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.5/quest-helper-1.0.5.zip",
+          "sha256": "b596167a750c96ec35f6bbc1a08cc8288269dd789ac03edd1a45d6f2aa470211",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Le point doré de navigation et son texte sont deux fois plus petits ; leur taille se règle avec Navigation › PointSize.",
+            "en": "The gold navigation point and its text are half the size; set their size with Navigation › PointSize."
+          }
         }
       ]
     },
