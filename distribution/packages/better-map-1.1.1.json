@@ -5,7 +5,8 @@
   "channel": "experimental",
   "builds": [
     "27151748",
-    "27265121"
+    "27265121",
+    "27322019"
   ],
   "dependencies": [
     {
