@@ -10,6 +10,12 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
     /// </summary>
     public bool Unvalidated { get; init; }
 
+    /// <summary>
+    /// Overwrite installed files that were modified outside ENT (see <see cref="ModifiedFileException"/>) instead
+    /// of stopping. A locked file still stops the change, which the transaction rolls back.
+    /// </summary>
+    public bool ReplaceModified { get; init; }
+
     public Receipt Inspect()
     {
         var receipt = Storage.Read<Receipt>(transaction.FileAt(Transaction.ReceiptPath)) ?? Receipt.Empty();
@@ -55,8 +61,9 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                     external.Add(new(Path.GetFileNameWithoutExtension(entry), path));
                 else if (attributes.HasFlag(FileAttributes.Directory))
                     Scan(entry);
-                else if (entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) &&
-                    (!owned.TryGetValue(path, out string? hash) || Storage.Digest(entry) != hash))
+                // A file ENT installed stays its mod's even when modified outside ENT (a test build copied over
+                // it): installing reports it as a ModifiedFileException rather than as a conflicting external mod.
+                else if (entry.EndsWith(".dll", StringComparison.OrdinalIgnoreCase) && !owned.ContainsKey(path))
                     external.Add(new(Game.AssemblyId(entry) ?? Path.GetFileNameWithoutExtension(entry), path));
             }
         }
@@ -168,8 +175,8 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                         if (!adoptShim)
                             throw new IOException($"Fichier externe préservé / Existing external file preserved: {path}");
                     }
-                    if (previous is not null && current is not null && current != previous.Sha256)
-                        throw Transaction.Changed(path);
+                    if (previous is not null && current is not null && current != previous.Sha256 && !ReplaceModified)
+                        throw Transaction.Modified(path);
                     owned.Add(new(path, hash));
                     verification.Add(new(path, hash));
                     if (current != hash) changes.Add(new(path, file, current, hash));
@@ -457,7 +464,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         string path = transaction.FileAt(file.Path);
         var current = Transaction.HashOrMissing(path);
         if (current is null) return;
-        if (current != file.Sha256) throw Transaction.Changed(file.Path);
+        if (current != file.Sha256 && !ReplaceModified) throw Transaction.Modified(file.Path);
         changes.Add(new(file.Path, null, current, null));
     }
 

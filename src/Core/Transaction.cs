@@ -163,6 +163,9 @@ internal sealed class Transaction(Game game)
     internal static IOException Changed(string path) =>
         new($"Fichier modifié ou occupé / File changed or busy: {path}");
 
+    /// <summary>A file ENT installed was replaced outside ENT (not locked): the caller may choose to overwrite it.</summary>
+    internal static IOException Modified(string path) => new ModifiedFileException(path);
+
     internal static void Purge(string absoluteDirectory)
     {
         Storage.NoLink(absoluteDirectory);
@@ -184,3 +187,14 @@ internal sealed class Transaction(Game game)
     }
 }
 
+
+/// <summary>
+/// An installed mod file whose content no longer matches what ENT installed (copied over by hand or by a tool).
+/// Installing again with <see cref="Installation.ReplaceModified"/> puts the catalog's file back; the transaction keeps
+/// the modified one until the change succeeds.
+/// </summary>
+public sealed class ModifiedFileException(string path)
+    : IOException($"Fichier modifié hors d'ENT / File modified outside ENT: {path}")
+{
+    public string FilePath { get; } = path;
+}

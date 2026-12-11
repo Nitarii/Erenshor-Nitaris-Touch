@@ -529,6 +529,20 @@ try
     new Installation(updatedGame, tampered, downloads, true).SyncReleases();
     Check(new Installation(updatedGame, tampered, downloads, true).Inspect().Packages["new-guide"].Release.Builds.Contains("27999999"),
         "a catalog release with another SHA-256 does not replace the installed one");
+    // A mod file replaced outside ENT (a test build copied by hand) stops an update until the player agrees.
+    string guideDll = At(updatedGame, $"{Game.PluginRoot}/new-guide/Core.dll");
+    File.WriteAllBytes(guideDll, [1, 2, 3]);
+    var guideFix = Publish("new-guide", "1.0.2", "Core", coreDll, loaderRange);
+    var withFix = validatedNow with { Components = [runtime, newGuide with { Releases =
+        [newRelease, guideNext with { Builds = [.. guideNext.Builds, "27999999"] }, guideFix with { Builds = ["27999999"] }] }] };
+    await Expect<ModifiedFileException>(() => new Installation(updatedGame, withFix, downloads, true)
+        .Install(["new-guide"], true, null, null, token), "a file modified outside ENT stops the update");
+    Check(File.ReadAllBytes(guideDll).SequenceEqual(new byte[] { 1, 2, 3 }), "the modified file is left as it was");
+    await new Installation(updatedGame, withFix, downloads, true) { ReplaceModified = true }
+        .Install(["new-guide"], true, null, null, token);
+    var fixedGuide = new Installation(updatedGame, withFix, downloads, true).Inspect().Packages["new-guide"];
+    Check(fixedGuide.Release.Version == "1.0.2" && File.ReadAllBytes(guideDll).SequenceEqual(coreDll),
+        "after the player agrees, the official file replaces the modified one");
 
     Console.WriteLine("All ENT integration checks passed.");
 

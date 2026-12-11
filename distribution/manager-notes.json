@@ -1,4 +1,8 @@
 {
+  "0.1.21": {
+    "fr": "Tout mettre à jour ne s’arrête plus sur « Fichier modifié ou occupé » quand un fichier de mod a été remplacé en dehors d’ENT : ENT propose de remettre la version officielle et continue.",
+    "en": "Update all no longer stops on \"File changed or busy\" when a mod file was replaced outside ENT: ENT offers to put the official version back and continues."
+  },
   "0.1.20": {
     "fr": "Corrige Tout mettre à jour qui s’arrêtait sur « .doorstop_version » quand Doorstop était installé avant ENT : BepInEx 5.4.23.6 et Doorstop 4.6.0 s’installent maintenant. Les mods validés pour le nouveau build d’Erenshor ne sont plus signalés comme non validés. Le menu Mods en jeu fait maintenant partie d’ENT : il n’apparaît plus dans la liste et suit les mods.",
     "en": "Fixes Update all stopping on \".doorstop_version\" when Doorstop was installed before ENT: BepInEx 5.4.23.6 and Doorstop 4.6.0 now install. Mods validated for the new Erenshor build are no longer flagged as not validated. The in-game Mods menu is now part of ENT: it is no longer listed and follows the mods."

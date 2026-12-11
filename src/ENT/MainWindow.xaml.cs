@@ -613,8 +613,22 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private Task InstallIds(string[] ids, bool upgrade, string? rollback = null) =>
-        game is { } selected ? Run((progress, token) => Engine(selected).Install(WithMenu(selected, ids), upgrade, rollback, progress, token)) :
-            Task.CompletedTask;
+        game is { } selected ? Run(async (progress, token) =>
+        {
+            var wanted = WithMenu(selected, ids);
+            try { await Engine(selected).Install(wanted, upgrade, rollback, progress, token); }
+            catch (ModifiedFileException modified)
+            {
+                // A mod file was replaced outside ENT (by hand or by a tool): offer to put the official file back.
+                bool replace = await Dispatcher.InvokeAsync(() => Confirm(L(
+                    $"Ce fichier a été modifié en dehors d’ENT :{Environment.NewLine}{modified.FilePath}{Environment.NewLine}{Environment.NewLine}Le remplacer par la version officielle et continuer ?",
+                    $"This file was modified outside ENT:{Environment.NewLine}{modified.FilePath}{Environment.NewLine}{Environment.NewLine}Replace it with the official version and continue?"))
+                    == MessageBoxResult.Yes);
+                if (!replace) throw;
+                await new Installation(selected, catalog, downloads, experimental: true) { Unvalidated = true, ReplaceModified = true }
+                    .Install(wanted, upgrade, rollback, progress, token);
+            }
+        }) : Task.CompletedTask;
 
     /// <summary>The in-game Mods menu that ENT installs with the first mod (and offers to installs that lack it).</summary>
     internal const string MenuId = "mod-menu";
