@@ -969,6 +969,39 @@
             "fr": "Le point doré de navigation et son texte sont deux fois plus petits ; leur taille se règle avec Navigation › PointSize.",
             "en": "The gold navigation point and its text are half the size; set their size with Navigation › PointSize."
           }
+        },
+        {
+          "version": "1.0.6",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.6/quest-helper-1.0.6.zip",
+          "sha256": "25a9a4ba9f68d81beb0f0398cf8df3ed11f5b8f1475bc95f715528d180ae53f4",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Le journal trie les quêtes par niveau ou par distance (la plus proche d'abord, avec la distance affichée). Dans le suivi, une quête survolée s'éclaire et se souligne : un clic l'ouvre dans le journal, un clic sur NAV en fait la navigation active (un second clic l'arrête).",
+            "en": "The guide sorts quests by level or by distance (nearest first, with the distance shown). In the tracker a hovered quest lights up and is underlined: a click opens it in the guide, a click on NAV makes it the active navigation (a second click stops it)."
+          }
         }
       ]
     },
