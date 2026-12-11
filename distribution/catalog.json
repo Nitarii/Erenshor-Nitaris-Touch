@@ -659,6 +659,33 @@
             "fr": "Toutes les fenêtres et tous les menus du jeu (inventaire, sorts, compétences, journal, carte, aide, menu Échap, artisanat, marchand, échange, discussion, barre de raccourcis…) se déplacent, se redimensionnent en gardant leurs proportions et se réinitialisent dans le mode d’édition de l’interface ; une fenêtre ouverte pendant l’édition reçoit sa poignée aussitôt.",
             "en": "Every game window and menu (inventory, spells, skills, journal, map, help, escape menu, crafting, vendor, trade, chat, hotbar…) can be moved, resized with the same proportions and reset in the UI edit mode; a window opened while editing gets its handle right away."
           }
+        },
+        {
+          "version": "1.2.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.2.1/better-ui-1.2.1.zip",
+          "sha256": "ca1b9984af9d479e54e1fb14ff2b58465f1f4459544a9d2d77dfe943a7a2ba73",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Mode d’édition : une seule poignée par élément. Les cadres que Better UI remplace (barre d’incantation, barre de groupe, cadre du joueur) n’ont plus de seconde poignée, le cadre de déplacement du jeu disparaît sous nos poignées, et la boussole et les coordonnées ont chacune la leur sans se chevaucher. La barre d’incantation, le cadre du joueur et la barre de groupe restent où on les pose, sans décalage.",
+            "en": "Edit mode: one handle per element. Frames Better UI replaces (cast bar, group bars, player frame) no longer get a second handle, the game's own drag frame gives way to ours, and the compass and coordinates each get their own without overlapping. The cast bar, player frame and group bars stay where they are dropped, without lag."
+          }
         }
       ]
     },
