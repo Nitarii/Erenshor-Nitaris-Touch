@@ -4,7 +4,8 @@
   "sha256": "d60aab5f681090aeca94ce5f828c7565335d8910a92e2ad7d3306b2088fcc777",
   "channel": "experimental",
   "builds": [
-    "27151748"
+    "27151748",
+    "27265121"
   ],
   "dependencies": [
     {

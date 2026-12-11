@@ -41,7 +41,8 @@
           "channel": "experimental",
           "builds": [
             "27121488",
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [],
           "conflicts": [],
@@ -162,7 +163,8 @@
           "channel": "experimental",
           "builds": [
             "27121488",
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -204,7 +206,8 @@
           "channel": "experimental",
           "builds": [
             "27121488",
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -273,7 +276,8 @@
           "channel": "experimental",
           "builds": [
             "27121488",
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -393,7 +397,8 @@
           "sha256": "0364cb997c0b23b0c0acff10b03a15a1b4e99f22a6ab21ef29cf74c2c6f22fd8",
           "channel": "experimental",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -460,7 +465,8 @@
           "sha256": "73455f27e2c1e27fc40bd3f39255482aea83346f73706b0d006d13259eaa09f8",
           "channel": "experimental",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -605,7 +611,8 @@
           "sha256": "911b31d0e4bd775e8dd086eb4896951d100ee06a0386061cb0bbb935e5bbb771",
           "channel": "experimental",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -646,7 +653,8 @@
           "sha256": "0cb5109aeec1e5e2c310b6743b0058abe24c19cc88431fa107d2741fb0fd0012",
           "channel": "experimental",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -813,7 +821,8 @@
           "sha256": "d60aab5f681090aeca94ce5f828c7565335d8910a92e2ad7d3306b2088fcc777",
           "channel": "experimental",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
@@ -859,7 +868,8 @@
           "sha256": "d945f4e4d8efb6803a2b3431e8bc4d306e891960c13b19b6cbf85f3faa7dbfdf",
           "channel": "stable",
           "builds": [
-            "27151748"
+            "27151748",
+            "27265121"
           ],
           "dependencies": [
             {
