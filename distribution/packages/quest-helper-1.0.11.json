@@ -1,0 +1,33 @@
+{
+  "version": "1.0.11",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.11/quest-helper-1.0.11.zip",
+  "sha256": "ae917791b93469e1c66dea6207ae77de1db1099eb32b15452a7598139c9b103d",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Les 8 quêtes impossibles à faire dans le jeu actuel (sans fin, ou anciennes copies que personne ne prend) n'apparaissent plus dans le journal, les marqueurs ni le suivi.",
+    "en": "The 8 quests that cannot be done in the current game (no ending, or old copies no one takes) no longer show in the journal, the markers or the tracker."
+  }
+}

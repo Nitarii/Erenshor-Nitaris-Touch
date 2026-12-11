@@ -519,6 +519,34 @@
             "fr": "Le correctif de guilde ne rafraîchit plus le nom du personnage quand le jeu a déjà chargé les guildes : plus d'avertissement inutile dans le journal. Les correctifs s'activent ou se désactivent dans Détails avec ENT 0.1.14.",
             "en": "The guild fix no longer refreshes the character name when the game already loaded the guilds: no more needless warning in the log. Fixes can be turned on or off in Details with ENT 0.1.14."
           }
+        },
+        {
+          "version": "1.1.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-community-patch-v1.1.0/community-patch-1.1.0.zip",
+          "sha256": "a13e86abb97b33eb37d30830d22223fe0dcaa458e7260e4c231460bd3c5453df",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.CommunityPatch"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Caméra : après un regard au clic gauche, le personnage ne se tourne plus vers la caméra (comme dans WoW, c’est la caméra qui revient derrière lui). Après un maintien du clic gauche ou droit, le curseur revient là où il était au lieu du centre de l’écran. Nouvelle option (désactivée par défaut) : la caméra reste où vous l’avez lâchée au clic gauche, le clic droit la remet derrière.",
+            "en": "Camera: after looking around with the left button, the character no longer turns towards the camera (as in WoW, the camera swings back behind it). After holding the left or right button, the cursor comes back where it was instead of the middle of the screen. New option (off by default): the camera stays where you let it go with the left button; the right button puts it back behind."
+          }
         }
       ]
     },
@@ -1189,6 +1217,39 @@
           "notes": {
             "fr": "Le journal explique d'où viennent les objets que le jeu ne place pas (codex sivakayans, cartes au trésor, Captured Light, Essence of Amarion...) et comment faire les quêtes déclenchées par script (A Dying Wish, Awakening Azynthi, Bellwain Isle, Shivering Step...), aussi dans l'infobulle de l'objet. Captured Light, Catnip et Unborn Phobia ont maintenant leur source avec NAV.",
             "en": "The journal tells where the items the game does not place come from (Sivakayan codex, treasure maps, Captured Light, Essence of Amarion...) and how to do the quests started by scripts (A Dying Wish, Awakening Azynthi, Bellwain Isle, Shivering Step...), in the item tooltip too. Captured Light, Catnip and Unborn Phobia now have their source with NAV."
+          }
+        },
+        {
+          "version": "1.0.11",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.11/quest-helper-1.0.11.zip",
+          "sha256": "ae917791b93469e1c66dea6207ae77de1db1099eb32b15452a7598139c9b103d",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Les 8 quêtes impossibles à faire dans le jeu actuel (sans fin, ou anciennes copies que personne ne prend) n'apparaissent plus dans le journal, les marqueurs ni le suivi.",
+            "en": "The 8 quests that cannot be done in the current game (no ending, or old copies no one takes) no longer show in the journal, the markers or the tracker."
           }
         }
       ]
