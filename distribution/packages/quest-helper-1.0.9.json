@@ -1,0 +1,33 @@
+{
+  "version": "1.0.9",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.9/quest-helper-1.0.9.zip",
+  "sha256": "3cdad0c83ece361567868d842696366e18a41779ecf30d452eddaf53bb56f122",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Plus de ! sur un PNJ qui refuse de vous parler (classe qu'il ne sert pas, réputation négative ou faction hostile), comme le jeu le décide. Les quêtes répétables déjà faites n'ont plus de ! (réglable avec Markers › RepeatableAfterDoneShown).",
+    "en": "No ! on a character who refuses to talk to you (a class it does not serve, negative standing or hostile faction), following the game's own rule. Repeatable quests already done show no ! (see Markers › RepeatableAfterDoneShown)."
+  }
+}
