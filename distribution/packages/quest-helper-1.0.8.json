@@ -1,0 +1,33 @@
+{
+  "version": "1.0.8",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.8/quest-helper-1.0.8.zip",
+  "sha256": "6a8dd306be80a5273b4eb98dc7249b6c0fd0455faafc757f549d08d797352e34",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Quêtes répétables en bleu : ! bleu pour les prendre (aussi après les avoir faites, réglable avec Markers › RepeatableAfterDone), ? bleu pour les rendre, et titre en bleu dans le suivi et le journal. Les PNJ dont toutes les quêtes normales sont terminées n'ont plus de !.",
+    "en": "Repeatable quests in blue: blue ! to take them (also after doing them, see Markers › RepeatableAfterDone), blue ? to turn them in, and blue titles in the tracker and guide. Characters whose normal quests are all finished show no !."
+  }
+}
