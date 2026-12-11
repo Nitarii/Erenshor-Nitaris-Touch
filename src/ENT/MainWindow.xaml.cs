@@ -131,7 +131,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private string L(string fr, string en) => Fr ? fr : en;
     private void Changed([CallerMemberName] string? name = null) =>
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
-    private Installation Engine(Game selected) => new(selected, catalog, downloads, experimental: true);
+    private Installation Engine(Game selected) => new(selected, catalog, downloads, experimental: true) { Unvalidated = true };
 
     private async Task LoadAsync()
     {
@@ -298,10 +298,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 .DistinctBy(c => c.Id)
                 .Where(c => c.Kind == "mod" && (c.Releases.Length > 0 || inventory.Packages.ContainsKey(c.Id)));
             var rows = new List<ModRow>();
+            var pending = new List<string>();
             foreach (var component in components)
             {
                 var versions = component.Releases.OrderByDescending(r => Versions.Parse(r.Version)).ToArray();
-                var available = versions.FirstOrDefault(r => selectedGame is not null && r.Supports(selectedGame, experimental: true));
+                var eligible = selectedGame is null ? [] : component.Eligible(selectedGame, experimental: true, unvalidated: true);
+                var available = versions.FirstOrDefault(eligible.Contains);
                 var installed = inventory.Packages.GetValueOrDefault(component.Id);
                 // A mod that left the catalog stays listed while installed; it can only be disabled or removed.
                 bool retired = installed is not null && !currentCatalog.Components.Any(c => c.Id == component.Id);
@@ -311,16 +313,29 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 var replacement = retired ? currentCatalog.Components.FirstOrDefault(c => c.Kind == "mod" &&
                     c.Releases.Any(r => r.Conflicts.Contains(component.Id, StringComparer.OrdinalIgnoreCase))) : null;
 
+                // A newer version exists but is validated only for other Steam builds (after a game update): it is
+                // shown, and offered once the catalog lists this build.
+                var newest = versions.FirstOrDefault();
+                var waiting = installed is not null && !retired && newest is not null &&
+                    Versions.Parse(newest.Version) > Versions.Parse(installed.Release.Version) &&
+                    (available is null || Versions.Parse(newest.Version) > Versions.Parse(available.Version)) ? newest : null;
+                if (waiting is not null) pending.Add($"{ShortName(component)} {waiting.Version}");
+
                 string version = installed is not null ?
                     installed.Release.Version + (available is not null &&
-                        Versions.Parse(available.Version) > Versions.Parse(installed.Release.Version) ? $" → {available.Version}" : "") :
+                        Versions.Parse(available.Version) > Versions.Parse(installed.Release.Version) ? $" → {available.Version}" :
+                        waiting is not null ? $" → {waiting.Version}" : "") :
                     (available ?? versions.FirstOrDefault())?.Version ?? "—";
                 string status = replacement is not null ? L($"Remplacé par {ShortName(replacement)}", $"Replaced by {ShortName(replacement)}") :
                     retired ? L("Retiré du catalogue", "No longer in the catalog") :
                     issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
+                    waiting is not null && (available is null || Versions.Parse(available.Version) <= Versions.Parse(installed!.Release.Version)) ?
+                        L($"⚠ {waiting.Version} pas encore validé pour ce build", $"⚠ {waiting.Version} not yet validated for this build") :
                     installed is not null && selectedGame is not null && !installed.Release.Supports(selectedGame, experimental: true) ?
                         L("⚠ Non validé pour ce build", "⚠ Not validated for this build") :
                     installed is not null ? (installed.Enabled ? L("Activé", "Enabled") : L("Désactivé", "Disabled")) :
+                    available is not null && selectedGame is not null && !available.Supports(selectedGame, experimental: true) ?
+                        L("⚠ Disponible, non validé pour ce build", "⚠ Available, not validated for this build") :
                     available is not null ? L("Disponible", "Available") :
                     selectedGame is null ? L("Choisir le jeu", "Select game") :
                     L("Build Steam non pris en charge", "Unsupported Steam build");
@@ -344,8 +359,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             // The loader is not listed, but "Update all" also brings an ENT-managed BepInEx up to date.
             var updates = rows.Where(r => r.Update is not null).Select(r => (r.Component.Id, r.Name)).ToList();
             if (selectedGame is not null && inventory.Packages.TryGetValue(Catalog.LoaderId, out var managedLoader) &&
-                currentCatalog.Components.FirstOrDefault(c => c.Id == Catalog.LoaderId)?.Releases
-                    .Where(r => r.Supports(selectedGame, experimental: true))
+                currentCatalog.Components.FirstOrDefault(c => c.Id == Catalog.LoaderId)?
+                    .Eligible(selectedGame, experimental: true, unvalidated: true)
                     .MaxBy(r => Versions.Parse(r.Version)) is { } newestLoader &&
                 Versions.Parse(newestLoader.Version) > Versions.Parse(managedLoader.Release.Version))
                 updates.Add((Catalog.LoaderId, $"BepInEx {newestLoader.Version}"));
@@ -361,9 +376,9 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             bool unknownBuild = selectedGame?.Build is { } build &&
                 !currentCatalog.Components.Any(c => c.Releases.Any(r => r.Builds.Contains(build)));
             string? newestLoaderVersion = selectedGame is null ? null : currentCatalog.Components
-                .FirstOrDefault(c => c.Id == Catalog.LoaderId)?.Releases
-                .Where(r => r.Supports(selectedGame, experimental: true)).MaxBy(r => Versions.Parse(r.Version))?.Version;
-            return (inventory, detected, foundLoader, rows, updates, stale, unknownBuild, newestLoaderVersion);
+                .FirstOrDefault(c => c.Id == Catalog.LoaderId)?
+                .Eligible(selectedGame, experimental: true, unvalidated: true).MaxBy(r => Versions.Parse(r.Version))?.Version;
+            return (inventory, detected, foundLoader, rows, updates, stale, unknownBuild, newestLoaderVersion, pending);
         });
 
         if (!ReferenceEquals(game, selectedGame) || !ReferenceEquals(catalog, currentCatalog)) return;
@@ -384,6 +399,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Changed(nameof(EnvironmentLine));
         Changed(nameof(CatalogLine));
         Changed(nameof(ExternalLine));
+        waitingUpdates = result.pending;
         ShowBuildWarning(result.stale, result.unknownBuild);
         ShowUpdateOffer();
         SyncButtons();
@@ -400,8 +416,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         if (unknownBuild)
             lines.Add(PendingUpdate is { } newer
                 ? L($"ENT ne connaît pas encore ce build du jeu. Mettez ENT à jour vers {newer.Version}.", $"ENT does not know this game build yet. Update ENT to {newer.Version}.")
-                : L("Le catalogue ne connaît pas encore ce build du jeu : les mises à jour arriveront quand les mods auront été vérifiés.",
-                    "The catalog does not know this game build yet: updates will follow once the mods are checked."));
+                : L("Le catalogue ne connaît pas encore ce build du jeu : les dernières versions des mods restent installables, sans garantie, en attendant d’être vérifiées.",
+                    "The catalog does not know this game build yet: the latest mod versions can still be installed, without guarantee, until they are checked."));
+        if (waitingUpdates.Count > 0)
+            lines.Add(L($"Versions plus récentes en attente de validation pour ce build : {string.Join(", ", waitingUpdates)}.",
+                $"Newer versions waiting to be validated for this build: {string.Join(", ", waitingUpdates)}."));
         if (lines.Count > 0 && updates.Count > 0)
             lines.Add(L("Des mises à jour sont prêtes : cliquez sur Tout mettre à jour.", "Updates are ready: click Update all."));
         BuildWarning.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -552,12 +571,24 @@ public partial class MainWindow : Window, INotifyPropertyChanged
             Status.Text = L($"{row.Name} mis à jour en {update.Version}.", $"{row.Name} updated to {update.Version}.");
     }
 
-    private string UpdatesNotice() => updates.Count switch
+    private List<string> waitingUpdates = [];
+
+    private string UpdatesNotice()
     {
-        0 => "",
-        1 => L($"Mise à jour disponible : {updates[0].Name}.", $"Update available: {updates[0].Name}."),
-        _ => L($"{updates.Count} mises à jour de mods disponibles.", $"{updates.Count} mod updates available.")
-    };
+        string ready = updates.Count switch
+        {
+            0 => "",
+            1 => L($"Mise à jour disponible : {updates[0].Name}.", $"Update available: {updates[0].Name}."),
+            _ => L($"{updates.Count} mises à jour de mods disponibles.", $"{updates.Count} mod updates available.")
+        };
+        string waiting = waitingUpdates.Count == 0 ? "" :
+            L($"{waitingUpdates.Count} mise(s) à jour en attente de validation pour ce build.",
+              $"{waitingUpdates.Count} update(s) waiting to be validated for this build.");
+        // Mods not validated for this build are never "up to date" (see the banner).
+        string stale = ready.Length == 0 && waiting.Length == 0 && BuildWarning.Visibility == Visibility.Visible ?
+            L("Des mods ne sont pas validés pour ce build : voir le bandeau.", "Some mods are not validated for this build: see the banner.") : "";
+        return string.Join("  ", new[] { ready, waiting, stale }.Where(s => s.Length > 0));
+    }
 
     private Task InstallIds(string[] ids, bool upgrade, string? rollback = null) =>
         game is { } selected ? Run((progress, token) => Engine(selected).Install(WithMenu(selected, ids), upgrade, rollback, progress, token)) :
@@ -568,7 +599,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
     private bool MenuMissing(Game selected) =>
         !receipt.Packages.ContainsKey(MenuId) &&
-        catalog.Components.FirstOrDefault(c => c.Id == MenuId)?.Releases.Any(r => r.Supports(selected, experimental: true)) == true;
+        catalog.Components.FirstOrDefault(c => c.Id == MenuId)?.Eligible(selected, experimental: true, unvalidated: true).Length > 0;
 
     private string[] WithMenu(Game selected, string[] ids) =>
         ids.Any(id => id != MenuId && id != Catalog.LoaderId) && !ids.Contains(MenuId) && MenuMissing(selected) ? [.. ids, MenuId] : ids;

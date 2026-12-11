@@ -13,7 +13,7 @@ public record Receipt(Dictionary<string, Installed> Packages)
 public record ExternalPlugin(string Name, string Path);
 
 internal sealed class Plan(Catalog catalog, Game game, Receipt receipt, string? externalLoader,
-    ExternalPlugin[] external, bool experimental)
+    ExternalPlugin[] external, bool experimental, bool unvalidated = false)
 {
     public Dictionary<string, Release> Resolve(IEnumerable<string> requested, bool upgrade, string? rollback = null)
     {
@@ -44,13 +44,13 @@ internal sealed class Plan(Catalog catalog, Game game, Receipt receipt, string? 
             IEnumerable<Release> choices = [];
             if (id == rollback)
             {
-                if (installed?.Previous is Release previous && previous.Supports(game, experimental))
+                if (installed?.Previous is Release previous && (previous.Supports(game, experimental) ||
+                    unvalidated && component is not null && component.Eligible(game, experimental, true).Any(r => r.Version == previous.Version)))
                     choices = [previous];
             }
             else
             {
-                var available = (component?.Releases ?? [])
-                    .Where(r => r.Supports(game, experimental))
+                var available = (component?.Eligible(game, experimental, unvalidated) ?? [])
                     .OrderByDescending(r => Versions.Parse(r.Version));
                 choices = installed is null ? available :
                     upgrade && (wanted.Contains(id) || component?.Kind is "loader" or "library") ?

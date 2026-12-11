@@ -101,7 +101,9 @@ Le script télécharge le ZIP officiel et calcule son SHA-256. Il vérifie que l
 
 S’il manque quelque chose, il s’arrête et explique ce qu’il faut adapter dans ENT. Sinon il ajoute la version au catalogue pour les mêmes builds, en gardant les anciennes, puis le valide. ENT ne demande pas de recompilation : le push publie le catalogue.
 
-**Après une mise à jour d’Erenshor**, `./scripts/update-bepinex.ps1 -AddBuild <build>` ajoute le nouveau build Steam à la dernière version de BepInEx une fois le jeu testé, puis chaque mod est republié pour ce build avec `add-mod.ps1`. D’ici là, ENT et le menu **Mods** en jeu préviennent que les mods ne sont pas validés pour cette version du jeu.
+**Après une mise à jour d’Erenshor**, ENT et le menu **Mods** en jeu préviennent que les mods installés ne sont pas validés pour le nouveau build. ENT affiche aussi les versions plus récentes en attente, par exemple `1.0.2 → 1.0.4`.
+
+Une fois les mods testés sur une copie isolée du jeu mis à jour (`mods/better-ui/tests/run-smoke.ps1 -Suite`, `mods/mod-menu/tests/run-smoke.ps1`), `./scripts/add-build.ps1 -Build <build>` ajoute ce build à la dernière version de chaque mod et de BepInEx, sans nouvelle version. `-Except <id>` laisse de côté un mod qui doit d’abord être corrigé ; il est alors republié avec `add-mod.ps1 -Builds <build>`. Le push sur `main` publie le catalogue, et **Tout mettre à jour** installe les versions validées.
 
 ## Protection des fichiers et diagnostic
 

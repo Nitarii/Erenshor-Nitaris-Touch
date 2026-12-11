@@ -1,5 +1,11 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.19 · Mettre à jour les mods après une mise à jour d’Erenshor
+
+- Quand Erenshor est mis à jour avant que le catalogue connaisse le nouveau build, ENT propose quand même les dernières versions des mods, de BepInEx et du Menu Mods. **Tout mettre à jour** les installe. Elles restent signalées « Non validé pour ce build » jusqu’à leur vérification.
+- La barre du bas n’annonce plus « Tout est à jour » quand des mods ne sont pas validés pour le build du jeu.
+- `scripts/add-build.ps1 -Build <build>` ajoute un build testé à la dernière version de chaque mod, sans nouvelle version.
+
 ## 0.1.18 · Menu Mods en jeu, avertissements de version, mises à jour de BepInEx
 
 - **ENT – Mod Menu** (nouveau mod, installé avec le premier mod) :

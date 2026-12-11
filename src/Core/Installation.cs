@@ -4,6 +4,12 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
 {
     private readonly Transaction transaction = new(game);
 
+    /// <summary>
+    /// After an Erenshor update, when no release lists the new Steam build yet, allow the releases made for
+    /// earlier builds (see <see cref="Component.Eligible"/>), so mods can still be installed and updated.
+    /// </summary>
+    public bool Unvalidated { get; init; }
+
     public Receipt Inspect()
     {
         var receipt = Storage.Read<Receipt>(transaction.FileAt(Transaction.ReceiptPath)) ?? Receipt.Empty();
@@ -58,7 +64,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
 
     public string? Incompatibility(Component component, Release release, Receipt receipt, ExternalPlugin[] external)
     {
-        if (!release.Supports(game, experimental))
+        if (!component.Eligible(game, experimental, Unvalidated).Contains(release))
             return game.Build is null ? "Build Steam inconnu / Unknown Steam build" :
                 release.Channel == "experimental" && !experimental ? "Canal expérimental / Experimental channel" :
                 $"Build Steam {game.Build}";
@@ -67,7 +73,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             var loader = game.Loader();
             if (receipt.Packages.ContainsKey(Catalog.LoaderId)) loader = null;
             var planned = Without(receipt, Replaced([component.Id], receipt));
-            new Plan(catalog, game, planned, loader, external, experimental).Resolve([component.Id], upgrade: true);
+            new Plan(catalog, game, planned, loader, external, experimental, Unvalidated).Resolve([component.Id], upgrade: true);
             return null;
         }
         catch (InvalidOperationException ex) { return ex.Message; }
@@ -107,7 +113,7 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         string? borrowed = receipt.Packages.ContainsKey(Catalog.LoaderId) ? null : loader;
         var requested = ids.ToArray();
         var retiring = Replaced(requested, receipt);
-        var selections = new Plan(catalog, game, Without(receipt, retiring), borrowed, external, experimental)
+        var selections = new Plan(catalog, game, Without(receipt, retiring), borrowed, external, experimental, Unvalidated)
             .Resolve(requested, upgrade, rollback);
         var changes = new List<Mutation>();
         var verification = new List<OwnedFile>();
@@ -300,7 +306,9 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
         if (old.Enabled) RequireUnused(receipt, id);
         else
         {
-            if (!old.Release.Supports(game, experimental))
+            if (!old.Release.Supports(game, experimental) && !(Unvalidated && game.Build is not null &&
+                    (catalog.Components.FirstOrDefault(c => c.Id == id) ?? old.Component).Eligible(game, experimental, true)
+                        .Any(r => r.Version == old.Release.Version)))
                 throw new InvalidOperationException($"Build Steam {game.Build ?? "?"} · {old.Component.Name}");
             if (game.Loader() is null) throw new IOException("BepInEx");
             var external = External(receipt).Select(p => p.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);

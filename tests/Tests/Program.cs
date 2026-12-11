@@ -475,6 +475,24 @@ try
     Check(!replacedNow.ContainsKey("old-guide") && !File.Exists(oldDll) && replacedNow.ContainsKey("new-guide") &&
         File.Exists(At(replaceGame, $"{Game.PluginRoot}/new-guide/Core.dll")), "installing the replacement removes the retired mod");
 
+    // After an Erenshor update no release lists the new Steam build yet: ENT (Unvalidated) still installs and
+    // updates to the newest releases; a strict engine refuses; once a release lists the build, only those count.
+    var updatedGame = NewGame(scratch, "game-update", "27999999");
+    var guideNext = Publish("new-guide", "1.0.1", "Core", coreDll, loaderRange);
+    var afterUpdate = catalog with { Components = [runtime, newGuide with { Releases = [newRelease, guideNext] }] };
+    await Expect<InvalidOperationException>(() => new Installation(updatedGame, afterUpdate, downloads, true)
+        .Install(["new-guide"], false, null, null, token), "a strict engine refuses a build no release lists");
+    var lenient = new Installation(updatedGame, afterUpdate, downloads, true) { Unvalidated = true };
+    await lenient.Install(["new-guide"], false, null, null, token);
+    Check(lenient.Inspect().Packages["new-guide"].Release.Version == "1.0.1", "after a game update the newest release still installs");
+    var validatedOld = afterUpdate with { Components = [runtime, newGuide with { Releases =
+        [newRelease with { Builds = ["27999999"] }, guideNext] }] };
+    Check(validatedOld.Components[1].Eligible(updatedGame, true, unvalidated: true).Select(r => r.Version).SequenceEqual(["1.0.0"]),
+        "once a release lists the build, unvalidated releases are not offered");
+    lenient.Toggle("new-guide", null, token);
+    lenient.Toggle("new-guide", null, token);
+    Check(lenient.Inspect().Packages["new-guide"].Enabled, "an unvalidated mod can be disabled and enabled again");
+
     Console.WriteLine("All ENT integration checks passed.");
 
     Release Publish(string id, string version, string assembly, byte[] binary, Requirement[] dependencies,

@@ -29,6 +29,18 @@ public record Component(string Id, string Name, string Author, string Icon, stri
     string? Homepage, string? License, Copy Description, Release[] Releases)
 {
     public string? SourcePage { get; init; }
+
+    /// <summary>
+    /// The releases that may be installed on this game. With <paramref name="unvalidated"/>, when no release lists
+    /// the game's Steam build yet (just after an Erenshor update), the releases made for earlier builds are
+    /// allowed too: the installed one is not validated for the new build either, and the newest is usually better.
+    /// </summary>
+    public Release[] Eligible(Game game, bool experimental, bool unvalidated = false)
+    {
+        var validated = Releases.Where(r => r.Supports(game, experimental)).ToArray();
+        if (validated.Length > 0 || !unvalidated || game.Build is null) return validated;
+        return Releases.Where(r => r.Channel == "stable" || experimental).ToArray();
+    }
 }
 
 public record ManagerRelease(string Version, string Url, string Sha256, Copy Notes);
