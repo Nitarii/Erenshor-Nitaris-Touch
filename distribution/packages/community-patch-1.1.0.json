@@ -1,0 +1,28 @@
+{
+  "version": "1.1.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-community-patch-v1.1.0/community-patch-1.1.0.zip",
+  "sha256": "a13e86abb97b33eb37d30830d22223fe0dcaa458e7260e4c231460bd3c5453df",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.CommunityPatch"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Caméra : après un regard au clic gauche, le personnage ne se tourne plus vers la caméra (comme dans WoW, c’est la caméra qui revient derrière lui). Après un maintien du clic gauche ou droit, le curseur revient là où il était au lieu du centre de l’écran. Nouvelle option (désactivée par défaut) : la caméra reste où vous l’avez lâchée au clic gauche, le clic droit la remet derrière.",
+    "en": "Camera: after looking around with the left button, the character no longer turns towards the camera (as in WoW, the camera swings back behind it). After holding the left or right button, the cursor comes back where it was instead of the middle of the screen. New option (off by default): the camera stays where you let it go with the left button; the right button puts it back behind."
+  }
+}
