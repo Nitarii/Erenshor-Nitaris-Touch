@@ -161,7 +161,12 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
                             verification.Add(new(path, hash));
                             continue;
                         }
-                        throw new IOException($"Fichier externe préservé / Existing external file preserved: {path}");
+                        // Updating a BepInEx that ENT manages: the Doorstop files at the game root that ENT found
+                        // identical and left unowned at install belong to that BepInEx and change with it. The
+                        // transaction keeps the old file (current) to restore it if the update fails.
+                        bool adoptShim = id == Catalog.LoaderId && old is not null && !path.Contains('/');
+                        if (!adoptShim)
+                            throw new IOException($"Fichier externe préservé / Existing external file preserved: {path}");
                     }
                     if (previous is not null && current is not null && current != previous.Sha256)
                         throw Transaction.Changed(path);
@@ -226,8 +231,45 @@ public sealed class Installation(Game game, Catalog catalog, Downloads downloads
             }
             finally { DropStage(stage); }
         }
+        RefreshReleases(receipt);
         Tidy();
         downloads.Prune(Needed(receipt));
+    }
+
+    /// <summary>
+    /// Brings the receipt's copy of each installed release up to date with the catalog (same version and SHA-256):
+    /// after a game update the catalog adds the new Steam build to releases already installed, and ENT and the
+    /// in-game Mods menu read the receipt. Call with the lock held, or through <see cref="SyncReleases"/>.
+    /// </summary>
+    private void RefreshReleases(Receipt receipt)
+    {
+        bool changed = false;
+        foreach (var (id, package) in receipt.Packages.ToArray())
+        {
+            var releases = catalog.Components.FirstOrDefault(c => c.Id == id)?.Releases ?? [];
+            Release Current(Release stored) => releases.FirstOrDefault(r => r.Version == stored.Version &&
+                r.Sha256.Equals(stored.Sha256, StringComparison.OrdinalIgnoreCase)) ?? stored;
+            var release = Current(package.Release);
+            var previous = package.Previous is { } p ? Current(p) : null;
+            if (Same(release, package.Release) && (previous is null || Same(previous, package.Previous!))) continue;
+            receipt.Packages[id] = package with { Release = release, Previous = previous };
+            changed = true;
+        }
+        if (!changed) return;
+        string stage = CreateStage();
+        try { Save(receipt, [], stage, () => { }, null, CancellationToken.None); }
+        finally { DropStage(stage); }
+
+        static bool Same(Release a, Release b) =>
+            System.Text.Json.JsonSerializer.Serialize(a) == System.Text.Json.JsonSerializer.Serialize(b);
+    }
+
+    /// <summary>See <see cref="RefreshReleases"/>; for a catalog loaded after start-up.</summary>
+    public void SyncReleases()
+    {
+        using var gate = transaction.Lock();
+        transaction.Recover();
+        RefreshReleases(Inspect());
     }
 
     /// <summary>

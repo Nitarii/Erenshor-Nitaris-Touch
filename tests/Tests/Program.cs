@@ -234,6 +234,28 @@ if (args is ["verify-loader-upgrade", var oldZip, var newZip])
         Console.WriteLine($"Doorstop {doorstopBefore.Trim()} → {File.ReadAllText(At(game, ".doorstop_version")).Trim()}");
         engine.Uninstall(null, false, null, CancellationToken.None);
         Check(game.Loader() is null && !File.Exists(At(game, "winhttp.dll")), "uninstalling everything after the upgrade leaves no loader");
+
+        // A player who had installed Doorstop by hand before ENT: ENT installed BepInEx around the identical root
+        // files without owning them. The upgrade must still bring the new Doorstop.
+        var borrowedGame = NewGame(work, "borrowed", "27151748");
+        using (var oldArchive = ZipFile.OpenRead(oldZip))
+            foreach (var entry in oldArchive.Entries.Where(e => !e.FullName.Contains('/') && e.Name.Length > 0))
+                entry.ExtractToFile(At(borrowedGame, entry.FullName));
+        var borrowedSetup = new Installation(borrowedGame, before, downloads, experimental: true);
+        await borrowedSetup.Install([modId], false, null, null, CancellationToken.None);
+        var borrowedFiles = borrowedSetup.Inspect().Packages[Catalog.LoaderId].Files;
+        Check(!borrowedFiles.Any(f => f.Path == ".doorstop_version"), "an existing identical Doorstop is left unowned");
+        string shimBefore = File.ReadAllText(At(borrowedGame, ".doorstop_version"));
+        var borrowedEngine = new Installation(borrowedGame, embedded, downloads, experimental: true);
+        await borrowedEngine.Install([Catalog.LoaderId], upgrade: true, null, null, CancellationToken.None);
+        Check(borrowedGame.Loader() == newer.Version && borrowedEngine.Inspect().Packages[modId].Enabled,
+            $"BepInEx {newer.Version} over a Doorstop installed before ENT");
+        string shimAfter = File.ReadAllText(At(borrowedGame, ".doorstop_version"));
+        using (var newArchive = ZipFile.OpenRead(newZip))
+        {
+            using var reader = new StreamReader(newArchive.GetEntry(".doorstop_version")!.Open());
+            Check(shimAfter == reader.ReadToEnd(), $"Doorstop updated too ({shimBefore.Trim()} → {shimAfter.Trim()})");
+        }
     }
     finally { Transaction.Purge(work); }
     return;
@@ -492,6 +514,21 @@ try
     lenient.Toggle("new-guide", null, token);
     lenient.Toggle("new-guide", null, token);
     Check(lenient.Inspect().Packages["new-guide"].Enabled, "an unvalidated mod can be disabled and enabled again");
+    // The catalog later validates the new build for the release already installed: the receipt follows.
+    var validatedNow = afterUpdate with { Components = [runtime, newGuide with { Releases =
+        [newRelease, guideNext with { Builds = [.. guideNext.Builds, "27999999"] }] }] };
+    string receiptBefore = File.ReadAllText(At(updatedGame, Transaction.ReceiptPath));
+    new Installation(updatedGame, validatedNow, downloads, true).SyncReleases();
+    var synced = new Installation(updatedGame, validatedNow, downloads, true).Inspect().Packages["new-guide"];
+    Check(synced.Release.Builds.Contains("27999999") && synced.Release.Supports(updatedGame, true) && synced.Enabled,
+        "the receipt takes the builds the catalog validated later");
+    new Installation(updatedGame, validatedNow, downloads, true).SyncReleases();
+    Check(File.ReadAllText(At(updatedGame, Transaction.ReceiptPath)) != receiptBefore, "the receipt was rewritten once");
+    var tampered = validatedNow with { Components = [runtime, newGuide with { Releases =
+        [newRelease, guideNext with { Builds = ["1"], Sha256 = new string('1', 64) }] }] };
+    new Installation(updatedGame, tampered, downloads, true).SyncReleases();
+    Check(new Installation(updatedGame, tampered, downloads, true).Inspect().Packages["new-guide"].Release.Builds.Contains("27999999"),
+        "a catalog release with another SHA-256 does not replace the installed one");
 
     Console.WriteLine("All ENT integration checks passed.");
 

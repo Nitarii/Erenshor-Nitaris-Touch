@@ -172,6 +172,10 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 await Task.Delay(150, lifetime.Token);
             catalog = result.Catalog;
             catalogSource = result.Source;
+            // Builds validated since the mods were installed reach the receipt, read by the in-game Mods menu.
+            if (game is { } current)
+                try { await Task.Run(() => Engine(current).SyncReleases(), lifetime.Token); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { }
             await Refresh();
             if (string.IsNullOrEmpty(Status.Text) || Status.Text == updatedNotice)
                 Status.Text = string.Join("  ", new[] { updatedNotice, UpdatesNotice() }.Where(s => !string.IsNullOrEmpty(s)));
@@ -331,7 +335,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
                     waiting is not null && (available is null || Versions.Parse(available.Version) <= Versions.Parse(installed!.Release.Version)) ?
                         L($"⚠ {waiting.Version} pas encore validé pour ce build", $"⚠ {waiting.Version} not yet validated for this build") :
-                    installed is not null && selectedGame is not null && !installed.Release.Supports(selectedGame, experimental: true) ?
+                    installed is not null && selectedGame is not null && !Validated(installed, selectedGame, currentCatalog) ?
                         L("⚠ Non validé pour ce build", "⚠ Not validated for this build") :
                     installed is not null ? (installed.Enabled ? L("Activé", "Enabled") : L("Désactivé", "Disabled")) :
                     available is not null && selectedGame is not null && !available.Supports(selectedGame, experimental: true) ?
@@ -371,7 +375,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
             // Mods installed for another Steam build, and a build no catalog entry knows yet.
             var stale = selectedGame is null ? [] : inventory.Packages.Values
-                .Where(p => p.Component.Kind == "mod" && !p.Release.Supports(selectedGame, experimental: true))
+                .Where(p => p.Component.Kind == "mod" && !Validated(p, selectedGame, currentCatalog))
                 .Select(p => ShortName(p.Component)).ToList();
             bool unknownBuild = selectedGame?.Build is { } build &&
                 !currentCatalog.Components.Any(c => c.Releases.Any(r => r.Builds.Contains(build)));
@@ -572,6 +576,16 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     }
 
     private List<string> waitingUpdates = [];
+
+    /// <summary>
+    /// Whether an installed release is validated for the game's build, by the catalog's copy of that release
+    /// (builds are added to releases after a game update) or, for a release the catalog no longer lists, the receipt's.
+    /// </summary>
+    private static bool Validated(Installed package, Game game, Catalog source) =>
+        (source.Components.FirstOrDefault(c => c.Id == package.Component.Id)?.Releases
+            .FirstOrDefault(r => r.Version == package.Release.Version &&
+                r.Sha256.Equals(package.Release.Sha256, StringComparison.OrdinalIgnoreCase)) ?? package.Release)
+        .Supports(game, experimental: true);
 
     private string UpdatesNotice()
     {

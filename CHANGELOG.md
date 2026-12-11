@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.20 · Mise à jour de BepInEx sur les installations existantes
+
+- **Tout mettre à jour** s’arrêtait sur « Fichier externe préservé : .doorstop_version » quand Doorstop était déjà là avant ENT. ENT met maintenant ces fichiers à jour avec BepInEx (Doorstop 4.5.0 → 4.6.0). Les anciens sont restaurés si la mise à jour échoue.
+- Un mod n’est plus signalé « Non validé pour ce build » quand le catalogue a validé le build depuis son installation. Le menu Mods en jeu en tient compte aussi.
+
 ## 0.1.19 · Mettre à jour les mods après une mise à jour d’Erenshor
 
 - Quand Erenshor est mis à jour avant que le catalogue connaisse le nouveau build, ENT propose quand même les dernières versions des mods, de BepInEx et du Menu Mods. **Tout mettre à jour** les installe. Elles restent signalées « Non validé pour ce build » jusqu’à leur vérification.

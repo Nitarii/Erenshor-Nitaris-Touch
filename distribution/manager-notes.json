@@ -1,4 +1,8 @@
 {
+  "0.1.20": {
+    "fr": "Corrige Tout mettre à jour qui s’arrêtait sur « .doorstop_version » quand Doorstop était installé avant ENT : BepInEx 5.4.23.6 et Doorstop 4.6.0 s’installent maintenant. Les mods validés pour le nouveau build d’Erenshor ne sont plus signalés comme non validés.",
+    "en": "Fixes Update all stopping on \".doorstop_version\" when Doorstop was installed before ENT: BepInEx 5.4.23.6 and Doorstop 4.6.0 now install. Mods validated for the new Erenshor build are no longer flagged as not validated."
+  },
   "0.1.19": {
     "fr": "Après une mise à jour d’Erenshor, les dernières versions des mods restent installables et Tout mettre à jour fonctionne, avec un avertissement tant qu’elles ne sont pas validées pour le nouveau build.",
     "en": "After an Erenshor update the latest mod versions can still be installed and Update all works, with a warning until they are validated for the new build."
