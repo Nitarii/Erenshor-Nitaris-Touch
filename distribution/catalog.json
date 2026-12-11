@@ -691,15 +691,15 @@
     },
     {
       "id": "better-inventory",
-      "name": "ENT – Better Inventory & Bank",
+      "name": "ENT – Better Inventory, Bank & Auction House",
       "author": "Nitari",
       "icon": "puzzle",
       "kind": "mod",
       "homepage": null,
       "license": "LicenseRef-Nitari",
       "description": {
-        "fr": "Fenêtre du personnage façon WoW (équipement en colonnes, score d'équipement, statistiques détaillées au survol), sac compact avec deux rangées en plus, banque à plusieurs onglets à la fois et recherche qui assombrit les objets non correspondants.",
-        "en": "WoW-style character window (equipment columns, gear score, detailed stat tooltips), compact bags with two extra rows, a bank showing several tabs at once, and a search that dims the items that don't match."
+        "fr": "Fenêtre du personnage façon WoW (équipement en colonnes, score d'équipement, statistiques détaillées au survol), sac compact avec deux rangées en plus, banque à plusieurs onglets à la fois, recherche qui assombrit les objets non correspondants, et hôtel des ventes refait : recherche pendant la saisie avec suggestions, tri d'un clic sur les colonnes, meilleur prix de vente proposé et raccourcis.",
+        "en": "WoW-style character window (equipment columns, gear score, detailed stat tooltips), compact bags with two extra rows, a bank showing several tabs at once, a search that dims the items that don't match, and a redone auction house: search as you type with suggestions, sort by clicking a column, best sale price filled in, and shortcuts."
       },
       "releases": [
         {
@@ -727,6 +727,33 @@
           "notes": {
             "fr": "Première version. Les cases ajoutées au sac sont enregistrées à part : la sauvegarde du jeu reste compatible si le mod est retiré.",
             "en": "First release. The added bag slots are saved separately, so the game's save stays compatible if the mod is removed."
+          }
+        },
+        {
+          "version": "1.1.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.1.0/better-inventory-1.1.0.zip",
+          "sha256": "41d786841904b3898555674819f4ce96de16490523dd176a08936b2e8bdcf8be",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterInventory"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Hôtel des ventes refait : recherche pendant la saisie (une partie du nom suffit, mots dans n'importe quel ordre) avec suggestions, tri d'un clic sur chaque colonne, 13 lignes, filtre Utilisable par moi, double-clic et Entrée pour acheter. Vente : meilleur prix accepté par les SimPlayers proposé automatiquement, Entrée pour mettre en vente, Ctrl + clic sur un objet du sac pour le vendre aussitôt. Le mod s'appelle désormais Better Inventory, Bank & Auction House.",
+            "en": "Redone auction house: search as you type (any part of the name, words in any order) with suggestions, sort by clicking any column, 13 rows, Usable by me filter, double-click and Enter to buy. Selling: the best price SimPlayers accept is filled in, Enter lists, Ctrl + click a bag item sells it at once. The mod is now named Better Inventory, Bank & Auction House."
           }
         }
       ]

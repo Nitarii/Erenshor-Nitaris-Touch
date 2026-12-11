@@ -1,0 +1,27 @@
+{
+  "version": "1.1.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.1.0/better-inventory-1.1.0.zip",
+  "sha256": "41d786841904b3898555674819f4ce96de16490523dd176a08936b2e8bdcf8be",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterInventory"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Hôtel des ventes refait : recherche pendant la saisie (une partie du nom suffit, mots dans n'importe quel ordre) avec suggestions, tri d'un clic sur chaque colonne, 13 lignes, filtre Utilisable par moi, double-clic et Entrée pour acheter. Vente : meilleur prix accepté par les SimPlayers proposé automatiquement, Entrée pour mettre en vente, Ctrl + clic sur un objet du sac pour le vendre aussitôt. Le mod s'appelle désormais Better Inventory, Bank & Auction House.",
+    "en": "Redone auction house: search as you type (any part of the name, words in any order) with suggestions, sort by clicking any column, 13 rows, Usable by me filter, double-click and Enter to buy. Selling: the best price SimPlayers accept is filled in, Enter lists, Ctrl + click a bag item sells it at once. The mod is now named Better Inventory, Bank & Auction House."
+  }
+}
