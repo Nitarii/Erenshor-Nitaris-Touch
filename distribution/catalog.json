@@ -721,6 +721,34 @@
             "fr": "Cadre de cible moderne dans le style du cadre du joueur (niveau à la couleur de la difficulté, marque hostile ou amicale, vie avec traînée, mana, incantation de la cible ou sa cible), déplaçable avec le mode édition. Les fenêtres fermées (inventaire, marchand, échange…) ont des poignées Better UI à la place des cadres dorés du jeu, avec redimensionnement proportionnel ; aucune poignée n'en cache une autre.",
             "en": "Modern target frame in the player frame's style (level in the difficulty colour, hostile or friendly mark, health with a damage trail, mana, the target's cast or its target), moved with the edit mode. Closed windows (inventory, vendor, trade…) get Better UI handles in place of the game's gold frames, with proportional resize; no handle hides another."
           }
+        },
+        {
+          "version": "1.3.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.3.1/better-ui-1.3.1.zip",
+          "sha256": "4200c327c523f7abf1931ce265ebc34f1b19fd0d3b057699817a4cfbc8b17017",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Le cadre de cible a par défaut la taille du cadre du joueur et se place en face de lui, symétrique par rapport au centre de l'écran. Il a sa propre poignée en mode édition (déplacer, redimensionner, réinitialiser), et les icônes d'effets de la cible le suivent juste dessous.",
+            "en": "The target frame now has the player frame's size by default and sits opposite it, mirrored about the centre of the screen. It has its own handle in the edit mode (move, resize, reset), and the target's effect icons follow just below it."
+          }
         }
       ]
     },
