@@ -693,6 +693,34 @@
             "fr": "Mode d’édition : une seule poignée par élément. Les cadres que Better UI remplace (barre d’incantation, barre de groupe, cadre du joueur) n’ont plus de seconde poignée, le cadre de déplacement du jeu disparaît sous nos poignées, et la boussole et les coordonnées ont chacune la leur sans se chevaucher. La barre d’incantation, le cadre du joueur et la barre de groupe restent où on les pose, sans décalage.",
             "en": "Edit mode: one handle per element. Frames Better UI replaces (cast bar, group bars, player frame) no longer get a second handle, the game's own drag frame gives way to ours, and the compass and coordinates each get their own without overlapping. The cast bar, player frame and group bars stay where they are dropped, without lag."
           }
+        },
+        {
+          "version": "1.3.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.3.0/better-ui-1.3.0.zip",
+          "sha256": "27cefd79a661222a7c6fd5417ff3493d867ed5a0715414fd8171ccc55243399d",
+          "channel": "experimental",
+          "builds": [
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterUI"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Cadre de cible moderne dans le style du cadre du joueur (niveau à la couleur de la difficulté, marque hostile ou amicale, vie avec traînée, mana, incantation de la cible ou sa cible), déplaçable avec le mode édition. Les fenêtres fermées (inventaire, marchand, échange…) ont des poignées Better UI à la place des cadres dorés du jeu, avec redimensionnement proportionnel ; aucune poignée n'en cache une autre.",
+            "en": "Modern target frame in the player frame's style (level in the difficulty colour, hostile or friendly mark, health with a damage trail, mana, the target's cast or its target), moved with the edit mode. Closed windows (inventory, vendor, trade…) get Better UI handles in place of the game's gold frames, with proportional resize; no handle hides another."
+          }
         }
       ]
     },
