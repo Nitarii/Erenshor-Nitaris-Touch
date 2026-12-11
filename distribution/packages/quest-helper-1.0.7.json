@@ -1,0 +1,33 @@
+{
+  "version": "1.0.7",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.7/quest-helper-1.0.7.zip",
+  "sha256": "1653e8d50dc7ccb18e281afe34b6805adffef7747fdcaa770434e7404c709824",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Correctif : la souris n'atteignait pas les quêtes du suivi (zone de texte de hauteur nulle). Le survol, le clic sur une quête et le clic sur NAV fonctionnent.",
+    "en": "Fix: the pointer could not reach the tracker's quests (text area with no height). Hover, clicking a quest and clicking NAV now work."
+  }
+}
