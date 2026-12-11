@@ -97,7 +97,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
 {
     var original = Game.Open(originalFolder);
     var runtimeCatalog = Catalog.Embedded();
-    var release = runtimeCatalog.Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
+    var release = runtimeCatalog.Components.Single(c => c.Id == Catalog.LoaderId).Releases.MaxBy(r => Versions.Parse(r.Version))!;
     string fixture = Path.Combine(Path.GetTempPath(), "ent-local-game-" + Guid.NewGuid().ToString("N"));
     var files = new[] { "Erenshor.exe", "UnityPlayer.dll", "Erenshor_Data/globalgamemanagers",
         "Erenshor_Data/Managed/Assembly-CSharp.dll", "MonoBleedingEdge/EmbedRuntime/mono-2.0-bdwgc.dll",
@@ -180,7 +180,7 @@ if (args is ["verify-local-shim", var originalFolder, var archivePath])
 
 if (args is ["download", var destination])
 {
-    var loader = Catalog.Embedded().Components.Single(c => c.Id == Catalog.LoaderId).Releases.Single();
+    var loader = Catalog.Embedded().Components.Single(c => c.Id == Catalog.LoaderId).Releases.MaxBy(r => Versions.Parse(r.Version))!;
     using var network = new Downloads(Path.Combine(Path.GetDirectoryName(Path.GetFullPath(destination))!, "test-cache"));
     var cached = await network.Verified(loader.Url, loader.Sha256, "BepInEx", null, CancellationToken.None);
     File.Copy(cached, destination, true);
@@ -194,6 +194,51 @@ if (args is ["mod-settings"])
     return;
 }
 
+// An ENT-managed BepInEx brought to a newer release by "Update all": mods, their settings and BepInEx.cfg stay.
+if (args is ["verify-loader-upgrade", var oldZip, var newZip])
+{
+    var embedded = Catalog.Embedded();
+    var runtime = embedded.Components.Single(c => c.Id == Catalog.LoaderId);
+    var ordered = runtime.Releases.OrderBy(r => Versions.Parse(r.Version)).ToArray();
+    Check(ordered.Length >= 2, "the catalog lists two BepInEx releases");
+    var (older, newer) = (ordered[^2], ordered[^1]);
+    var assets = LocalPackages(embedded);
+    assets[older.Url] = File.ReadAllBytes(oldZip);
+    assets[newer.Url] = File.ReadAllBytes(newZip);
+    Check(Hash(assets[older.Url]) == older.Sha256 && Hash(assets[newer.Url]) == newer.Sha256, "both official BepInEx SHA-256");
+    string work = Path.Combine(Path.GetTempPath(), "ent-loader-upgrade-" + Guid.NewGuid().ToString("N"));
+    try
+    {
+        var game = NewGame(work, "game", "27151748");
+        using var downloads = new Downloads(Path.Combine(work, "data"), new TestHttp(assets));
+        var before = embedded with { Components = [.. embedded.Components.Select(c => c.Id == Catalog.LoaderId ? c with { Releases = [older] } : c)] };
+        const string modId = "community-patch";
+        await new Installation(game, before, downloads, experimental: true).Install([modId], false, null, null, CancellationToken.None);
+        Check(game.Loader() == older.Version, $"BepInEx {older.Version} installed by ENT with {modId}");
+        string cfg = At(game, Game.LoaderConfig), modCfg = At(game, "BepInEx/config/nitari.ent.community-patch.cfg");
+        Directory.CreateDirectory(Path.GetDirectoryName(cfg)!);
+        File.WriteAllText(cfg, "[Chainloader]\nHideManagerGameObject = true\n\n[Logging.Console]\nEnabled = true\n");
+        File.WriteAllText(modCfg, "[General]\nEnabled = false\n");
+        string doorstopBefore = File.ReadAllText(At(game, ".doorstop_version"));
+
+        var engine = new Installation(game, embedded, downloads, experimental: true);
+        await engine.Install([Catalog.LoaderId], upgrade: true, null, null, CancellationToken.None);
+        var receipt = engine.Inspect();
+        Check(game.Loader() == newer.Version && receipt.Packages[Catalog.LoaderId].Release.Version == newer.Version,
+            $"Update all brings BepInEx to {newer.Version}");
+        Check(File.Exists(At(game, $"{Game.PluginRoot}/{modId}/ENT.CommunityPatch.dll")) && receipt.Packages[modId].Enabled,
+            "the mod stays installed and enabled");
+        Check(File.ReadAllText(cfg).Contains("HideManagerGameObject = true") && File.ReadAllText(cfg).Contains("[Logging.Console]"),
+            "BepInEx.cfg kept, with the setting ENT mods need");
+        Check(File.ReadAllText(modCfg) == "[General]\nEnabled = false\n", "the mod's settings kept");
+        Console.WriteLine($"Doorstop {doorstopBefore.Trim()} → {File.ReadAllText(At(game, ".doorstop_version")).Trim()}");
+        engine.Uninstall(null, false, null, CancellationToken.None);
+        Check(game.Loader() is null && !File.Exists(At(game, "winhttp.dll")), "uninstalling everything after the upgrade leaves no loader");
+    }
+    finally { Transaction.Purge(work); }
+    return;
+}
+
 if (args is not [var bepZip])
     throw new ArgumentException("Supply the official BepInEx ZIP path.");
 
@@ -204,7 +249,7 @@ try
     VerifyModSettings();
     var embedded = Catalog.Embedded();
     var runtime = embedded.Components.Single(c => c.Id == Catalog.LoaderId);
-    var bep = runtime.Releases.Single();
+    var bep = runtime.Releases.MaxBy(r => Versions.Parse(r.Version))!;
     var assets = new Dictionary<string, byte[]> { [bep.Url] = File.ReadAllBytes(bepZip) };
     Check(Hash(assets[bep.Url]) == bep.Sha256, "official BepInEx SHA-256");
     // Every mod of the catalog that has its archive in distribution/packages, served like its GitHub release.

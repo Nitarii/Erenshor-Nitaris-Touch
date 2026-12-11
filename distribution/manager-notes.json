@@ -1,4 +1,8 @@
 {
+  "0.1.18": {
+    "fr": "Nouveau menu Mods dans le jeu (menu Échap et menu principal) : chaque mod, ses modules et ses réglages principaux, avec un avertissement quand un mod, BepInEx ou ENT n’est pas à jour pour la version du jeu. ENT prévient aussi après une mise à jour d’Erenshor et propose BepInEx 5.4.23.6.",
+    "en": "New in-game Mods menu (Escape menu and main menu): every mod, its modules and main settings, with a warning when a mod, BepInEx or ENT is not up to date for the game version. ENT also warns after an Erenshor update and offers BepInEx 5.4.23.6."
+  },
   "0.1.17": {
     "fr": "Corrige l’arrêt de tous les mods après la connexion : ENT active le réglage BepInEx qui garde les mods actifs, à l’installation et à chaque démarrage. Seule cette ligne de BepInEx.cfg est modifiée.",
     "en": "Fixes every mod stopping after login: ENT turns on the BepInEx setting that keeps mods running, on install and at every start. Only that line of BepInEx.cfg changes."

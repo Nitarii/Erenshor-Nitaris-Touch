@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.17** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
+**ENT Mod Manager 0.1.18** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -78,6 +78,30 @@ Le push sur `main` lance **Publish ENT and catalog**, qui crée la release `mod-
 **Logo.** Un PNG 256 × 256 dans `site/assets/logos/<id>.png` (option `-Logo`) sert au site et à ENT, qui le télécharge depuis le site. Un SVG du même nom est préféré sur le site. Sans logo, ENT affiche un symbole. Les logos présents à la compilation d’ENT sont aussi intégrés à l’exécutable pour l’affichage hors ligne.
 
 **Règles du catalogue.** Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Les dépendances se déclarent par plage `min` incluse / `before` exclue, les incompatibilités par identifiant de composant ou nom d’assembly externe. Seuls les fichiers de réglages `nitari.ent.*.cfg` peuvent être déclarés. Un jeu dont le build est inconnu ne reçoit que les versions marquées `"builds": ["*"]`, à réserver aux paquets pour lesquels ce choix est justifié. ENT ignore les champs du catalogue qu’il ne connaît pas, ce qui permet d’en ajouter plus tard sans bloquer les versions installées.
+
+## Mettre à jour BepInEx
+
+ENT installe BepInEx depuis la release officielle (`github.com/BepInEx/BepInEx`) indiquée dans le catalogue. Le dossier du jeu affiche `BepInEx 5.4.23.5 (ENT) → 5.4.23.6` quand une version plus récente est validée pour ce build Steam : **Tout mettre à jour** l’installe en gardant les mods, leurs réglages et `BepInEx.cfg`. Un BepInEx installé sans ENT n’est pas remplacé ; ENT indique seulement la version conseillée. Le menu **Mods** en jeu le signale aussi.
+
+**Vérification automatique.** Le workflow **Watch BepInEx releases** compare chaque lundi la dernière version stable de BepInEx 5 au catalogue. S’il en trouve une plus récente, il ouvre une issue avec les étapes. Pour vérifier à la main :
+
+```powershell
+./scripts/update-bepinex.ps1 -Check          # compare GitHub et le catalogue
+./scripts/update-bepinex.ps1                 # adopte la dernière version (ou -Version 5.4.23.6)
+.sdk/dotnet.exe run --project tests/Tests/Tests.csproj -c Release -- verify-loader-upgrade <ancien zip> <nouveau zip>
+mods/mod-menu/tests/run-smoke.ps1 -BepInExZip <nouveau zip>   # en jeu, sur une copie isolée
+git add distribution; git commit -m "BepInEx 5.4.23.6"; git push
+```
+
+Le script télécharge le ZIP officiel et calcule son SHA-256. Il vérifie que la version convient à ENT :
+- le paquet ne contient que les fichiers Doorstop et `BepInEx/core`, seuls acceptés par ENT ;
+- `BepInEx.dll` porte le bon numéro de version ;
+- Doorstop démarre `BepInEx.Preloader.dll` ;
+- les réglages dont dépendent les mods ENT existent toujours : `[Preloader.Entrypoint]` et `[Chainloader] HideManagerGameObject`.
+
+S’il manque quelque chose, il s’arrête et explique ce qu’il faut adapter dans ENT. Sinon il ajoute la version au catalogue pour les mêmes builds, en gardant les anciennes, puis le valide. ENT ne demande pas de recompilation : le push publie le catalogue.
+
+**Après une mise à jour d’Erenshor**, `./scripts/update-bepinex.ps1 -AddBuild <build>` ajoute le nouveau build Steam à la dernière version de BepInEx une fois le jeu testé, puis chaque mod est republié pour ce build avec `add-mod.ps1`. D’ici là, ENT et le menu **Mods** en jeu préviennent que les mods ne sont pas validés pour cette version du jeu.
 
 ## Protection des fichiers et diagnostic
 

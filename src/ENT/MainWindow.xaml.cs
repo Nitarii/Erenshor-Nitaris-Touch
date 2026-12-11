@@ -74,7 +74,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     private CancellationTokenSource? operation;
     private CancellationTokenSource lifetime = new();
     private string catalogSource = "ENT";
-    private string? loader;
+    private string? loader, loaderNewest;
     private bool initializing;
     private bool updateDismissed;
     private List<(string Id, string Name)> updates = [];
@@ -89,7 +89,11 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     public string GamePath => game?.Root ?? L("Aucun dossier Erenshor sélectionné", "No Erenshor folder selected");
     public string EnvironmentLine => game is null ? L("Choisissez le dossier du jeu", "Choose the game folder") :
         $"{(loader is null ? L("BepInEx à préparer", "BepInEx needs setup") :
-            $"BepInEx {loader} ({(receipt.Packages.ContainsKey(Catalog.LoaderId) ? "ENT" : L("externe", "external"))})")}  ·  Steam {game.Build ?? "?"}";
+            $"BepInEx {loader} ({(receipt.Packages.ContainsKey(Catalog.LoaderId) ? "ENT" : L("externe", "external"))}){LoaderAdvice}")}  ·  Steam {game.Build ?? "?"}";
+
+    /// <summary>A newer BepInEx in the catalog for this build: "Update all" installs it when ENT manages BepInEx.</summary>
+    private string LoaderAdvice => loaderNewest is null || loader is null || Versions.Parse(loaderNewest) <= Versions.Parse(loader) ? "" :
+        receipt.Packages.ContainsKey(Catalog.LoaderId) ? $" → {loaderNewest}" : L($" · {loaderNewest} conseillé", $" · {loaderNewest} recommended");
     public string RefreshHint => L("Relit le dossier du jeu et le catalogue en ligne : nouveaux mods, mises à jour, build Steam.",
         "Reloads the game folder and the online catalog: new mods, updates, Steam build.");
     public string CatalogLine => $"{L("Catalogue", "Catalog")} · {catalogSource}  |  ENT {App.Version.ToString(3)}";
@@ -101,6 +105,12 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     {
         try { settings = Storage.Read<Settings>(SettingsFile) ?? new(); }
         catch (Exception ex) { Downloads.Log(App.Data, ex); settings = new(); }
+        if (settings.Version != App.Version.ToString(3))
+        {
+            settings = settings with { Version = App.Version.ToString(3) };
+            try { SaveSettings(); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { Downloads.Log(App.Data, ex); }
+        }
         InitializeComponent();
         ContentRendered += CenterOnMonitor;
         // In a narrow window the game folder needs the header space more than the title does.
@@ -308,6 +318,8 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 string status = replacement is not null ? L($"Remplacé par {ShortName(replacement)}", $"Replaced by {ShortName(replacement)}") :
                     retired ? L("Retiré du catalogue", "No longer in the catalog") :
                     issue is not null ? L("Incompatibilité · Détails", "Compatibility · Details") :
+                    installed is not null && selectedGame is not null && !installed.Release.Supports(selectedGame, experimental: true) ?
+                        L("⚠ Non validé pour ce build", "⚠ Not validated for this build") :
                     installed is not null ? (installed.Enabled ? L("Activé", "Enabled") : L("Désactivé", "Disabled")) :
                     available is not null ? L("Disponible", "Available") :
                     selectedGame is null ? L("Choisir le jeu", "Select game") :
@@ -337,13 +349,28 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                     .MaxBy(r => Versions.Parse(r.Version)) is { } newestLoader &&
                 Versions.Parse(newestLoader.Version) > Versions.Parse(managedLoader.Release.Version))
                 updates.Add((Catalog.LoaderId, $"BepInEx {newestLoader.Version}"));
-            return (inventory, detected, foundLoader, rows, updates);
+            // Installs made before the in-game menu existed get it with "Update all".
+            if (!inventory.Packages.ContainsKey(MenuId) && inventory.Packages.Values.Any(p => p.Component.Kind == "mod") &&
+                rows.Any(r => r.Component.Id == MenuId && r.CanSelect))
+                updates.Add((MenuId, L("Menu Mods en jeu (nouveau)", "In-game Mods menu (new)")));
+
+            // Mods installed for another Steam build, and a build no catalog entry knows yet.
+            var stale = selectedGame is null ? [] : inventory.Packages.Values
+                .Where(p => p.Component.Kind == "mod" && !p.Release.Supports(selectedGame, experimental: true))
+                .Select(p => ShortName(p.Component)).ToList();
+            bool unknownBuild = selectedGame?.Build is { } build &&
+                !currentCatalog.Components.Any(c => c.Releases.Any(r => r.Builds.Contains(build)));
+            string? newestLoaderVersion = selectedGame is null ? null : currentCatalog.Components
+                .FirstOrDefault(c => c.Id == Catalog.LoaderId)?.Releases
+                .Where(r => r.Supports(selectedGame, experimental: true)).MaxBy(r => Versions.Parse(r.Version))?.Version;
+            return (inventory, detected, foundLoader, rows, updates, stale, unknownBuild, newestLoaderVersion);
         });
 
         if (!ReferenceEquals(game, selectedGame) || !ReferenceEquals(catalog, currentCatalog)) return;
         receipt = result.inventory;
         external = result.detected;
         loader = result.foundLoader;
+        loaderNewest = result.newestLoaderVersion;
         updates = result.updates;
         Rows.Clear();
         foreach (var row in result.rows) Rows.Add(row);
@@ -357,8 +384,28 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         Changed(nameof(EnvironmentLine));
         Changed(nameof(CatalogLine));
         Changed(nameof(ExternalLine));
+        ShowBuildWarning(result.stale, result.unknownBuild);
         ShowUpdateOffer();
         SyncButtons();
+    }
+
+    /// <summary>Warns when Erenshor was updated past what the installed mods (or the catalog) were validated for.</summary>
+    private void ShowBuildWarning(List<string> stale, bool unknownBuild)
+    {
+        var lines = new List<string>();
+        string build = game?.Build ?? "?";
+        if (stale.Count > 0)
+            lines.Add(L($"Erenshor a été mis à jour (build {build}). Pas encore validés pour cette version : {string.Join(", ", stale)}. Ils peuvent mal fonctionner jusqu’à leur mise à jour.",
+                $"Erenshor was updated (build {build}). Not yet validated for this version: {string.Join(", ", stale)}. They may misbehave until they are updated."));
+        if (unknownBuild)
+            lines.Add(PendingUpdate is { } newer
+                ? L($"ENT ne connaît pas encore ce build du jeu. Mettez ENT à jour vers {newer.Version}.", $"ENT does not know this game build yet. Update ENT to {newer.Version}.")
+                : L("Le catalogue ne connaît pas encore ce build du jeu : les mises à jour arriveront quand les mods auront été vérifiés.",
+                    "The catalog does not know this game build yet: updates will follow once the mods are checked."));
+        if (lines.Count > 0 && updates.Count > 0)
+            lines.Add(L("Des mises à jour sont prêtes : cliquez sur Tout mettre à jour.", "Updates are ready: click Update all."));
+        BuildWarning.Visibility = lines.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        BuildWarningText.Text = string.Join(Environment.NewLine, lines);
     }
 
     private void CenterOnMonitor(object? sender, EventArgs e)
@@ -513,8 +560,18 @@ public partial class MainWindow : Window, INotifyPropertyChanged
     };
 
     private Task InstallIds(string[] ids, bool upgrade, string? rollback = null) =>
-        game is { } selected ? Run((progress, token) => Engine(selected).Install(ids, upgrade, rollback, progress, token)) :
+        game is { } selected ? Run((progress, token) => Engine(selected).Install(WithMenu(selected, ids), upgrade, rollback, progress, token)) :
             Task.CompletedTask;
+
+    /// <summary>The in-game Mods menu that ENT installs with the first mod (and offers to installs that lack it).</summary>
+    internal const string MenuId = "mod-menu";
+
+    private bool MenuMissing(Game selected) =>
+        !receipt.Packages.ContainsKey(MenuId) &&
+        catalog.Components.FirstOrDefault(c => c.Id == MenuId)?.Releases.Any(r => r.Supports(selected, experimental: true)) == true;
+
+    private string[] WithMenu(Game selected, string[] ids) =>
+        ids.Any(id => id != MenuId && id != Catalog.LoaderId) && !ids.Contains(MenuId) && MenuMissing(selected) ? [.. ids, MenuId] : ids;
 
     private async Task Run(Func<IProgress<ProgressInfo>, CancellationToken, Task> work, bool closing = false)
     {

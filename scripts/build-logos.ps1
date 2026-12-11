@@ -67,6 +67,14 @@ $logos = @{
         (New-Layer 'M 148,82 L 184,128 L 148,174' 'none' '#A9DDB9' 18)
         (New-Layer 'M 186,82 L 222,128 L 186,174' 'none' '#5E9C7A' 18)
     ) }
+    # Mod Menu: three setting sliders and a switch.
+    'mod-menu' = @{ back = '#1E2620'; layers = @(
+        (New-Layer 'M 46,70 L 210,70 M 46,128 L 210,128 M 46,186 L 120,186' 'none' '#5C6B5E' 14)
+        (New-Layer 'M 46,70 L 150,70 M 46,128 L 92,128' 'none' '#DDB879' 14)
+        (New-Layer 'M 150,50 C 161,50 170,59 170,70 C 170,81 161,90 150,90 C 139,90 130,81 130,70 C 130,59 139,50 150,50 Z M 92,108 C 103,108 112,117 112,128 C 112,139 103,148 92,148 C 81,148 72,139 72,128 C 72,117 81,108 92,108 Z' '#F3EFE4' '#1E2620' 6)
+        (New-Layer 'M 160,166 L 196,166 C 207,166 216,175 216,186 C 216,197 207,206 196,206 L 160,206 C 149,206 140,197 140,186 C 140,175 149,166 160,166 Z' '#DDB879')
+        (New-Layer 'M 196,172 C 204,172 210,178 210,186 C 210,194 204,200 196,200 C 188,200 182,194 182,186 C 182,178 188,172 196,172 Z' '#1E2620')
+    ) }
 }
 
 $brush = { param($color) if ($color -eq 'none') { $null } else { [Windows.Media.BrushConverter]::new().ConvertFromString($color) } }

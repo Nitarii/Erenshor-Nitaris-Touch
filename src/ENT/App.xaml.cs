@@ -94,5 +94,6 @@ public partial class App : Application
 // Older settings files still contain the former channel preference.
 [JsonUnmappedMemberHandling(JsonUnmappedMemberHandling.Skip)]
 // "auto" follows Windows: French on a French system, English otherwise.
-internal record Settings(string? GamePath = null, string Language = "auto", bool AutoUpdate = false);
+// Version is the running ENT, saved at each start: the in-game Mods menu reads it to say when ENT is out of date.
+internal record Settings(string? GamePath = null, string Language = "auto", bool AutoUpdate = false, string? Version = null);
 

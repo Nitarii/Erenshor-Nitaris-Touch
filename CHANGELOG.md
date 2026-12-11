@@ -1,5 +1,15 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.18 · Menu Mods en jeu, avertissements de version, mises à jour de BepInEx
+
+- **ENT – Mod Menu** (nouveau mod, installé avec le premier mod) :
+  - un bouton **Mods** sous Options, dans le menu Échap et dans le menu principal (aussi avec F10) ;
+  - chaque mod installé, avec son interrupteur, ses modules principaux et ses réglages importants ;
+  - un avertissement quand les mods, BepInEx ou ENT ne sont pas à jour pour la version du jeu.
+- ENT affiche un bandeau quand Erenshor a été mis à jour au-delà du build pour lequel les mods installés ont été validés. Chaque mod concerné indique « Non validé pour ce build ».
+- **BepInEx 5.4.23.6** (Doorstop 4.6.0) rejoint le catalogue. Le dossier du jeu affiche la version disponible, et **Tout mettre à jour** l’installe en gardant les mods et leurs réglages.
+- `scripts/update-bepinex.ps1` vérifie qu’une nouvelle version de BepInEx convient à ENT et l’ajoute au catalogue. Le workflow **Watch BepInEx releases** ouvre une issue chaque fois qu’une nouvelle version sort.
+
 ## 0.1.17 · Les mods restent actifs après la connexion
 
 - ENT active le réglage BepInEx `[Chainloader] HideManagerGameObject = true` dans `BepInEx/config/BepInEx.cfg` :

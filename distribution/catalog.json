@@ -33,6 +33,25 @@
             "fr": "Version officielle avec Doorstop 4.5.0. Vérification du paquet et du profil Unity Mono x64.",
             "en": "Official release with Doorstop 4.5.0. Package and Unity Mono x64 profile verified."
           }
+        },
+        {
+          "version": "5.4.23.6",
+          "url": "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.6/BepInEx_win_x64_5.4.23.6.zip",
+          "sha256": "6c57a714a892efb4e9e1fef63d608a3391f30ec984031c465404e4ee381a0755",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748"
+          ],
+          "dependencies": [],
+          "conflicts": [],
+          "format": "bepinex5-win-x64",
+          "assemblies": [],
+          "configs": [],
+          "notes": {
+            "fr": "Version officielle avec Doorstop 4.6.0. Fichiers, version, démarrage Doorstop et réglages utilisés par ENT vérifiés.",
+            "en": "Official release with Doorstop 4.6.0. Files, version, Doorstop start-up and the settings ENT uses verified."
+          }
         }
       ]
     },
@@ -817,6 +836,49 @@
           "notes": {
             "fr": "La flèche en haut de l'écran est remplacée par un point doré sur l'endroit où aller (objectif, personnage ou sortie vers la zone suivante), avec son nom et sa distance ; hors champ, il reste au bord de l'écran avec un chevron qui indique la direction. De plus petits points montrent les autres endroits de l'objectif dans la zone. La flèche peut être remise avec Navigation › ShowTopArrow.",
             "en": "The arrow at the top of the screen is replaced by a gold point on the place to go (objective, character or exit to the next zone), with its name and distance; out of view it stays on the screen edge with a chevron showing the way. Smaller points show the objective's other places in the zone. The arrow can be brought back with Navigation › ShowTopArrow."
+          }
+        }
+      ]
+    },
+    {
+      "id": "mod-menu",
+      "name": "ENT – Mod Menu",
+      "author": "Nitari",
+      "icon": "puzzle",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Bouton Mods dans le menu Échap et le menu principal : active ou désactive chaque mod et ses modules, règle leurs paramètres principaux et prévient quand un mod, BepInEx ou ENT n’est pas à jour pour la version du jeu.",
+        "en": "Mods button in the Escape and main menus: turn each mod and its modules on or off, adjust their main settings, and get warned when a mod, BepInEx or ENT is not up to date for the game version."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-mod-menu-v1.0.0/mod-menu-1.0.0.zip",
+          "sha256": "d945f4e4d8efb6803a2b3431e8bc4d306e891960c13b19b6cbf85f3faa7dbfdf",
+          "channel": "stable",
+          "builds": [
+            "27151748"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.ModMenu"
+          ],
+          "configs": [
+            "nitari.ent.mod-menu.cfg"
+          ],
+          "notes": {
+            "fr": "Première version.",
+            "en": "First release."
           }
         }
       ]

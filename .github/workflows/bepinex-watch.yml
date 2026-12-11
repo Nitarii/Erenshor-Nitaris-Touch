@@ -1,0 +1,40 @@
+name: Watch BepInEx releases
+
+# Each week: when BepInEx publishes a stable 5.x release newer than ENT's catalog, open an issue (once per version)
+# with the steps to adopt it (scripts/update-bepinex.ps1 checks it fits ENT and adds it to the catalog).
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    if: github.repository == 'Nitarii/Erenshor-Nitaris-Touch'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GITHUB_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - name: Compare with the catalog
+        shell: pwsh
+        run: |
+          $result = ./scripts/update-bepinex.ps1 -Check -Json | ConvertFrom-Json
+          "BepInEx: catalog $($result.catalog), GitHub $($result.upstream)" | Tee-Object -Append -FilePath $env:GITHUB_STEP_SUMMARY
+          if (-not $result.newer) { return }
+          $title = "BepInEx $($result.upstream) est disponible"
+          $open = gh issue list --state all --search "`"$title`" in:title" --json title | ConvertFrom-Json
+          if ($open | Where-Object title -eq $title) { "Issue already exists." | Out-Host; return }
+          $body = @"
+          BepInEx **$($result.upstream)** est sorti ($($result.page)). Le catalogue d'ENT installe **$($result.catalog)**.
+
+          1. ``scripts/update-bepinex.ps1`` : télécharge le ZIP officiel, vérifie qu'il convient à ENT (fichiers, version, Doorstop, réglages utilisés par les mods ENT) et l'ajoute au catalogue pour les builds $($result.builds -join ', ').
+          2. ``.sdk/dotnet.exe run --project tests/Tests/Tests.csproj -c Release -- verify-loader-upgrade <ancien zip> <nouveau zip>``
+          3. Test en jeu sur une copie isolée (``mods/*/tests/run-smoke.ps1 -BepInExZip <zip>``).
+          4. Push sur main : le catalogue est publié et ENT propose la mise à jour avec « Tout mettre à jour ».
+          "@
+          gh issue create --title $title --body $body

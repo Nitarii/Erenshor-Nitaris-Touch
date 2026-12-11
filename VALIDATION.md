@@ -1,5 +1,25 @@
 # Validation d’ENT
 
+## ENT 0.1.18 · menu Mods en jeu · avertissements de version · BepInEx 5.4.23.6
+
+Vérifications effectuées les 10 et 11 décembre 2026.
+
+- **En jeu**, sur une copie isolée (sauvegardes propres, app id 480, succès bloqués), avec BepInEx 5.4.23.6, Better UI, Quest Helper, Community Patch et Mod Menu, à 1920 × 1080 et 3840 × 2160 (`mods/mod-menu/tests/run-smoke.ps1 -Windowed -BepInExZip …`) :
+  - **Menu Échap :** le bouton **Mods (!)** est placé sous Options. Ce qui suit descend d’un rang, le panneau et ses cadres s’allongent, et rien ne se chevauche.
+  - **Menu principal :** le bouton rejoint la rangée du bas, après Options. Les cinq boutons se partagent la largeur de la rangée sans toucher la case « Use Gamepad ».
+  - **Fenêtre :** elle liste chaque mod, avec ses modules et ses réglages, y compris le fichier de réglages propre à Quest Helper. Les positions déplacées à la souris sont masquées. Les textes existent en anglais et en français.
+  - **Comportement :** les touches du jeu sont bloquées pendant que la fenêtre est ouverte, et Échap revient au menu Échap. Un réglage changé est écrit dans le `.cfg` du mod.
+  - **Avertissements :** une version de mod non validée pour le build, une mise à jour de mod disponible et ENT en retard sont signalés au menu principal et dans la fenêtre.
+  - **BepInEx 5.4.23.6 :** il charge tous les mods, et ils restent actifs après le chargement d’une zone.
+- **ENT :**
+  - le bandeau orange s’affiche pour un build Steam fictif (27999999) ;
+  - les lignes des mods concernés indiquent « ⚠ Non validé pour ce build » ;
+  - l’en-tête affiche « BepInEx 5.4.23.5 (ENT) → 5.4.23.6 ».
+- **Mise à jour de BepInEx :**
+  - `scripts/update-bepinex.ps1` a vérifié le ZIP officiel de la 5.4.23.6 : fichiers, version, démarrage Doorstop, `HideManagerGameObject` et `Preloader.Entrypoint` ;
+  - `Tests verify-loader-upgrade` réussit : de la 5.4.23.5 à la 5.4.23.6 par « Tout mettre à jour », le mod, ses réglages et `BepInEx.cfg` sont gardés, et la désinstallation complète laisse le jeu propre ;
+  - la suite complète des tests ENT réussit avec la 5.4.23.6.
+
 ## ENT 0.1.17 · mods actifs après la connexion · tests isolés des sauvegardes
 
 Vérifications effectuées le 6 décembre 2026.
