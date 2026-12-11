@@ -1,0 +1,28 @@
+{
+  "version": "1.1.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.1.2/enhanced-chat-1.1.2.zip",
+  "sha256": "48e79e70835e405e5d183bf492bf8111bd0585b309baab7cb9d4ccf90cf2b002",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748",
+    "27265121"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Les fines barres en haut des fenêtres de chat et de combat suivent l’opacité du fond, comme le reste de la fenêtre.",
+    "en": "The thin bars along the top of the chat and combat windows follow the background opacity, like the rest of the window."
+  }
+}
