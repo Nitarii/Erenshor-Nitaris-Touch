@@ -17,7 +17,7 @@ Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référenc�
 | Spell Queue | 1.0.3 | expérimental | 27121488, 27151748, 27265121, 27322019 |
 | Better Map | 1.1.1 | expérimental | 27151748 |
 | Community Patch | 1.0.1 | expérimental | 27151748 |
-| Better UI | 1.3.1 | expérimental | 27151748 |
+| Better UI | 1.4.0 | expérimental | 27151748 |
 | Quest Helper | 1.0.0 | expérimental | 27151748 |
 
 Depuis ENT 0.1.15, Quest Item Advisor et Adventure Guide (WoW_Much) ne sont plus au catalogue : ENT – Quest Helper les remplace. Leurs releases GitHub restent en ligne. S’ils sont installés, ENT continue de les afficher et peut les désinstaller.

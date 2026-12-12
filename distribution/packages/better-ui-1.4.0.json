@@ -1,0 +1,28 @@
+{
+  "version": "1.4.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.4.0/better-ui-1.4.0.zip",
+  "sha256": "748ab2df3c5da11e814ffbcb7af65fa1dda3e47e4aeed49e044b7228263614f5",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Barres de nom modernes pour les ennemis, dans le style de WoW retail et Plater : niveau, vie, incantation, cible mise en valeur. Elles ne se superposent plus. Vos dégâts sur la durée s'affichent au-dessus de chaque ennemi avec les secondes restantes. Vos soins sur la durée s'affichent à droite des barres de vie du groupe, avec leur durée.",
+    "en": "Modern enemy nameplates in the style of WoW retail and Plater: level, health, cast, highlighted target. They no longer overlap. Your damage over time shows above each enemy with the seconds left. Your healing over time shows to the right of the group health bars, with its duration."
+  }
+}
