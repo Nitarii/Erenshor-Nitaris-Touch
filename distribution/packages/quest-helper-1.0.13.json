@@ -1,0 +1,33 @@
+{
+  "version": "1.0.13",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.13/quest-helper-1.0.13.zip",
+  "sha256": "6870f7b855d185a491d618fea60b4a599add4fc2140a2bf670619bb9b8115594",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Le suivi affiche les quêtes dans l'ordre choisi dans le journal (par défaut, niveau ou distance). En mode distance, la quête dont un objectif actuel est le plus proche de vous passe en premier, et l'ordre suit vos déplacements.",
+    "en": "The tracker lists quests in the order chosen in the journal (default, level or distance). By distance, the quest with a current objective nearest to you comes first, and the order follows you as you move."
+  }
+}
