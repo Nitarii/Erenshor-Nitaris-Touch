@@ -1,0 +1,28 @@
+{
+  "version": "1.4.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.4.1/better-ui-1.4.1.zip",
+  "sha256": "2d5843eb343cc546bfc4cc6f51cb7dfa15faa9c3eac2c1d4c498012c3b7fbc7f",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Barres de nom des ennemis : posées juste au-dessus de la tête, quelle que soit la taille du modèle (elles ne couvrent plus les petits monstres et ne flottent plus loin au-dessus d'autres) ; leur taille suit la distance et la taille du monstre ; PV actuels sur la barre (10k, 11k au-delà de 9999), avec PV maximum et pourcentage en option, seuls ou combinés.",
+    "en": "Enemy nameplates: placed just above the head whatever the size of the model (they no longer cover small monsters nor float far above others); their size follows the distance and the size of the monster; current health on the bar (10k, 11k above 9999), with maximum health and percentage as options, alone or combined."
+  }
+}
