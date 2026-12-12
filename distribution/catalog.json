@@ -1376,9 +1376,9 @@
           }
         },
         {
-          "version": "1.0.14",
-          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.0.14/quest-helper-1.0.14.zip",
-          "sha256": "c4de1e46139cc4268af5f3662361709b27b79864e0df263b3e9ff9e1841ca931",
+          "version": "1.1.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.1.0/quest-helper-1.1.0.zip",
+          "sha256": "9eca06963e766f15758af9160dc46a5be45f37db3bb3dade2d2e1a40dff741c3",
           "channel": "experimental",
           "builds": [
             "27151748",
