@@ -381,6 +381,35 @@
             "fr": "Mémorise un appui anticipé sur le prochain sort et le lance dès que la barre de raccourcis le permet. Essai en partie à compléter.",
             "en": "Queues one early spell press and casts when the hotbar is ready. In-game testing is pending."
           }
+        },
+        {
+          "version": "1.0.3",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-spell-queue-v1.0.3/spell-queue-1.0.3.zip",
+          "sha256": "382b4b55e0fb02a775018cf45fcfcd351d567742bcf3381e8b9e6465faed7fbe",
+          "channel": "experimental",
+          "builds": [
+            "27121488",
+            "27151748",
+            "27265121",
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "SpellQueue"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Le mod fonctionne à nouveau sur la version actuelle du jeu : il se désactivait tout seul après chaque mise à jour d’Erenshor. Les appuis en fin de cast sont gardés plus fiablement, sans le message « You are already casting a spell... ».",
+            "en": "Works again on the current game version: the mod turned itself off after every Erenshor update. Presses near the end of a cast are kept more reliably, without the \"You are already casting a spell...\" message."
+          }
         }
       ]
     },

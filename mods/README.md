@@ -14,7 +14,7 @@ Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référenc�
 | --- | --- | --- | --- |
 | Enhanced Chat | 1.1.0 | expérimental | 27121488, 27151748 |
 | Buff & Debuff Tooltips | 1.0.1 | expérimental | 27121488, 27151748 |
-| Spell Queue | 1.0.2 | expérimental | 27121488, 27151748 |
+| Spell Queue | 1.0.3 | expérimental | 27121488, 27151748, 27265121, 27322019 |
 | Better Map | 1.1.1 | expérimental | 27151748 |
 | Community Patch | 1.0.1 | expérimental | 27151748 |
 | Better UI | 1.3.1 | expérimental | 27151748 |
