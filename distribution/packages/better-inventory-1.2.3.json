@@ -1,0 +1,28 @@
+{
+  "version": "1.2.3",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.2.3/better-inventory-1.2.3.zip",
+  "sha256": "80fb667f3f714683353c78a4aea1032c29a4b4c2a02ad2d6a950bf700670cb1f",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterInventory"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Inspection des SimPlayers : seulement leur score d'équipement, sans la comparaison avec le vôtre.",
+    "en": "SimPlayer inspection: only their gear score, without the comparison with yours."
+  }
+}
