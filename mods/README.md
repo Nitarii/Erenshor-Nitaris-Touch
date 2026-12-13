@@ -19,6 +19,7 @@ Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référenc�
 | Community Patch | 1.0.1 | expérimental | 27151748 |
 | Better UI | 1.4.1 | expérimental | 27151748 |
 | Quest Helper | 1.0.0 | expérimental | 27151748 |
+| Floating Text | 1.0.0 | expérimental | 27322019 |
 
 Depuis ENT 0.1.15, Quest Item Advisor et Adventure Guide (WoW_Much) ne sont plus au catalogue : ENT – Quest Helper les remplace. Leurs releases GitHub restent en ligne. S’ils sont installés, ENT continue de les afficher et peut les désinstaller.
 

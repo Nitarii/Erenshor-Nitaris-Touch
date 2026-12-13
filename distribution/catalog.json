@@ -1511,6 +1511,47 @@
           }
         }
       ]
+    },
+    {
+      "id": "floating-text",
+      "name": "ENT – Floating Text",
+      "author": "Nitari",
+      "icon": "puzzle",
+      "kind": "mod",
+      "homepage": null,
+      "license": "LicenseRef-Nitari",
+      "description": {
+        "fr": "Bulles de texte façon WoW au-dessus des joueurs qui parlent en /say, /shout ou en groupe, vos messages compris. Très léger : aucun calcul quand personne ne parle.",
+        "en": "WoW-style speech bubbles above players who talk in /say, /shout or group chat, your own messages included. Very light: no work at all while nobody talks."
+      },
+      "releases": [
+        {
+          "version": "1.0.0",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-floating-text-v1.0.0/floating-text-1.0.0.zip",
+          "sha256": "692f68a120ac8769f906d9519265b9f9dbf045d8a37d6fae6c77a870616226cb",
+          "channel": "experimental",
+          "builds": [
+            "27322019"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.FloatingText"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Première version : une bulle au-dessus de chaque joueur qui parle en /say, /shout ou en groupe, aux couleurs de votre discussion, sans superposition. Types de message, taille, opacité, distance et durée réglables ; vos propres messages peuvent être masqués.",
+            "en": "First release: a bubble above every player who talks in /say, /shout or group chat, in your chat colours, never overlapping. Message types, size, opacity, distance and duration can be set; your own messages can be turned off."
+          }
+        }
+      ]
     }
   ]
 }
