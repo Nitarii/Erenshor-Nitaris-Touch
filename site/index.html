@@ -3,102 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="ENT Mod Manager, Nitari’s standalone mod manager for Erenshor on Windows.">
-  <meta name="theme-color" content="#161a16">
   <title>Erenshor – Nitari’s Touch | ENT Mod Manager</title>
+  <meta name="description" content="ENT Mod Manager, Nitari’s standalone mod manager for Erenshor on Windows.">
+  <meta name="theme-color" content="#1d3a5c">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Erenshor – Nitari’s Touch">
+  <meta property="og:description" content="Pick your Erenshor mods, launch the game from Steam. One executable.">
+  <meta property="og:image" content="https://nitarii.github.io/Erenshor-Nitaris-Touch/assets/social.jpg">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="assets/ent.ico" sizes="64x64">
   <link rel="stylesheet" href="style.css">
   <script defer src="catalog.js"></script>
   <script defer src="site.js"></script>
 </head>
 <body>
-  <header class="masthead">
-    <div class="wrap masthead-inner">
-      <a class="wordmark" href="#top"><img src="assets/ent.ico" alt="" width="34" height="34"> Nitari’s Touch</a>
-      <nav aria-label="Main navigation" data-i18n-label="nav">
-        <a href="#mods" data-i18n="navMods">Mods</a>
-        <a href="#installer" data-i18n="navInstall">Setup</a>
-        <a href="#history-section" data-i18n="navHistory">Changelog</a>
-        <button type="button" class="language" id="language" lang="fr" aria-label="Afficher le site en français">FR</button>
-      </nav>
-    </div>
+  <canvas id="facets" aria-hidden="true"></canvas>
+
+  <header class="top">
+    <h1><img src="assets/ent.ico" alt="" width="40" height="40"><span>Erenshor <b>Nitari’s Touch</b></span></h1>
+    <p class="intro" data-i18n="intro">Pick your Erenshor mods. ENT takes care of BepInEx and dependencies, then you launch the game from Steam.</p>
+    <nav aria-label="Main navigation" data-i18n-label="nav">
+      <button type="button" popovertarget="setup" data-i18n="navInstall">Setup</button>
+      <button type="button" popovertarget="news" data-i18n="navHistory">Changelog</button>
+      <button type="button" id="language" lang="fr" aria-label="Afficher le site en français">FR</button>
+    </nav>
+    <a class="download" id="download" href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe"><span data-i18n="download">Download ENT.exe</span><small id="version">Windows x64</small></a>
   </header>
-  <main id="top">
-    <section class="hero" aria-labelledby="titre">
-      <div class="wrap hero-inner">
-        <div class="hero-copy">
-          <p class="eyebrow">ENT Mod Manager <span>·</span> Windows x64</p>
-          <h1 id="titre">Erenshor<br><em>Nitari’s Touch</em></h1>
-          <p class="intro" data-i18n="intro">Pick your Erenshor mods. ENT takes care of BepInEx and dependencies, then you launch the game from Steam.</p>
-          <div class="actions">
-            <a class="button" id="download" href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe" data-i18n="download">Download ENT.exe</a>
-            <p class="version" id="version"></p>
-          </div>
-        </div>
-      </div>
-    </section>
-    <section class="wrap section" id="mods" aria-labelledby="mods-title">
-      <h2 id="mods-title" data-i18n="modsTitle">The mods</h2>
-      <div id="mod-list" class="mods"></div>
-      <noscript><p>Enhanced Chat, Quest Helper, Buff &amp; Debuff Tooltips, Spell Queue, Better Map, Better UI, Better Inventory, Floating Text and Community Patch are available in ENT.</p></noscript>
-    </section>
-    <section class="section install" id="installer" aria-labelledby="install-title">
-      <div class="wrap install-inner">
-        <div>
-          <p class="eyebrow" data-i18n="setupEyebrow">Setup</p>
-          <h2 id="install-title" data-i18n="setupTitle">From EXE to Steam</h2>
-          <p class="secondary" data-i18n="setupText">A single executable. No ENT account. Installed mods keep working offline.</p>
-        </div>
-        <ol>
-          <li><strong data-i18n="step1Title">Open ENT.exe</strong><br><span data-i18n="step1">ENT looks for Erenshor in your Steam libraries. You can also point it to the game folder.</span></li>
-          <li><strong data-i18n="step2Title">Pick the mods you want</strong><br><span data-i18n="step2">Close the game and click Download next to a mod. ENT installs it with BepInEx. The buttons next to the mod then let you update, disable or uninstall it, and “Update all” installs every available update at once.</span></li>
-          <li><strong data-i18n="step3Title">Launch Erenshor</strong><br><span data-i18n="step3">Use Steam or the button in ENT. You can close the manager before playing. ENT updates itself in one click when a new version is out.</span></li>
-        </ol>
-      </div>
-    </section>
-    <section class="wrap section history" id="history-section" aria-labelledby="history-title">
-      <div>
-        <h2 id="history-title" data-i18n="historyTitle">Changelog</h2>
-        <div id="history"><p class="secondary" data-i18n="historyEmpty">The first GitHub release is being prepared.</p></div>
-        <a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases" data-i18n="releases">All GitHub releases</a>
-      </div>
-      <div>
-        <h2 data-i18n="issueTitle">Report a problem</h2>
-        <p class="secondary" data-i18n="issueText">Include the Steam build, the ENT version and the steps to reproduce the problem. Logs are available from Settings.</p>
-        <a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/issues/new" data-i18n="issueLink">Open a GitHub issue</a>
-      </div>
-    </section>
+
+  <main>
+    <div class="about" aria-live="polite">
+      <h2 id="mod-name"></h2>
+      <p id="mod-text"></p>
+      <p class="meta" id="mod-meta"></p>
+    </div>
+    <button type="button" class="screen" id="screen" aria-haspopup="dialog">
+      <img id="shot" src="assets/shots/better-ui-1.avif" alt="" width="1920" height="1080" fetchpriority="high">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
+    </button>
+    <div class="features" id="features"></div>
+    <noscript><p>Enhanced Chat, Quest Helper, Buff &amp; Debuff Tooltips, Spell Queue, Better Map, Better UI, Better Inventory, Floating Text, Community Patch and Mod Menu are available in ENT.</p></noscript>
   </main>
-  <dialog id="gallery" class="gallery" aria-labelledby="gallery-title">
-    <div class="g-panel">
-      <header class="g-head">
-        <img class="g-logo" alt="" width="44" height="44">
-        <h2 id="gallery-title"></h2>
-        <span class="g-count"></span>
-        <button type="button" class="g-close g-round" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </header>
-      <div class="g-stage">
-        <img class="g-image" alt="" width="1600" height="900" draggable="false">
-        <button type="button" class="g-prev g-round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <button type="button" class="g-next g-round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
-      </div>
-      <div class="g-foot">
-        <p class="g-caption" aria-live="polite"><strong></strong><span></span></p>
-        <div class="g-thumbs"></div>
-      </div>
+
+  <nav class="hotbar" id="hotbar" aria-label="The mods" data-i18n-label="modsTitle"></nav>
+
+  <section popover id="setup" class="sheet" aria-labelledby="setup-title">
+    <h2 id="setup-title" data-i18n="setupTitle">From EXE to Steam</h2>
+    <p data-i18n="setupText">A single executable. No ENT account. Installed mods keep working offline.</p>
+    <ol>
+      <li><strong data-i18n="step1Title">Open ENT.exe</strong> <span data-i18n="step1">ENT looks for Erenshor in your Steam libraries. You can also point it to the game folder.</span></li>
+      <li><strong data-i18n="step2Title">Pick the mods you want</strong> <span data-i18n="step2">Close the game and click Download next to a mod. ENT installs it with BepInEx. The buttons next to the mod then let you update, disable or uninstall it, and “Update all” installs every available update at once.</span></li>
+      <li><strong data-i18n="step3Title">Launch Erenshor</strong> <span data-i18n="step3">Use Steam or the button in ENT. You can close the manager before playing. ENT updates itself in one click when a new version is out.</span></li>
+    </ol>
+  </section>
+
+  <section popover id="news" class="sheet" aria-labelledby="news-title">
+    <h2 id="news-title" data-i18n="historyTitle">Changelog</h2>
+    <div id="history"><p data-i18n="historyEmpty">The first GitHub release is being prepared.</p></div>
+    <p><a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases" data-i18n="releases">All GitHub releases</a></p>
+    <h3 data-i18n="issueTitle">Report a problem</h3>
+    <p data-i18n="issueText">Include the Steam build, the ENT version and the steps to reproduce the problem. Logs are available from Settings.</p>
+    <p><a href="https://github.com/Nitarii/Erenshor-Nitaris-Touch/issues/new" data-i18n="issueLink">Open a GitHub issue</a></p>
+    <p class="credits"><span data-i18n="footer">Independent community project.</span> <span data-i18n="builtWith">Built with</span>
+      <a href="https://github.com/BepInEx/BepInEx">BepInEx</a>, <a href="https://github.com/BepInEx/HarmonyX">HarmonyX</a>, <a href="https://github.com/NeighTools/UnityDoorstop">Unity Doorstop</a>.</p>
+  </section>
+
+  <dialog id="gallery" aria-labelledby="gallery-title">
+    <div class="view">
+      <img id="large" alt="" width="1920" height="1080" draggable="false">
+      <button type="button" class="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <button type="button" class="next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <button type="button" class="close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <p aria-live="polite"><strong id="gallery-title"></strong> <span id="gallery-text"></span></p>
   </dialog>
-  <footer>
-    <div class="wrap">
-      <p><strong>Erenshor – Nitari’s Touch</strong> · Nitari. <span data-i18n="footer">Independent community project.</span></p>
-      <p><a href="https://github.com/BepInEx/BepInEx">BepInEx</a> ·
-        <a href="https://github.com/BepInEx/HarmonyX">HarmonyX</a> ·
-        <a href="https://github.com/NeighTools/UnityDoorstop">Unity Doorstop</a></p>
-      <details>
-        <summary data-i18n="credits">Image credits</summary>
-        <p><span data-i18n="creditsText">Public domain, Open Access collection.</span> <a href="https://www.clevelandart.org/art/2023.118">Adrian Zingg, Landscape with Tharandt Castle Ruins</a>.</p>
-      </details>
-    </div>
-  </footer>
 </body>
 </html>
