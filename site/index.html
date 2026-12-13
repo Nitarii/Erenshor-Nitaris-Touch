@@ -69,6 +69,25 @@
       </div>
     </section>
   </main>
+  <dialog id="gallery" class="gallery" aria-labelledby="gallery-title">
+    <div class="g-panel">
+      <header class="g-head">
+        <img class="g-logo" alt="" width="44" height="44">
+        <h2 id="gallery-title"></h2>
+        <span class="g-count"></span>
+        <button type="button" class="g-close g-round" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </header>
+      <div class="g-stage">
+        <img class="g-image" alt="" width="1600" height="900" draggable="false">
+        <button type="button" class="g-prev g-round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="g-next g-round"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </div>
+      <div class="g-foot">
+        <p class="g-caption" aria-live="polite"><strong></strong><span></span></p>
+        <div class="g-thumbs"></div>
+      </div>
+    </div>
+  </dialog>
   <footer>
     <div class="wrap">
       <p><strong>Erenshor – Nitari’s Touch</strong> · Nitari. <span data-i18n="footer">Independent community project.</span></p>
