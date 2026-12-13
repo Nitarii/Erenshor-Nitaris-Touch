@@ -1,0 +1,29 @@
+{
+  "version": "1.2.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-enhanced-chat-v1.2.0/enhanced-chat-1.2.0.zip",
+  "sha256": "c0a0f449e531e922a9899e3a15f33d59e86eb8e1f7cee7a2fcd328c2ee2dc07c",
+  "channel": "experimental",
+  "builds": [
+    "27121488",
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.EnhancedChat"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Clic droit sur le pseudo d’un SimPlayer : invitation dans le groupe ou, pour les chefs de guilde, dans la guilde, où qu’il soit, avec la demande chuchotée du jeu. Il répond et vous rejoint s’il accepte. Une invitation de groupe en attente peut être annulée. « Inviter dans le groupe » n’ajoute plus instantanément un joueur proche, sauf en raid.",
+    "en": "Right-click a SimPlayer’s name to invite them to your group or, as guild leader, to your guild, wherever they are, with the game’s own whispered request. They answer and travel to you if they accept. A pending group invite can be cancelled. Invite to group no longer adds a nearby player instantly, except in raids."
+  }
+}
