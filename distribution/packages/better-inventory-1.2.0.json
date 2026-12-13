@@ -1,0 +1,28 @@
+{
+  "version": "1.2.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.2.0/better-inventory-1.2.0.zip",
+  "sha256": "b65b0f61862bcbeb3499e2918d3b9c0cbf9e9ce6fdf18d0e0d537255ab33d939",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterInventory"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Nouvelle fenêtre d'inspection des SimPlayers, dans le style de la fenêtre du personnage : nom, niveau et classe en en-tête, équipement en deux colonnes avec bordures de qualité et niveau d'objet moyen, statistiques par section avec info-bulles, maîtrises sur une ligne, onglets plus clairs. Les sorts, compétences et ascensions restent dans la fenêtre. Équiper, améliorer, dépenser des points, tenues et apparence fonctionnent comme avant (réglage Inspect / Enabled).",
+    "en": "New SimPlayer inspect window, in the style of the character window: name, level and class in the header, equipment in two columns with quality borders and average item level, stats by section with tooltips, proficiencies in one row, clearer tabs. Spells, skills and ascensions stay inside the window. Equipping, upgrading, spending points, loadouts and cosmetics work as before (Inspect / Enabled setting)."
+  }
+}
