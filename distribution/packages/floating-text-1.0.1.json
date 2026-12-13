@@ -1,0 +1,26 @@
+{
+  "version": "1.0.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-floating-text-v1.0.1/floating-text-1.0.1.zip",
+  "sha256": "2cb18f8b841ab5a208d9456482bb60c3f088e6da9c6355a76671c498b77aea19",
+  "channel": "experimental",
+  "builds": [
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.FloatingText"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Les bulles sont masquées pendant vos combats (réglage HideInCombat, activé par défaut) ; celles affichées disparaissent quand le combat commence.",
+    "en": "Bubbles are hidden while you are in combat (HideInCombat option, on by default); those shown disappear when a fight starts."
+  }
+}
