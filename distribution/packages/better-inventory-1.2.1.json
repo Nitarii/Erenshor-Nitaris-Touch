@@ -1,0 +1,28 @@
+{
+  "version": "1.2.1",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-inventory-v1.2.1/better-inventory-1.2.1.zip",
+  "sha256": "2d1bf9bce1e5b2b67279028277433fe78d55ab64bbcdb34ba62ee84f3d3b9faa",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterInventory"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Fenêtre d'inspection des SimPlayers : le cercle de l'en-tête affiche l'emblème de leur classe au lieu de leur initiale.",
+    "en": "SimPlayer inspect window: the circle in the header shows their class emblem instead of their initial."
+  }
+}
