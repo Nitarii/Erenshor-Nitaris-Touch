@@ -1,0 +1,28 @@
+{
+  "version": "1.2.0",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-community-patch-v1.2.0/community-patch-1.2.0.zip",
+  "sha256": "a9d11f29ddb9874e6f95f0406294c1295fa9788323f69d3705595c0f8290f5a5",
+  "channel": "experimental",
+  "builds": [
+    "27151748",
+    "27265121",
+    "27322019"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.CommunityPatch"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Ciblage : Tab fonctionne comme dans WoW retail. Uniquement les ennemis (jamais les PNJ amicaux), d’abord ceux devant vous, le plus proche puis le suivant pas encore ciblé ; depuis une cible en combat, il reste sur les ennemis en combat ; Maj+Tab revient au précédent ; sans autre ennemi la cible est conservée.",
+    "en": "Targeting: Tab works as in WoW retail. Enemies only (never friendly NPCs), those in front of you first, nearest then the next one not yet tabbed to; from an in-combat target it stays on enemies in combat; Shift+Tab goes back; with no other enemy your target is kept."
+  }
+}
