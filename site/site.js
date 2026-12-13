@@ -75,9 +75,9 @@ const shots = {
     { en: ["One switch per fix", "Keep the fixes you want, turn off the others."], fr: ["Un interrupteur par correctif", "Gardez les correctifs voulus, désactivez les autres."] }
   ],
   "better-ui": [
-    { en: ["A modern interface", "Player and target frames, nameplates, hotbar keys and damage meter."], fr: ["Une interface moderne", "Cadres du joueur et de la cible, barres de vie, touches et compteur de dégâts."] },
-    { en: ["Move everything", "In edit mode, drag and resize each part of the screen."], fr: ["Déplacez tout", "En mode édition, glissez et redimensionnez chaque élément de l’écran."] },
-    { en: ["Only what you like", "Each module has its own switch and settings."], fr: ["Seulement ce qui vous plaît", "Chaque module a son interrupteur et ses réglages."] }
+    { en: ["A modern interface", "Group with heal timers, enemy nameplates, damage and healing meters, minimap and clock."], fr: ["Une interface moderne", "Groupe avec durée des soins, barres des ennemis, compteurs de dégâts et de soins, minicarte et horloge."] },
+    { en: ["Every bar where you look", "Your frame, your target, the cast bar and the keys on the hotbar."], fr: ["Chaque barre sous vos yeux", "Votre cadre, votre cible, la barre d’incantation et les touches sur la barre de sorts."] },
+    { en: ["Move everything", "In edit mode, drag and resize each part of the screen."], fr: ["Déplacez tout", "En mode édition, glissez et redimensionnez chaque élément de l’écran."] }
   ],
   "better-inventory": [
     { en: ["Character and bags", "Equipment columns, gear score and two extra bag rows."], fr: ["Personnage et sacs", "Équipement en colonnes, score d’équipement et deux rangées de sac en plus."] },
