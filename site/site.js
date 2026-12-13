@@ -19,7 +19,7 @@ const strings = {
     issueText: "Include the Steam build, the ENT version and the steps to reproduce the problem. Logs are available from Settings.",
     issueLink: "Open a GitHub issue", footer: "Independent community project.",
     builtWith: "Built with", homepage: "Official mod website", source: "Original package · Thunderstore",
-    version: "Version", enlarge: "Enlarge the screenshot", close: "Close", previous: "Previous screenshot", next: "Next screenshot", colon: ": ", switchTo: "FR", switchLabel: "Afficher le site en français", switchLang: "fr"
+    version: "Version", enlarge: "Enlarge the screenshot", pause: "Pause the slideshow", play: "Play the slideshow", close: "Close", previous: "Previous screenshot", next: "Next screenshot", colon: ": ", switchTo: "FR", switchLabel: "Afficher le site en français", switchLang: "fr"
   },
   fr: {
     nav: "Navigation principale", navMods: "Mods", navInstall: "Installation", navHistory: "Historique",
@@ -37,7 +37,7 @@ const strings = {
     issueText: "Indiquez le build Steam, la version d’ENT et les étapes pour reproduire le problème. Les journaux sont accessibles dans Paramètres.",
     issueLink: "Ouvrir un ticket GitHub", footer: "Projet communautaire indépendant.",
     builtWith: "Conçu avec", homepage: "Site officiel du mod", source: "Paquet d’origine · Thunderstore",
-    version: "Version", enlarge: "Agrandir la capture", close: "Fermer", previous: "Capture précédente", next: "Capture suivante", colon: " : ", switchTo: "EN", switchLabel: "Show the website in English", switchLang: "en"
+    version: "Version", enlarge: "Agrandir la capture", pause: "Mettre le défilement en pause", play: "Reprendre le défilement", close: "Fermer", previous: "Capture précédente", next: "Capture suivante", colon: " : ", switchTo: "EN", switchLabel: "Show the website in English", switchLang: "en"
   }
 };
 
@@ -279,6 +279,8 @@ function render() {
   toggle.setAttribute("aria-label", t.switchLabel);
   for (const [name, label] of [[".close", t.close], [".prev", t.previous], [".next", t.next]]) $("#gallery " + name).setAttribute("aria-label", label);
 
+  labelPause();
+
   const manager = catalog?.manager;
   if (manager) {
     const uri = new URL(manager.url);
@@ -295,6 +297,11 @@ function render() {
   }
   if (mod) { describe(); show(index); }
 }
+
+// The slideshow timer is the CSS bar under the current feature (see "timer" in style.css).
+const labelPause = () => $("#pause").setAttribute("aria-label", strings[current][document.body.classList.contains("paused") ? "play" : "pause"]);
+$("#pause").addEventListener("click", () => { document.body.classList.toggle("paused"); labelPause(); });
+$("#features").addEventListener("animationend", event => { if (event.animationName === "timer") show(index + 1, 1); });
 
 // Hotbar: a click or the key written on the slot. Keys are read by position, so they work unshifted on AZERTY.
 const slots = mods.map((item, i) => {

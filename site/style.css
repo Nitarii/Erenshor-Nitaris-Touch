@@ -38,7 +38,7 @@ main { display: grid; grid-template: "about screen" auto "features screen" 1fr /
 .screen svg { position: absolute; right: 12px; bottom: 12px; width: 40px; padding: 9px; border-radius: 9px; background: var(--ink); transition: background .2s, color .2s; }
 .screen:hover svg { background: var(--sun); color: var(--ink); }
 .features { grid-area: features; display: grid; gap: .3rem; align-content: start; }
-.features button { text-align: left; padding: .6rem .9rem; border-radius: 10px; transition: background .25s; }
+.features button { position: relative; overflow: hidden; text-align: left; padding: .6rem .9rem; border-radius: 10px; transition: background .25s; }
 .features button:hover { background: #00000029; }
 .features button[aria-current=true] { background: var(--ink); }
 .features strong { display: block; font-weight: 700; }
@@ -46,6 +46,17 @@ main { display: grid; grid-template: "about screen" auto "features screen" 1fr /
 .features span { display: grid; grid-template-rows: 0fr; font-size: .92rem; line-height: 1.4; visibility: hidden; transition: grid-template-rows .35s var(--ease), visibility .35s; }
 .features span i { overflow: hidden; font-style: normal; }
 .features button[aria-current=true] span { grid-template-rows: 1fr; visibility: visible; }
+
+/* Screenshots follow one another: the bar under the current feature is the timer, site.js moves on when it ends.
+   It waits while the pointer or keyboard is on the pictures, and while a window is open. */
+.features button[aria-current=true]:not(:only-child)::after { content: ''; position: absolute; inset: auto 0 0; height: 3px; background: var(--sun); transform-origin: left; animation: timer 6s linear forwards; }
+@keyframes timer { from { transform: scaleX(0); } }
+.paused .features button::after, body:has(:popover-open, #gallery[open], .screen:focus-visible, .features :focus-visible) .features button::after { animation-play-state: paused !important; }
+@media (hover: hover) { body:has(.screen:hover, .features button:hover) .features button::after { animation-play-state: paused !important; } }
+.pause { grid-area: screen; place-self: end start; position: relative; margin: 16px; width: 40px; height: 40px; padding: 9px; border-radius: 9px; background: var(--ink); transition: background .2s, color .2s; }
+.pause:hover { background: var(--sun); color: var(--ink); }
+.pause .play, .paused .pause .bars { display: none; }
+.paused .pause .play { display: inline; fill: currentColor; }
 
 .hotbar { display: flex; justify-content: center; align-items: start; gap: clamp(.2rem, .8vw, .9rem); min-height: var(--bar); padding: .9rem var(--pad) .8rem; }
 .slot { position: relative; flex: 0 1 104px; min-width: 0; font-size: .82rem; font-weight: 600; line-height: 1.2; text-align: center; }
@@ -114,4 +125,4 @@ html:has(#gallery[open]) { overflow: hidden; }
   #gallery p { min-height: 4.5em; padding-inline: 1rem; }
   .view button { width: 44px; height: 44px; }
 }
-@media (prefers-reduced-motion: reduce) { *, *::after { transition: none !important; animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .pause { display: none; } *, *::after { transition: none !important; animation: none !important; } }
