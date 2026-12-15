@@ -4,6 +4,7 @@
 
 - **Actualiser** et **Rechercher une mise à jour** relisent le build Steam et synchronisent le registre d’installation avec le catalogue. Le menu Mods en jeu reçoit ainsi les nouvelles validations des versions installées sans réinstaller les mods.
 - Le catalogue intégré reprend les vérifications faites sur le build Steam du 15 décembre 2026. Le détail des essais figure dans [VALIDATION.md](VALIDATION.md).
+- **Quest Helper 1.2.1** régénère l’index des zones. **Better Map 1.1.2** conserve l’image de la carte du monde lors des changements de zone. Ces deux mises à jour sont distribuées par le catalogue en ligne.
 
 ## 0.1.21 · Fichiers de mod modifiés hors d’ENT
 

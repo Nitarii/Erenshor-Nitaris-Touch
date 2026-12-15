@@ -1,0 +1,26 @@
+{
+  "version": "1.1.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.2/better-map-1.1.2.zip",
+  "sha256": "7452c78c6c3f9394b47797faf2f6e16bb452c80500555f60c1f097d31c84cd4e",
+  "channel": "experimental",
+  "builds": [
+    "27415222"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterMap"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "La carte du monde conserve son image pendant les changements de zone sur Erenshor 27415222.",
+    "en": "The world map keeps its image across zone changes on Erenshor build 27415222."
+  }
+}
