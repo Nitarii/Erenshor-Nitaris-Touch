@@ -10,16 +10,21 @@ Pour produire également le ZIP Thunderstore, ajoutez `manifest.json`, `README.m
 
 Les ZIP sont publiés comme releases GitHub `mod-<id>-v<version>` et référencés par `distribution/catalog.json`, avec leur SHA-256.
 
-| Mod | Version | Canal | Builds Steam |
-| --- | --- | --- | --- |
-| Enhanced Chat | 1.1.0 | expérimental | 27121488, 27151748 |
-| Buff & Debuff Tooltips | 1.0.1 | expérimental | 27121488, 27151748 |
-| Spell Queue | 1.0.3 | expérimental | 27121488, 27151748, 27265121, 27322019 |
-| Better Map | 1.1.1 | expérimental | 27151748 |
-| Community Patch | 1.0.1 | expérimental | 27151748 |
-| Better UI | 1.4.1 | expérimental | 27151748 |
-| Quest Helper | 1.0.0 | expérimental | 27151748 |
-| Floating Text | 1.0.0 | expérimental | 27322019 |
+Les mods sont distribués sur le canal expérimental. Le [catalogue](../distribution/catalog.json) indique, pour chaque version, les builds Steam validés.
+
+| Mod | Fonction |
+| --- | --- |
+| Enhanced Chat | Saisie, autocomplétion et invitations depuis le chat. |
+| Buff & Debuff Tooltips | Détails des effets, de leur source et de leur durée. |
+| Spell Queue | Mise en file d’un sort saisi à la fin de l’incantation précédente. |
+| Better Map | Carte de zone interactive, carte du monde et repères sur la minicarte. |
+| Community Patch | Correctifs du jeu, dont la caméra libre et le ciblage avec Tab. |
+| Better UI | Interface de combat, barres de nom, compteurs et positionnement des fenêtres. |
+| Better Inventory | Sacs, banque, enchères et inspection des SimPlayers. |
+| Quest Helper | Journal, traceur, navigation et sources des objets de quête. |
+| Floating Text | Bulles de discussion au-dessus des personnages. |
+
+ENT installe automatiquement **Mod Menu**, qui affiche les mods, leurs réglages principaux et les avertissements de compatibilité dans le jeu. Le chargeur **BepInEx** est géré avec les mods quand ENT l’a installé.
 
 Depuis ENT 0.1.15, Quest Item Advisor et Adventure Guide (WoW_Much) ne sont plus au catalogue : ENT – Quest Helper les remplace. Leurs releases GitHub restent en ligne. S’ils sont installés, ENT continue de les afficher et peut les désinstaller.
 

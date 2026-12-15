@@ -276,11 +276,15 @@ try
     Check(Hash(assets[bep.Url]) == bep.Sha256, "official BepInEx SHA-256");
     // Every mod of the catalog that has its archive in distribution/packages, served like its GitHub release.
     var local = LocalPackages(embedded);
+    local[bep.Url] = assets[bep.Url];
     using (var offline = new Downloads(Path.Combine(scratch, "catalog-data"), new TestHttp(local)))
     {
-        Directory.CreateDirectory(offline.Cache);
-        File.Copy(bepZip, Path.Combine(offline.Cache, bep.Sha256));
-        await VerifySuite(NewGame(scratch, "catalog-install"), embedded, offline, available: local.Keys.ToHashSet());
+        var available = local.Keys.ToHashSet();
+        var legacyGame = NewGame(scratch, "catalog-install");
+        await VerifySuite(legacyGame, embedded, offline, available: available);
+        var latestBuild = LatestBuild(embedded);
+        if (latestBuild != legacyGame.Build)
+            await VerifySuite(NewGame(scratch, "catalog-install-latest", latestBuild), embedded, offline, available: available);
     }
 
     string modName = typeof(TestHttp).Assembly.GetName().Name!;

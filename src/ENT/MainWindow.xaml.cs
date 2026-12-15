@@ -165,17 +165,14 @@ public partial class MainWindow : Window, INotifyPropertyChanged
 
         try
         {
+            var before = catalog;
             var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
             if (lifetime.IsCancellationRequested) return;
-            // Do not change the catalog beneath an active operation.
-            while (operation is not null)
+            // Finish any operation or explicit refresh before applying the startup catalog.
+            while (operation is not null || initializing)
                 await Task.Delay(150, lifetime.Token);
-            catalog = result.Catalog;
-            catalogSource = result.Source;
-            // Builds validated since the mods were installed reach the receipt, read by the in-game Mods menu.
-            if (game is { } current)
-                try { await Task.Run(() => Engine(current).SyncReleases(), lifetime.Token); }
-                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException) { }
+            if (!ReferenceEquals(before, catalog)) return;
+            await ApplyCatalog(result);
             await Refresh();
             if (string.IsNullOrEmpty(Status.Text) || Status.Text == updatedNotice)
                 Status.Text = string.Join("  ", new[] { updatedNotice, UpdatesNotice() }.Where(s => !string.IsNullOrEmpty(s)));
@@ -228,21 +225,24 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         ShowUpdateOffer();
     }
 
-    private async Task CheckForUpdate()
+    private async Task ApplyCatalog((Catalog Catalog, string Source) result)
     {
-        Status.Text = L("Recherche d’une mise à jour…", "Checking for updates…");
-        var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
         catalog = result.Catalog;
         catalogSource = result.Source;
-        updateDismissed = false;
-        await Refresh();
-        Status.Text = PendingUpdate is { } update ? L($"ENT {update.Version} est disponible.", $"ENT {update.Version} is available.") :
-            result.Source == "GitHub" ? L("ENT est à jour.", "ENT is up to date.") :
-            L("GitHub est injoignable pour le moment.", "GitHub cannot be reached right now.");
+        // The in-game menu also reads the installed releases from the receipt.
+        if (game is not { } current) return;
+        var engine = Engine(current);
+        try { await Task.Run(engine.SyncReleases, lifetime.Token); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException)
+        {
+            Downloads.Log(App.Data, ex);
+        }
     }
 
     /// <summary>Re-reads the game folder (Steam build, BepInEx, mods changed by hand) and the online catalog.</summary>
-    private async void RefreshAll(object sender, RoutedEventArgs e)
+    private async void RefreshAll(object sender, RoutedEventArgs e) => await RefreshFromSteamAndGitHub();
+
+    private async Task RefreshFromSteamAndGitHub()
     {
         if (operation is not null || initializing) return;
         initializing = true;
@@ -266,8 +266,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
                 SaveSettings();
             }
             var result = await Task.Run(() => downloads.CatalogAsync(lifetime.Token), lifetime.Token);
-            catalog = result.Catalog;
-            catalogSource = result.Source;
+            await ApplyCatalog(result);
             updateDismissed = false;
             await Refresh();
             var notices = new List<string?> { UpdatesNotice() };
@@ -1019,8 +1018,7 @@ public partial class MainWindow : Window, INotifyPropertyChanged
         await Refresh();
         if (action == "check")
         {
-            try { await CheckForUpdate(); }
-            catch (Exception ex) when (ex is not OperationCanceledException) { ShowError(ex); }
+            await RefreshFromSteamAndGitHub();
         }
         else if (action == "loader")
         {

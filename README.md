@@ -1,6 +1,6 @@
 # Erenshor – Nitari’s Touch
 
-**ENT Mod Manager 0.1.18** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
+**ENT Mod Manager 0.1.22** · Nitari · Windows x64, français et anglais. ENT et le site sont en français sur un système en français, en anglais sinon (modifiable dans Paramètres et par le bouton FR/EN du site).
 
 ENT gère les paquets de mods d’Erenshor dans le dossier du jeu. Le fichier `ENT.exe.sha256` permet de vérifier l’intégrité de l’exécutable autonome. [Télécharger ENT.exe](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/latest/download/ENT.exe) · [Publications GitHub](https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases) · [Site ENT](https://nitarii.github.io/Erenshor-Nitaris-Touch/)
 
@@ -25,11 +25,11 @@ Dans **Paramètres**, l’option **Installer automatiquement les nouvelles versi
 
 Les versions 0.1.0 à 0.1.5 passent à la 0.1.6 avec leur bouton de mise à jour habituel. La 0.1.6 supprime ensuite ce que l’ancien mécanisme laissait derrière lui.
 
-Le catalogue propose **Enhanced Chat 1.0.0**, **Buff & Debuff Tooltips 1.0.0** et **Spell Queue 1.0.1** pour les builds Steam 27121488 et 27151748. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu : seulement la version installée et la précédente. La désinstallation d’un mod supprime ses archives. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
+Les versions du [catalogue](mods/README.md) et leur compatibilité sont actualisées indépendamment du lanceur. Les archives sont enregistrées dans le dossier `ENT` à la racine du jeu : seulement la version installée et la précédente. La désinstallation d’un mod supprime ses archives. BepInEx charge les DLL actives depuis `BepInEx/plugins/ENT`.
 
-**Better Map 1.1.0** (build Steam 27151748) remplace l’agrandissement de la minicarte par une carte interactive : votre zone en direct, les autres zones, la carte du monde cliquable, la recherche et le nombre de joueurs par zone. La minicarte affiche aussi marchands, banque, quêtes, sorties et groupe. Les images de zones fournies sont celles du jeu et appartiennent aux auteurs d’Erenshor.
+**Better Map** remplace l’agrandissement de la minicarte par une carte interactive : votre zone en direct, les autres zones, la carte du monde cliquable, la recherche et le nombre de joueurs par zone. La minicarte affiche aussi marchands, banque, quêtes, sorties et groupe. Les images de zones fournies sont celles du jeu et appartiennent aux auteurs d’Erenshor.
 
-**ENT – Quest Helper 1.0.0** (build Steam 27151748) remplace Quest Item Advisor et Adventure Guide de WoW_Much, retirés du catalogue en 0.1.15. Il apporte le guide des quêtes, les sources des objets dans leur infobulle, une flèche de navigation, des marqueurs avec les temps de réapparition, et le traceur. Appuyez sur **L** en jeu pour ouvrir le guide.
+**ENT – Quest Helper** remplace Quest Item Advisor et Adventure Guide de WoW_Much, retirés du catalogue en 0.1.15. Il apporte le guide des quêtes, les sources des objets dans leur infobulle, une flèche de navigation, des marqueurs avec les temps de réapparition, et le traceur. Appuyez sur **L** en jeu pour ouvrir le guide.
 
 ## Compiler et tester
 
@@ -77,7 +77,7 @@ Le push sur `main` lance **Publish ENT and catalog**, qui crée la release `mod-
 
 **Logo.** Un PNG 256 × 256 dans `site/assets/logos/<id>.png` (option `-Logo`) sert au site et à ENT, qui le télécharge depuis le site. Un SVG du même nom est préféré sur le site. Sans logo, ENT affiche un symbole. Les logos présents à la compilation d’ENT sont aussi intégrés à l’exécutable pour l’affichage hors ligne.
 
-**Règles du catalogue.** Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Les dépendances se déclarent par plage `min` incluse / `before` exclue, les incompatibilités par identifiant de composant ou nom d’assembly externe. Seuls les fichiers de réglages `nitari.ent.*.cfg` peuvent être déclarés. Un jeu dont le build est inconnu ne reçoit que les versions marquées `"builds": ["*"]`, à réserver aux paquets pour lesquels ce choix est justifié. ENT ignore les champs du catalogue qu’il ne connaît pas, ce qui permet d’en ajouter plus tard sans bloquer les versions installées.
+**Règles du catalogue.** Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Les dépendances se déclarent par plage `min` incluse / `before` exclue, les incompatibilités par identifiant de composant ou nom d’assembly externe. Seuls les fichiers de réglages `nitari.ent.*.cfg` peuvent être déclarés. Après une mise à jour Steam, ENT signale les versions dont la compatibilité reste à vérifier. ENT ignore les champs du catalogue qu’il ne connaît pas, ce qui permet d’en ajouter plus tard sans bloquer les versions installées.
 
 ## Mettre à jour BepInEx
 

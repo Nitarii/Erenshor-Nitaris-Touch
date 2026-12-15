@@ -1,5 +1,24 @@
 # Validation d’ENT
 
+## ENT 0.1.22 · Steam 27415222 · 15 décembre 2026
+
+Essais sur une copie d’Erenshor avec un profil Unity distinct et l’identifiant Steam de test 480. Les ZIP ont été vérifiés avec les SHA-256 du catalogue. BepInEx 5.4.23.6 avec Doorstop 4.6.0 a chargé les dix plugins de la suite.
+
+| Composant | Vérification sur 27415222 |
+| --- | --- |
+| Enhanced Chat 1.2.0 | Rendu, routage, saisie et filtres de la touche Échap. |
+| Buff & Debuff Tooltips 1.0.1 | Hooks sur les icônes du joueur et de la cible, contenu bilingue, durée et affichage au survol. |
+| Spell Queue 1.0.3 | Sorts lancés en jeu, mise en file, interruption et recharge globale. |
+| Community Patch 1.2.0 | Ciblage Tab et Maj+Tab, ordre des ennemis, combat et cible unique. Correctif de caméra chargé, essai interactif de la caméra en attente. |
+| Better Inventory 1.2.3 | Sacs, banque, enchères et inspection. |
+| Quest Helper 1.2.1 | Index régénéré sur ce build, dont Glowmere. Guide, onglet À rendre, traceur, navigation et infobulles testés avec la suite. |
+| Floating Text 1.0.1 | Bulles, couleurs, filtrage des messages, disparition en combat et au changement de zone. |
+| Mod Menu 1.0.0 | Boutons dans les menus principal et Échap, réglages, avertissements et mise à jour disponible dans le catalogue. |
+| Better UI 1.4.1 | Chargement et majorité des contrôles OK. Échecs reproductibles seul et en suite sur le minuteur d’un effet et certaines poignées de déplacement. Validation du build en attente. |
+| Better Map 1.1.1 | Cartes de zone ouvertes et repères affichés, y compris à Glowmere. Le fond de la carte du monde manque dans le scénario de test. Validation du build en attente. |
+
+Le lanceur vérifie l’installation des paquets locaux sur le plus récent build du catalogue et sur le build historique 27121488. Les tests de transaction couvrent aussi la synchronisation du registre quand le catalogue valide un build après l’installation d’un mod.
+
 ## ENT 0.1.18 · menu Mods en jeu · avertissements de version · BepInEx 5.4.23.6
 
 Vérifications effectuées les 10 et 11 décembre 2026.

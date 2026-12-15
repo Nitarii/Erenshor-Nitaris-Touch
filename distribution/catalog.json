@@ -43,7 +43,8 @@
             "27121488",
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [],
           "conflicts": [],
@@ -223,7 +224,8 @@
             "27121488",
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -267,7 +269,8 @@
             "27121488",
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -420,7 +423,8 @@
             "27121488",
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -614,7 +618,8 @@
           "builds": [
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -1110,7 +1115,8 @@
           "builds": [
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -1665,6 +1671,39 @@
             "fr": "Nouvel onglet « À rendre » dans le journal : seulement les quêtes en cours que vous pouvez rendre ou terminer tout de suite (tous les objets demandés sont dans vos sacs, ou il reste à lire un objet que vous avez). L'onglet affiche leur nombre.",
             "en": "New \"Ready\" tab in the journal: only the active quests you can hand in or finish right now (every item asked for is in your bags, or an item you carry is left to read). The tab shows how many there are."
           }
+        },
+        {
+          "version": "1.2.1",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.2.1/quest-helper-1.2.1.zip",
+          "sha256": "316b2c43888cf18cc00f6e68b653613fd41bb61c6a6015053e926358358cdd28",
+          "channel": "experimental",
+          "builds": [
+            "27415222"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [
+            "nitari.ent.quest-helper.cfg"
+          ],
+          "notes": {
+            "fr": "Index des zones régénéré sur le build Steam 27415222 : positions des personnages, accès, butin et marchands.",
+            "en": "World index rebuilt on Steam build 27415222 for character locations, entrances, loot and vendors."
+          }
         }
       ]
     },
@@ -1689,7 +1728,8 @@
           "builds": [
             "27151748",
             "27265121",
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {
@@ -1758,7 +1798,8 @@
           "sha256": "2cb18f8b841ab5a208d9456482bb60c3f088e6da9c6355a76671c498b77aea19",
           "channel": "experimental",
           "builds": [
-            "27322019"
+            "27322019",
+            "27415222"
           ],
           "dependencies": [
             {

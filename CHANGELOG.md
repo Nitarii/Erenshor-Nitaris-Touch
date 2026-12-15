@@ -1,5 +1,10 @@
 # Historique d’Erenshor – Nitari’s Touch
 
+## 0.1.22 · Compatibilité avec Erenshor 27415222
+
+- **Actualiser** et **Rechercher une mise à jour** relisent le build Steam et synchronisent le registre d’installation avec le catalogue. Le menu Mods en jeu reçoit ainsi les nouvelles validations des versions installées sans réinstaller les mods.
+- Le catalogue intégré reprend les vérifications faites sur le build Steam du 15 décembre 2026. Le détail des essais figure dans [VALIDATION.md](VALIDATION.md).
+
 ## 0.1.21 · Fichiers de mod modifiés hors d’ENT
 
 - Quand un fichier de mod a été remplacé en dehors d’ENT (par exemple une version de test copiée à la main), **Tout mettre à jour** ne s’arrête plus sur « Fichier modifié ou occupé ». ENT demande s’il faut le remplacer par la version officielle, puis continue. Le fichier modifié reste restaurable si la mise à jour échoue.

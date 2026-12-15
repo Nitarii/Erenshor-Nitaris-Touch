@@ -1,4 +1,8 @@
 {
+  "0.1.22": {
+    "fr": "Actualiser et Rechercher une mise à jour relisent le build Steam et transmettent au menu Mods en jeu les validations du catalogue pour les versions déjà installées. Catalogue embarqué mis à jour pour le build Steam 27415222.",
+    "en": "Refresh and Check for updates re-read the Steam build and pass catalog compatibility updates for installed versions to the in-game Mods menu. The bundled catalog has been updated for Steam build 27415222."
+  },
   "0.1.21": {
     "fr": "Tout mettre à jour ne s’arrête plus sur « Fichier modifié ou occupé » quand un fichier de mod a été remplacé en dehors d’ENT : ENT propose de remettre la version officielle et continue.",
     "en": "Update all no longer stops on \"File changed or busy\" when a mod file was replaced outside ENT: ENT offers to put the official version back and continues."
