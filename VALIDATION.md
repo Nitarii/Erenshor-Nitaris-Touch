@@ -14,7 +14,7 @@ Essais sur une copie d’Erenshor avec un profil Unity distinct et l’identifia
 | Quest Helper 1.2.1 | Index régénéré sur ce build, dont Glowmere. Guide, onglet À rendre, traceur, navigation et infobulles testés avec la suite. |
 | Floating Text 1.0.1 | Bulles, couleurs, filtrage des messages, disparition en combat et au changement de zone. |
 | Mod Menu 1.0.0 | Boutons dans les menus principal et Échap, réglages, avertissements et mise à jour disponible dans le catalogue. |
-| Better UI 1.4.1 | Chargement et majorité des contrôles OK. Échecs reproductibles seul et en suite sur le minuteur d’un effet et certaines poignées de déplacement. Validation du build en attente. |
+| Better UI 1.4.2 | Smoke complet réussi avec toute la suite, sur les PlayerPrefs du joueur en 3840 × 2160 : modules, cadres, barres de nom, mode édition, fenêtres et poignées. Le cadre de cible ne recouvre plus la minicarte avec la disposition d’origine du jeu. Les quatre échecs restants en profil vierge 1920 × 1080 (minuteur d’effet, poignées Skills, Spellbook et Trade) se produisent aussi sur l’ancien build 27151748 : les éléments du HUD n’y ont pas de canvas actif. Ce sont des artefacts du profil de test, pas du jeu. |
 | Better Map 1.1.2 | L’image native de la carte du monde reste disponible après le chargement des zones. Cartes, repères, zoom et minicarte vérifiés à Stowaway, Glowmere et Azure. |
 
 Le lanceur vérifie l’installation des paquets locaux sur le plus récent build du catalogue et sur le build historique 27121488. Les tests de transaction couvrent aussi la synchronisation du registre quand le catalogue valide un build après l’installation d’un mod.

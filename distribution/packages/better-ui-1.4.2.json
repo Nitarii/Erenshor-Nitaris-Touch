@@ -1,0 +1,26 @@
+{
+  "version": "1.4.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-ui-v1.4.2/better-ui-1.4.2.zip",
+  "sha256": "3388fdc8306e594c62285f8e31504364f701b2e3b505d870fc8fd30651fbce40",
+  "channel": "experimental",
+  "builds": [
+    "27415222"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterUI"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Validé sur le build Steam 27415222. Avec la disposition d’origine du jeu (cadre du joueur en haut à gauche), le cadre de la cible se place à côté de celui du joueur au lieu de recouvrir la minicarte.",
+    "en": "Validated on Steam build 27415222. With the game's original layout (player frame in the top left corner), the target frame now sits next to the player frame instead of covering the minimap."
+  }
+}
