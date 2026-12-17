@@ -44,7 +44,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [],
           "conflicts": [],
@@ -225,7 +226,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -270,7 +272,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -424,7 +427,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -538,6 +542,32 @@
             "fr": "La carte du monde conserve son image pendant les changements de zone sur Erenshor 27415222.",
             "en": "The world map keeps its image across zone changes on Erenshor build 27415222."
           }
+        },
+        {
+          "version": "1.1.3",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.3/better-map-1.1.3.zip",
+          "sha256": "038cb54b2ab21de2d21c12382e0882e72633c152f16f2d88cbae8c11e3a0c396",
+          "channel": "experimental",
+          "builds": [
+            "27450925"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.BetterMap"
+          ],
+          "configs": [],
+          "notes": {
+            "fr": "Cartes et repères des zones régénérés pour le build Steam 27450925, dont la nouvelle carte du Plan de Fernalla.",
+            "en": "Zone maps and markers rebuilt for Steam build 27450925, including a new map of the Plane of Fernalla."
+          }
         }
       ]
     },
@@ -645,7 +675,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -957,7 +988,8 @@
           "sha256": "3388fdc8306e594c62285f8e31504364f701b2e3b505d870fc8fd30651fbce40",
           "channel": "experimental",
           "builds": [
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -1168,7 +1200,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -1756,6 +1789,39 @@
             "fr": "Index des zones régénéré sur le build Steam 27415222 : positions des personnages, accès, butin et marchands.",
             "en": "World index rebuilt on Steam build 27415222 for character locations, entrances, loot and vendors."
           }
+        },
+        {
+          "version": "1.2.2",
+          "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.2.2/quest-helper-1.2.2.zip",
+          "sha256": "0237df7d293988a8f9d1735f591d09c43172b1e6c163d47ef02289a77f8f12d8",
+          "channel": "experimental",
+          "builds": [
+            "27450925"
+          ],
+          "dependencies": [
+            {
+              "id": "bepinex",
+              "min": "5.4.23.5",
+              "before": "6.0.0"
+            }
+          ],
+          "conflicts": [
+            "quest-item-advisor",
+            "adventure-guide",
+            "ENT.QuestItemAdvisor",
+            "AdventureGuide"
+          ],
+          "format": "plugin-zip",
+          "assemblies": [
+            "ENT.QuestHelper"
+          ],
+          "configs": [
+            "nitari.ent.quest-helper.cfg"
+          ],
+          "notes": {
+            "fr": "Données du monde régénérées pour le build Steam 27450925 : personnages, accès, butin et marchands.",
+            "en": "World data rebuilt for Steam build 27450925: characters, entrances, loot and vendors."
+          }
         }
       ]
     },
@@ -1781,7 +1847,8 @@
             "27151748",
             "27265121",
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {
@@ -1851,7 +1918,8 @@
           "channel": "experimental",
           "builds": [
             "27322019",
-            "27415222"
+            "27415222",
+            "27450925"
           ],
           "dependencies": [
             {

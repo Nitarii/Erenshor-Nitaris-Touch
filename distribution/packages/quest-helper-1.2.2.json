@@ -1,0 +1,33 @@
+{
+  "version": "1.2.2",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-quest-helper-v1.2.2/quest-helper-1.2.2.zip",
+  "sha256": "0237df7d293988a8f9d1735f591d09c43172b1e6c163d47ef02289a77f8f12d8",
+  "channel": "experimental",
+  "builds": [
+    "27450925"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [
+    "quest-item-advisor",
+    "adventure-guide",
+    "ENT.QuestItemAdvisor",
+    "AdventureGuide"
+  ],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.QuestHelper"
+  ],
+  "configs": [
+    "nitari.ent.quest-helper.cfg"
+  ],
+  "notes": {
+    "fr": "Données du monde régénérées pour le build Steam 27450925 : personnages, accès, butin et marchands.",
+    "en": "World data rebuilt for Steam build 27450925: characters, entrances, loot and vendors."
+  }
+}

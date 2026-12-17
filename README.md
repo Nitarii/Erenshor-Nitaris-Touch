@@ -79,6 +79,25 @@ Le push sur `main` lance **Publish ENT and catalog**, qui crée la release `mod-
 
 **Règles du catalogue.** Le format `plugin-zip` installe le contenu sous `BepInEx/plugins/ENT/<id>`. Les dépendances se déclarent par plage `min` incluse / `before` exclue, les incompatibilités par identifiant de composant ou nom d’assembly externe. Seuls les fichiers de réglages `nitari.ent.*.cfg` peuvent être déclarés. Après une mise à jour Steam, ENT signale les versions dont la compatibilité reste à vérifier. ENT ignore les champs du catalogue qu’il ne connaît pas, ce qui permet d’en ajouter plus tard sans bloquer les versions installées.
 
+## Après une mise à jour d’Erenshor
+
+Une seule commande vérifie, régénère, teste et publie toute la suite pour le nouveau build Steam (fermer Erenshor avant) :
+
+```powershell
+./scripts/update-for-game.ps1            # tout sauf la publication, puis un résumé
+./scripts/update-for-game.ps1 -Publish   # pareil, puis publication si tout a réussi
+```
+
+Le script :
+
+1. lit le build Steam installé et s’arrête si toutes les dernières versions le valident déjà ;
+2. compare le code du jeu avec le dernier build enregistré dans `.local/game-builds` (`scripts/game-diff.ps1`). Si un mod utilise un élément que le jeu a supprimé, il le signale et la publication est bloquée ;
+3. régénère les données du monde de **Quest Helper** (nouvelle version à chaque build) et les cartes de **Better Map** (nouvelle version seulement si elles changent) ;
+4. lance le test en jeu de chaque mod avec tous les autres installés (`scripts/test-suite.ps1`), puis celui de **Better UI** avec les réglages du joueur en 4K ;
+5. avec `-Publish`, publie les nouvelles versions (`add-mod.ps1`), ajoute le build aux autres mods (`add-build.ps1`), complète `VALIDATION.md`, puis commit et push. ENT n’a pas besoin de nouvelle version : les joueurs voient les mises à jour après **↻ Actualiser**.
+
+Chaque lancement du jeu se fait dans une copie isolée (`scripts/new-test-game.ps1`) : sauvegardes et PlayerPrefs à part, identifiant Steam 480, jamais le personnage ni les succès du joueur. Le résumé est écrit dans `.local/update-<build>.txt`. Après une correction, relancer avec `-SkipBake` évite de régénérer les données. `-Interactive` ajoute le test de la caméra de Community Patch, où il faut cliquer une fois dans la fenêtre du jeu.
+
 ## Mettre à jour BepInEx
 
 ENT installe BepInEx depuis la release officielle (`github.com/BepInEx/BepInEx`) indiquée dans le catalogue. Le dossier du jeu affiche `BepInEx 5.4.23.5 (ENT) → 5.4.23.6` quand une version plus récente est validée pour ce build Steam : **Tout mettre à jour** l’installe en gardant les mods, leurs réglages et `BepInEx.cfg`. Un BepInEx installé sans ENT n’est pas remplacé ; ENT indique seulement la version conseillée. Le menu **Mods** en jeu le signale aussi.

@@ -1,0 +1,26 @@
+{
+  "version": "1.1.3",
+  "url": "https://github.com/Nitarii/Erenshor-Nitaris-Touch/releases/download/mod-better-map-v1.1.3/better-map-1.1.3.zip",
+  "sha256": "038cb54b2ab21de2d21c12382e0882e72633c152f16f2d88cbae8c11e3a0c396",
+  "channel": "experimental",
+  "builds": [
+    "27450925"
+  ],
+  "dependencies": [
+    {
+      "id": "bepinex",
+      "min": "5.4.23.5",
+      "before": "6.0.0"
+    }
+  ],
+  "conflicts": [],
+  "format": "plugin-zip",
+  "assemblies": [
+    "ENT.BetterMap"
+  ],
+  "configs": [],
+  "notes": {
+    "fr": "Cartes et repères des zones régénérés pour le build Steam 27450925, dont la nouvelle carte du Plan de Fernalla.",
+    "en": "Zone maps and markers rebuilt for Steam build 27450925, including a new map of the Plane of Fernalla."
+  }
+}

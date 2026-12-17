@@ -1,5 +1,19 @@
 # Validation d’ENT
 
+## Steam 27450925 · 17 décembre 2026
+
+Essais sur des copies isolées du jeu (sauvegardes et PlayerPrefs à part, identifiant Steam 480), BepInEx 5.4.23.6 avec son point d’entrée par défaut, chaque mod avec tous les autres installés. Le code du jeu change dans la gestion des SimPlayers (groupes, équipement, rôle de tank) ; aucun élément utilisé par un mod n’a disparu (`scripts/game-diff.ps1`). 25 zones ont changé.
+
+| Composant | Vérification sur 27450925 |
+| --- | --- |
+| Quest Helper 1.2.2 | Données du monde régénérées. Smoke réussi seul et avec la suite. |
+| Better Map 1.1.3 | Cartes régénérées : 17 zones aux repères modifiés, nouvelle carte du Plan de Fernalla. Cartes, repères, zoom et minicarte à Stowaway, Glowmere et Azure. |
+| Better UI 1.4.2 | Smoke complet avec la suite, PlayerPrefs du joueur en 3840 × 2160. Un premier passage a vu 4 barres de nom sur 7 revenir après le mur (monstres en mouvement) ; le second, 7 sur 7. |
+| Better Inventory 1.2.3 | Sacs, banque, enchères et inspection. Le test vide maintenant lui-même des emplacements du SimPlayer inspecté : ce build les équipe tous. |
+| Enhanced Chat 1.2.0, Spell Queue 1.0.3, Floating Text 1.0.1, Buff & Debuff Tooltips 1.0.1 | Smokes réussis avec la suite. |
+| Community Patch 1.2.0 | Ciblage Tab. Caméra en conditions réelles (clics et touches) réussie sur 27415222 ; ses méthodes n’ont pas changé depuis. |
+| Mod Menu 1.0.0 | Boutons, fenêtre, réglages et avertissements avec le catalogue validant ce build. |
+
 ## ENT 0.1.22 · Steam 27415222 · 15 décembre 2026
 
 Essais sur une copie d’Erenshor avec un profil Unity distinct et l’identifiant Steam de test 480. Les ZIP ont été vérifiés avec les SHA-256 du catalogue. BepInEx 5.4.23.6 avec Doorstop 4.6.0 a chargé les dix plugins de la suite.
